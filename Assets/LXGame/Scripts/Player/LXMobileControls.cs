@@ -43,20 +43,24 @@ public class LXMobileControls : MonoBehaviour
             Touch touch = Input.GetTouch(i);
             Vector2 point = new Vector2(touch.position.x, Screen.height - touch.position.y);
 
+            float size = Mathf.Clamp(Screen.height * 0.09f, 58f, 100f);
+            bool jumpArea = touch.position.x > Screen.width - size * 1.45f && touch.position.y < size * 2.7f;
+            bool sprintArea = touch.position.x > Screen.width - size * 2.6f && touch.position.y < size * 1.65f;
             if (touch.phase == TouchPhase.Began)
             {
-                if (point.x < Screen.width * 0.48f && moveFinger == -1)
+                if (jumpArea) JumpPressed = true;
+                if (point.x < Screen.width * 0.48f && moveFinger == -1 && !jumpArea && !sprintArea)
                 {
                     moveFinger = touch.fingerId;
                     moveOrigin = point;
                     movePoint = point;
                 }
                 else if (point.x >= Screen.width * 0.48f && lookFinger == -1 &&
-                         point.y < Screen.height - 170f)
-                {
+                         point.y < Screen.height - size * 2.8f && !jumpArea && !sprintArea)
                     lookFinger = touch.fingerId;
-                }
             }
+            if (sprintArea && touch.phase != TouchPhase.Ended && touch.phase != TouchPhase.Canceled)
+                SprintHeld = true;
 
             if (touch.fingerId == moveFinger)
             {
@@ -95,10 +99,8 @@ public class LXMobileControls : MonoBehaviour
         jumpRect = new Rect(Screen.width - size * 1.35f, Screen.height - size * 2.55f, size, size);
         sprintRect = new Rect(Screen.width - size * 2.45f, Screen.height - size * 1.45f, size * 1.8f, size * 0.75f);
 
-        if (GUI.Button(jumpRect, "JUMP", buttonStyle))
-            JumpPressed = true;
-
-        SprintHeld = GUI.RepeatButton(sprintRect, "SPRINT", buttonStyle);
+        GUI.Box(jumpRect, "JUMP", buttonStyle);
+        GUI.Box(sprintRect, "SPRINT", buttonStyle);
 
         if (moveFinger != -1)
         {
