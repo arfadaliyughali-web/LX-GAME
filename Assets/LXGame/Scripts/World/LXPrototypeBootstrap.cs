@@ -21,13 +21,13 @@ public class LXPrototypeBootstrap : MonoBehaviour
         {
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "LX Player";
-            player.transform.position = new Vector3(0f, 1.2f, 0f);
+            player.transform.position = new Vector3(-19f, 1.2f, -19f);
             player.AddComponent<CharacterController>();
             player.AddComponent<LXPlayerController>();
             player.AddComponent<LXVehicleInteraction>();
 
             GameObject cameraObject = new GameObject("Main Camera");
-            cameraObject.tag = "MainCamera";
+            cameraObject.tag = "MainCamera";\n            cameraObject.transform.position = player.transform.position + new Vector3(0f, 3f, -6f);
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 65f;
             cameraObject.AddComponent<AudioListener>();
@@ -37,7 +37,7 @@ public class LXPrototypeBootstrap : MonoBehaviour
             // A simple placeholder car makes the enter/drive loop easier to test.
             GameObject testVehicle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             testVehicle.name = "LX Test Vehicle";
-            testVehicle.transform.position = new Vector3(2.5f, 0.8f, 2.5f);
+            testVehicle.transform.position = new Vector3(-14f, 0.8f, -19f);
             testVehicle.transform.localScale = new Vector3(1.9f, 1.1f, 3.8f);
             Rigidbody vehicleBody = testVehicle.AddComponent<Rigidbody>();
             vehicleBody.mass = 1100f;
