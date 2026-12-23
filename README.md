@@ -152,3 +152,12 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Added street lamps and benches to make the streets feel more lived-in.
 - The visual direction is an original modern open-world city inspired by the scale and atmosphere of premium open-world games, without copying GTA maps, logos, characters or assets.
 - This is a procedural 3D visual pass using the project's existing Three.js primitives. A later art pass should replace key landmark and residential meshes with authored, high-detail models and add textured roads, terrain, interiors, traffic lights and richer lighting.
+
+
+## World visual milestone 12 — residential neighbourhoods and skyline
+- Added original low-rise LX homes with pitched roofs, separate facade/window details, front porches, doors, optional attached garages, driveways, gardens, shrubs and boundary fencing.
+- Added a ring of residential plots around the outer city.
+- Added distant high-rise skyline towers with repeated illuminated window details.
+- Added two neighbourhood parks with trees, paths and benches.
+- Added LX Mall, LX Health and LX Stadium district wayfinding signs.
+- These are original Three.js prototype assets made from procedural geometry, not copied GTA models or textures. The next visual pass should add higher-detail materials, road intersections, street traffic signals, interior views and more varied architecture. Test performance on Android after deployment.
