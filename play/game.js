@@ -40,7 +40,7 @@ ap(new THREE.TorusGeometry(.12,.025,8,16),0xd4e6f4,0,1.99,.02,1,1,.65);ap(new TH
 buildAvatar();
 function choose(sel,fn){document.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(sel).forEach(x=>x.classList.remove('selected'));b.classList.add('selected');fn(b.dataset.color||b.dataset.body||b.dataset.hair)}))}
 choose('#skinSwatches .swatch',v=>{skinColor=v;buildAvatar()});choose('#outfitSwatches .swatch',v=>{shirtColor=v;buildAvatar()});choose('.choice[data-body]',v=>{bodyType=v;buildAvatar()});choose('.choice[data-hair]',v=>{hairType=v;buildAvatar()});
-document.querySelector('#enterCity').addEventListener('click',()=>{const name=(document.querySelector('#playerName').value||'LX Pioneer').trim().slice(0,18);try{localStorage.setItem('lxgame.character',JSON.stringify({name,skinColor,shirtColor,bodyType,hairType}))}catch(e){}player.remove(body);player.remove(head);const clone=avatar.clone(true);clone.scale.setScalar(.88);player.add(clone);document.querySelector('.brand b').textContent='LX GAME • '+name.toUpperCase();creator.style.display='none';document.querySelector('#controls').style.display='flex';say('Welcome, '+name+' • Your LX story begins')});
+document.querySelector('#enterCity').addEventListener('click',()=>{const name=(document.querySelector('#playerName').value||'LX Pioneer').trim().slice(0,18);try{localStorage.setItem('lxgame.character',JSON.stringify({name,skinColor,shirtColor,bodyType,hairType}))}catch(e){}player.remove(body);player.remove(head);worldAvatar=avatar.clone(true);worldAvatar.scale.setScalar(.88);player.add(worldAvatar);addCharacterRig(worldAvatar);document.querySelector('.brand b').textContent='LX GAME • '+name.toUpperCase();creator.style.display='none';document.querySelector('#controls').style.display='flex';say('Welcome, '+name+' • Your LX story begins')});
 function preview(){requestAnimationFrame(preview);if(creator.style.display!=='none'){avatar.rotation.y=Math.sin(performance.now()*.00045)*.18;const r=document.querySelector('.avatar-stage').getBoundingClientRect();previewRenderer.setSize(Math.max(1,Math.floor(r.width)),Math.max(1,Math.floor(r.height)),false);avatarCamera.aspect=r.width/Math.max(1,r.height);avatarCamera.updateProjectionMatrix();previewRenderer.render(avatarScene,avatarCamera)}}preview();
 
 // LX GAME WORLD SYSTEMS — mission loop, traffic, pedestrians, map, day/night and local saves.
@@ -109,3 +109,37 @@ function bench(x,z,rot=0){const g=new THREE.Group();const seat=new THREE.Mesh(ne
 for(const p of [[-20,-18],[-22,-18],[-18,-18],[20,18],[22,18],[18,18]])bench(p[0],p[1],0);
 function districtPylon(x,z,title){const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,4.5,.5),mat(0x102b43));base.position.set(x,2.25,z);scene.add(base);signBoard(x,3.1,z-.27,4.8,title,0)}
 districtPylon(-35,-35,'BUSINESS DISTRICT');districtPylon(35,35,'CULTURE DISTRICT');districtPylon(35,-35,'HEALTH DISTRICT');districtPylon(-35,35,'SPORTS DISTRICT');
+
+
+// LX CHARACTER ANIMATION PASS 02 — procedural articulated limbs and movement cycles.
+let worldAvatar=null,rig=null,characterPhase=0;
+function addCharacterRig(root){
+ const skinMat=new THREE.MeshStandardMaterial({color:skinColor,roughness:.82});
+ const outfitMat=new THREE.MeshStandardMaterial({color:shirtColor,roughness:.86});
+ const trouserMat=new THREE.MeshStandardMaterial({color:0x273342,roughness:.9});
+ function limb(parent,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+ rig={arms:[],legs:[]};
+ for(const side of [-1,1]){
+  const shoulder=new THREE.Group();shoulder.position.set(side*.34,1.85,0);root.add(shoulder);
+  limb(shoulder,new THREE.CapsuleGeometry(.105,.36,4,8),outfitMat,side*.025,-.27,0);
+  limb(shoulder,new THREE.SphereGeometry(.105,10,8),skinMat,side*.025,-.51,.01);
+  rig.arms.push({pivot:shoulder,side});
+  const hip=new THREE.Group();hip.position.set(side*.19,.82,0);root.add(hip);
+  limb(hip,new THREE.CapsuleGeometry(.12,.48,4,8),trouserMat,0,-.28,0);
+  limb(hip,new THREE.BoxGeometry(.23,.12,.36),new THREE.MeshStandardMaterial({color:0x111923}),0,-.56,.07);
+  rig.legs.push({pivot:hip,side});
+ }
+}
+function animateCharacter(dt){
+ if(!worldAvatar||!rig)return;
+ const moving=walking&&(Math.abs(moveX)+Math.abs(moveY)>.12||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright);
+ const speed=keys.shift?1.55:1;
+ characterPhase+=dt*(moving?10*speed:2);
+ const swing=moving?Math.sin(characterPhase)*.58:Math.sin(characterPhase)*.035;
+ rig.arms.forEach(a=>{a.pivot.rotation.x=(a.side===1?1:-1)*swing-.08;});
+ rig.legs.forEach(l=>{l.pivot.rotation.x=(l.side===1?-1:1)*swing;});
+ worldAvatar.position.y=moving?Math.abs(Math.sin(characterPhase*2))*.035:0;
+}
+let previousCharacterTime=performance.now();
+function characterAnimationLoop(now){requestAnimationFrame(characterAnimationLoop);const dt=Math.min((now-previousCharacterTime)/1000,.05);previousCharacterTime=now;if(!paused&&creator.style.display==='none')animateCharacter(dt)}
+requestAnimationFrame(characterAnimationLoop);
