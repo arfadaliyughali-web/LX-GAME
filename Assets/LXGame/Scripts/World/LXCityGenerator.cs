@@ -83,13 +83,13 @@ public class LXCityGenerator : MonoBehaviour
     {
         int mid = blocksPerSide / 2;
         if (x == mid && z == mid) BuildLXPHEREHeadquarters(p);
-        else if (x == mid - 1 && z == mid) BuildLX Mall(p);
+        else if (x == mid - 1 && z == mid) BuildLX_Mall(p);
         else if (x == mid && z == mid - 1) BuildLXHotel(p);
         else if (x == blocksPerSide - 1 && z == mid) BuildLXHospital(p);
         else BuildLXStadium(p);
     }
 
-    private void BuildLX Mall(Vector3 p)
+    private void BuildLX_Mall(Vector3 p)
     {
         Color glass = new Color(0.18f, 0.48f, 0.65f);
         CreateCube("LX Mall - Main Structure", p + new Vector3(0, 5.5f, 0),
