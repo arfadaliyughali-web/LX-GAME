@@ -73,6 +73,32 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
  }
  streetBench(-48,-12);streetBench(48,12,Math.PI);streetBench(-12,48,Math.PI/2);
 
+
+ // LX WORLD VISUAL MILESTONE 12 — detailed residential districts and skyline.
+ function makeLXHouse(x,z,w,d,h,wallColor,roofColor,variant=0){
+  const g=new THREE.Group(),wall=mat(wallColor),roofMat=mat(roofColor),dark=mat(0x28343b);
+  const part=(geo,ma,px,py,pz)=>{const m=new THREE.Mesh(geo,ma);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+  part(new THREE.BoxGeometry(w,h,d),wall,0,h/2,0);
+  const roof=part(new THREE.ConeGeometry(Math.max(w,d)*.76,h*.62,4),roofMat,0,h+.45,0);roof.rotation.y=Math.PI/4;
+  part(new THREE.BoxGeometry(w*.38,.14,1.5),roofMat,0,2.05,-d*.5-.7);
+  part(new THREE.BoxGeometry(.85,1.7,.13),dark,0,.85,-d*.5-.08);
+  for(const side of [-1,1]){const wx=side*w*.29;part(new THREE.BoxGeometry(1.1,1.1,.1),dark,wx,h*.58,-d*.5-.08);part(new THREE.BoxGeometry(.86,.86,.04),mat(0x72a9ba),wx,h*.58,-d*.5-.14);part(new THREE.BoxGeometry(.08,1,.06),mat(0xe5e0d5),wx,h*.58,-d*.18);part(new THREE.BoxGeometry(1.15,.1,.16),mat(0xe5e0d5),wx,h*.58-.55,-d*.5-.17)}
+  part(new THREE.BoxGeometry(w*.34,.16,1.3),dark,0,.2,-d*.5-.65);
+  if(variant%3!==0){part(new THREE.BoxGeometry(w*.55,h*.68,d*.62),wall,w*.58,h*.34,d*.12);part(new THREE.BoxGeometry(w*.51,h*.48,.12),dark,w*.58,h*.26,-d*.205);part(new THREE.BoxGeometry(w*.66,.08,d*.9),mat(0x85877e),w*.58,.02,d*.72)}
+  part(new THREE.BoxGeometry(w+3,.06,d+5),mat(0x527448),0,-.05,1.8);
+  for(const side of [-1,1]){part(new THREE.BoxGeometry(.12,.72,d+4),mat(0xe0d7c3),side*(w/2+1.35),.35,1.8);for(let q=-1;q<=1;q++)part(new THREE.BoxGeometry(.12,.8,.12),mat(0xddd2bc),side*(w/2+1.35),.4,1.8+q*(d+4)/3);const shrub=part(new THREE.SphereGeometry(.65,8,6),mat(0x35613b),side*(w/2+2.1),.55,-d*.18);shrub.scale.set(1,.75,1)}
+  g.position.set(x,0,z);scene.add(g);return g;
+ }
+ const homeColors=[[0xd9cbb2,0x754c3b],[0xc4d0d0,0x3f5264],[0xe2d7c5,0x8a493c],[0xc5b49a,0x4b555e],[0xd1d6d0,0x566b58]];
+ const homePlots=[[-165,-165],[-140,-165],[-115,-165],[115,-165],[140,-165],[165,-165],[-165,165],[-140,165],[-115,165],[115,165],[140,165],[165,165],[-165,-115],[-165,-90],[165,-115],[165,-90],[-165,115],[-165,90],[165,115],[165,90]];
+ homePlots.forEach((p,i)=>{const col=homeColors[i%homeColors.length];makeLXHouse(p[0],p[1],10+(i%3)*1.5,11+(i%2)*2,5.8+(i%3)*.6,col[0],col[1],i)});
+ // Distant towers create a recognisable skyline when looking across the city.
+ for(let i=0;i<14;i++){const side=i%4,along=-175+Math.floor(i/4)*48,x=side===0?-188:side===1?188:along,z=side===2?-188:side===3?188:along,w=12+(i%3)*3,d=12+(i%2)*4,h=28+(i%5)*12;box(x,0,z,w,h,d,[0x718b9a,0x8b9ca5,0x647d8b][i%3],'LX distant skyline tower');for(let fl=2;fl<h;fl+=3)for(let col=-1;col<=1;col++)box(x+col*w*.27,fl,z-d/2-.08,1.25,1.5,.08,0x78aabe,'Skyline illuminated window');box(x,h,z,w+.5,.45,d+.5,0x344b5b,'Skyline rooftop trim')}
+ function makeLXPark(x,z){box(x,-.08,z,26,.12,24,0x648353,'LX neighbourhood park lawn');for(const [dx,dz] of [[-8,-7],[8,-7],[-8,7],[8,7]]){box(x+dx,0,z+dz,.35,2.8,.35,0x65452f,'Park tree trunk');const crown=new THREE.Mesh(new THREE.SphereGeometry(1.8,10,8),mat(0x347044));crown.position.set(x+dx,4,z+dz);scene.add(crown)}box(x,0,z,2,.04,22,0xc6bda8,'Park footpath');streetBench(x-3,z,Math.PI/2);streetBench(x+3,z,-Math.PI/2)}
+ makeLXPark(-145,0);makeLXPark(145,0);
+ function makeLXSign(x,z,label,color){box(x,3,z,.22,5,.22,0x303c43,'District sign support');box(x,5.2,z,8,1.8,.28,color,'District sign');const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64);const tex=new THREE.CanvasTexture(cv);const face=new THREE.Mesh(new THREE.PlaneGeometry(7.7,1.5),new THREE.MeshBasicMaterial({map:tex,transparent:true}));face.position.set(x,5.2,z-.17);scene.add(face)}
+ makeLXSign(-70,-15,'LX MALL DISTRICT',0x126da1);makeLXSign(70,-15,'LX HEALTH DISTRICT',0x287b72);makeLXSign(0,85,'LX STADIUM',0x24547a);
+
 // Player and follow camera
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x1769ff));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xd7a47e));head.position.y=2.25;player.add(head);player.position.set(-19,0,-19);scene.add(player);
 let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;const camOffset=new THREE.Vector3(0,5,-9);
