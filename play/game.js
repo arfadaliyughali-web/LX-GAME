@@ -309,3 +309,53 @@ oldMissionAction.addEventListener('pointerdown',()=>{
  const p=car?car.g.position:player.position,t=lxActiveJob;
  if(Math.hypot(p.x-t.x,p.z-t.z)<14){coins+=t.reward;toast('JOB COMPLETE • +'+t.reward+' LX credits');document.querySelector('#lxJobStatus').textContent='Completed: '+t.name+'. Choose another job.';lxActiveJob=null;persistEconomy()}
 });
+
+
+// LX CITY MILESTONE 07 — property ownership and business income.
+const propertyPanel=document.createElement('section');
+propertyPanel.id='lxProperties';
+propertyPanel.innerHTML=`
+ <header><div><small>LX CITY REAL ESTATE</small><strong>PROPERTIES & BUSINESS</strong></div><button id="propertyClose" aria-label="Close">×</button></header>
+ <p class="propertyIntro">Buy a place in LX City and collect fictional business income.</p>
+ <div class="propertyWallet">YOUR CREDITS <b id="propertyBalance">0</b></div>
+ <div id="propertyList"></div>
+ <div class="incomeFooter"><span id="incomeReady">Income is calculated while you are away too.</span><button id="collectIncome">COLLECT INCOME</button></div>
+ <small class="propertyNote">GAME CREDITS ONLY • NOT REAL MONEY. Offline income is capped at 24 hours.</small>`;
+document.body.appendChild(propertyPanel);
+const propertyCss=document.createElement('style');
+propertyCss.textContent=`#lxProperties{display:none;position:fixed;z-index:31;left:50%;top:50%;transform:translate(-50%,-50%);width:min(93vw,470px);max-height:84vh;overflow:auto;background:#071827f7;border:1px solid #66c5ff88;border-radius:18px;padding:17px;color:#f5f9ff;font-family:Arial;box-shadow:0 20px 80px #000b}#lxProperties header{display:flex;align-items:center;justify-content:space-between}#lxProperties header small{display:block;color:#83c9f2;font-size:9px;letter-spacing:1.5px}#lxProperties header strong{font-size:17px}#lxProperties button{border:1px solid #4da9dc88;background:#123b58;color:white;border-radius:8px;padding:9px 12px;font-weight:bold}#propertyClose{font-size:22px}.propertyIntro{font-size:11px;color:#b7cad8}.propertyWallet{background:#103957;padding:12px;border-radius:10px;font-size:9px;letter-spacing:1px;color:#9bdcff}.propertyWallet b{display:block;font-size:25px;color:white;margin-top:4px}.propertyCard{margin:10px 0;padding:12px;background:#102a3e;border:1px solid #31516a;border-radius:11px}.propertyCard strong{font-size:13px}.propertyCard p{font-size:10px;color:#b9cbd8;margin:6px 0}.propertyCard small{display:block;color:#7ed1ff;margin-bottom:9px}.propertyCard button{width:100%}.propertyCard button:disabled{opacity:.55}.incomeFooter{display:flex;gap:9px;align-items:center;justify-content:space-between;margin-top:12px}.incomeFooter span{font-size:9px;color:#9ed8f6;flex:1}.propertyNote{display:block;text-align:center;color:#718da3;font-size:8px;margin-top:12px}`;
+document.head.appendChild(propertyCss);
+const propertyCatalog=[
+ {id:'apartment',name:'LX Skyline Apartment',type:'Residential property',price:500,income:8,desc:'A compact home overlooking the central district.'},
+ {id:'cafe',name:'LX Corner Café',type:'Small business',price:900,income:18,desc:'A neighbourhood café with steady city customers.'},
+ {id:'retail',name:'LX Mall Retail Unit',type:'Retail business',price:1600,income:32,desc:'Own a small retail unit inside the mall.'},
+ {id:'office',name:'LXPHERE Office Suite',type:'Commercial property',price:2600,income:55,desc:'A premium office suite in the business district.'}
+];
+let propertySave={owned:[],lastCollect:Date.now()};
+try{const ps=JSON.parse(localStorage.getItem('lxgame.properties')||'null');if(ps&&Array.isArray(ps.owned))propertySave={owned:ps.owned,lastCollect:Number(ps.lastCollect)||Date.now()}}catch(e){}
+function propertyIncome(){const elapsed=Math.min(24*60*60*1000,Math.max(0,Date.now()-propertySave.lastCollect));const hourly=propertyCatalog.filter(p=>propertySave.owned.includes(p.id)).reduce((n,p)=>n+p.income,0);return Math.floor(elapsed/3600000*hourly)}
+function saveProperties(){try{localStorage.setItem('lxgame.properties',JSON.stringify(propertySave))}catch(e){}}
+function renderProperties(){
+ document.querySelector('#propertyBalance').textContent='₦ '+coins.toLocaleString('en-NG');
+ const list=document.querySelector('#propertyList');list.innerHTML='';
+ propertyCatalog.forEach(p=>{
+  const owned=propertySave.owned.includes(p.id),card=document.createElement('article');card.className='propertyCard';
+  const title=document.createElement('strong');title.textContent=p.name;
+  const desc=document.createElement('p');desc.textContent=p.type+' • '+p.desc;
+  const meta=document.createElement('small');meta.textContent=owned?'OWNED • '+p.income+' credits / hour':'Price: '+p.price+' credits • Income: '+p.income+' / hour';
+  const button=document.createElement('button');button.textContent=owned?'PROPERTY OWNED':'BUY PROPERTY';button.disabled=owned;
+  button.addEventListener('click',()=>{if(coins<p.price){toast('NOT ENOUGH LX CREDITS • Complete jobs first');return}coins-=p.price;propertySave.owned.push(p.id);saveProperties();persistEconomy();renderProperties();toast('PROPERTY PURCHASED • '+p.name.toUpperCase())});
+  card.append(title,desc,meta,button);list.appendChild(card);
+ });
+ const ready=propertyIncome();document.querySelector('#incomeReady').textContent=ready+' credits ready to collect • '+propertyCatalog.filter(p=>propertySave.owned.includes(p.id)).reduce((n,p)=>n+p.income,0)+'/hour';
+ document.querySelector('#collectIncome').disabled=ready<1;
+}
+const propertyOpen=document.createElement('button');propertyOpen.id='openProperties';propertyOpen.textContent='PROPERTY';document.body.appendChild(propertyOpen);
+const propertyOpenCss=document.createElement('style');propertyOpenCss.textContent='#openProperties{display:none;position:fixed;z-index:9;right:14px;top:190px;padding:10px 13px;border-radius:10px;border:1px solid #72caff99;background:#08243b;color:white;font-weight:bold;font-size:10px}';document.head.appendChild(propertyOpenCss);
+propertyOpen.addEventListener('click',()=>{economy.style.display='none';propertyPanel.style.display='block';paused=true;renderProperties()});
+document.querySelector('#propertyClose').addEventListener('click',()=>{propertyPanel.style.display='none';paused=false});
+document.querySelector('#collectIncome').addEventListener('click',()=>{
+ const amount=propertyIncome();if(amount<1){toast('NO INCOME READY YET');return}
+ coins+=amount;propertySave.lastCollect=Date.now();saveProperties();persistEconomy();renderProperties();toast('BUSINESS INCOME COLLECTED • +'+amount+' LX CREDITS');
+});
+document.querySelector('#enterCity').addEventListener('click',()=>{propertyOpen.style.display='block'});
