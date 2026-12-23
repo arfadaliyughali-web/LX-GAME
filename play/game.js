@@ -84,3 +84,28 @@ for(const p of people){p.step+=dt;p.g.position.x+=Math.sin(p.angle)*dt*1.1;p.g.p
 for(let i=0;i<markers.length;i++){markers[i].ring.rotation.z=worldClock*.7;markers[i].beam.material.opacity=.18+Math.sin(worldClock*2+i)*.12;markers[i].ring.visible=i===missionStep}
 drawMap()}
 requestAnimationFrame(worldSystems);
+
+
+// LX CITY VISUAL PASS 01 — recognizable architecture, illuminated streets and public spaces.
+function labelTexture(title,sub='LXPHERE CITY'){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#071b30';x.fillRect(0,0,512,128);x.fillStyle='#168bd0';x.fillRect(0,0,12,128);x.fillStyle='#ffffff';x.font='bold 46px Arial';x.fillText(title,30,62);x.fillStyle='#8dd7ff';x.font='bold 17px Arial';x.fillText(sub,32,94);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function signBoard(x,y,z,w,title,rotation=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,Math.max(1.3,w*.24)),new THREE.MeshBasicMaterial({map:labelTexture(title),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rotation;scene.add(m);return m}
+for(const s of sites){
+ const front=s.z<0? s.z+s.d/2+.22:s.z-s.d/2-.22;
+ signBoard(s.x,s.h*.72,front,Math.min(s.w*.9,24),s.n,0);
+ // Repeating glass frontage and vertical architectural fins.
+ const cols=Math.max(3,Math.floor(s.w/4));
+ for(let i=0;i<cols;i++){
+  const xx=s.x-s.w*.42+i*(s.w*.84/Math.max(1,cols-1));
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(.95,Math.max(2,s.h*.25),.12),new THREE.MeshStandardMaterial({color:0x63b6d2,metalness:.45,roughness:.25,emissive:0x123849}));
+  glass.position.set(xx,Math.max(2,s.h*.28),front);scene.add(glass);
+ }
+ // Roof equipment and edge trim.
+ box(s.x,s.h+.8,s.z,s.w+.8,.22,s.d+.8,0x263b4c,s.n+' roof edge');
+ for(let i=-1;i<=1;i++)box(s.x+i*s.w*.25,s.h+1.05,s.z,1.2,.55,1.2,0x42596a,s.n+' rooftop equipment');
+}
+function streetLamp(x,z){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,5.5,8),mat(0x293746));pole.position.set(x,2.75,z);scene.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,.1,.1),mat(0x293746));arm.position.set(x+.5,5.35,z);scene.add(arm);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color:0xffe5a3}));bulb.position.set(x+1,5.22,z);scene.add(bulb);const light=new THREE.PointLight(0xffd99a,0,13);light.position.copy(bulb.position);scene.add(light);return light}
+const streetLights=[];for(let road=-2;road<=2;road++)for(let p=-100;p<=100;p+=25){streetLights.push(streetLamp(road*70+9,p));streetLights.push(streetLamp(p,road*70-9))}
+function bench(x,z,rot=0){const g=new THREE.Group();const seat=new THREE.Mesh(new THREE.BoxGeometry(2,.15,.55),mat(0x805b3c));seat.position.y=.65;g.add(seat);const back=new THREE.Mesh(new THREE.BoxGeometry(2,.65,.12),mat(0x805b3c));back.position.set(0,1,-.22);g.add(back);for(const side of [-.75,.75]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,.12),mat(0x273544));leg.position.set(side,.32,0);g.add(leg)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g)}
+for(const p of [[-20,-18],[-22,-18],[-18,-18],[20,18],[22,18],[18,18]])bench(p[0],p[1],0);
+function districtPylon(x,z,title){const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,4.5,.5),mat(0x102b43));base.position.set(x,2.25,z);scene.add(base);signBoard(x,3.1,z-.27,4.8,title,0)}
+districtPylon(-35,-35,'BUSINESS DISTRICT');districtPylon(35,35,'CULTURE DISTRICT');districtPylon(35,-35,'HEALTH DISTRICT');districtPylon(-35,35,'SPORTS DISTRICT');
