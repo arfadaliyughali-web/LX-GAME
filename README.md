@@ -50,3 +50,17 @@ The browser prototype now includes:
 - Third-person city exploration and basic vehicle interaction from the existing prototype.
 
 This is still an early prototype. The avatar is assembled from procedural 3D shapes; it is not a photorealistic scanned character. The city and vehicle visuals are also placeholder art. High-quality licensed character/vehicle/building assets, full animations, interiors, missions, traffic, audio, save/cloud accounts and Android packaging remain development work. No claim of GTA-level fidelity or completed testing is made.
+
+
+## LX City gameplay systems (current browser build)
+The browser prototype has been expanded with:
+- Character creator and live procedural 3D avatar preview.
+- Third-person walking, touch joystick, camera swipe, jump and a basic drivable test car.
+- Named city landmarks: LXPHERE Headquarters, LX Mall, LX Hotel, LX Hospital and LX Stadium.
+- Ambient moving traffic and simple walking pedestrians.
+- Four introductory location objectives with visible destination markers and LX credit rewards.
+- A live minimap, day/night lighting toggle, pause/resume menu and local-device progress saving.
+- Responsive on-screen controls designed for Android browsers.
+
+### Current limitations
+This is a growing early-stage browser prototype, not a finished GTA-scale game. Traffic and pedestrians use simple procedural models and basic movement; vehicle handling, collision, character animation, building interiors, missions with dialogue/cutscenes, police AI, combat, multiplayer, cloud saves, audio, high-quality licensed assets and a signed Android APK are not complete. Browser performance and deployment still need device testing. The code changes have been committed, but gameplay has not been independently tested on the user's phone.
