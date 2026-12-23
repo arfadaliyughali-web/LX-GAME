@@ -17,6 +17,12 @@ public class LXLandmarkInterior : MonoBehaviour
     private bool inside;
     private string prompt = "";
 
+    public void Configure(string displayName, Vector3 offset)
+    {
+        landmarkName = displayName;
+        interiorOffset = offset;
+    }
+
     private void Start()
     {
         player = FindObjectOfType<CharacterController>();
@@ -34,7 +40,10 @@ public class LXLandmarkInterior : MonoBehaviour
             ? (inside ? "Press E to exit " + landmarkName : "Press E to enter " + landmarkName)
             : "";
 
-        if (prompt.Length > 0 && Input.GetKeyDown(KeyCode.E))
+        bool interactPressed = Application.isMobilePlatform
+            ? LXMobileControls.InteractPressed
+            : Input.GetKeyDown(KeyCode.E);
+        if (prompt.Length > 0 && interactPressed)
         {
             if (inside) ExitBuilding();
             else EnterBuilding();
