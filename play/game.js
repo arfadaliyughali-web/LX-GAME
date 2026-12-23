@@ -193,3 +193,64 @@ const interiors=interiorData.map(createInterior);
 function enterInterior(item){if(activeInterior)return;activeInterior=item;item.g.visible=true;player.position.copy(item.spawn);yaw=Math.PI;car=null;walking=true;toast('ENTERED • '+item.data.title);document.querySelector('#status').textContent='LX CITY • '+item.data.title; }
 function exitInterior(){if(!activeInterior)return;const item=activeInterior;item.g.visible=false;activeInterior=null;player.position.set(item.data.site.x,item.data.site.h+1,item.data.site.z+item.data.site.d/2+5);document.querySelector('#status').textContent='LX CITY • FREE ROAM';toast('Exited • '+item.data.title)}
 function interactInterior(){if(!activeInterior)return false;const p=player.position;const target=activeInterior.services.find(s=>Math.hypot(p.x-(activeInterior.data.site.x+s.x),p.z-(activeInterior.data.site.z+s.z+3))<3.2);if(target){toast(target.name+' • Service point discovered');coins+=10;return true}toast('Explore the interior and approach a highlighted service desk');return true}
+
+
+// LX CITY MILESTONE 05 — emergency response and police pursuit prototype.
+let lxWantedLevel=0,lxCollisionCooldown=0,lxPoliceUnits=[];
+const lawHud=document.createElement('div');
+lawHud.id='lawHud';
+lawHud.innerHTML='<strong>RESPONSE STATUS</strong><div id="wantedStars">☆☆☆☆☆</div><small id="lawMessage">CITY SERVICES • STANDBY</small>';
+document.body.appendChild(lawHud);
+const lawStyle=document.createElement('style');
+lawStyle.textContent='#lawHud{display:none;position:fixed;z-index:7;left:16px;top:190px;padding:10px 12px;min-width:150px;border:1px solid #8bcfff66;border-radius:10px;background:#07182ddd;color:#fff;font:10px Arial;pointer-events:none}#lawHud strong{display:block;font-size:8px;letter-spacing:1.5px;color:#9bcbe8}#wantedStars{font-size:19px;letter-spacing:3px;color:#ffca55;margin:4px 0}#lawMessage{font-size:8px;color:#b8cddd;letter-spacing:.7px}@media(max-width:700px){#lawHud{top:190px;left:10px;padding:8px}}';
+document.head.appendChild(lawStyle);
+function createResponseVehicle(x,z,type){
+ const g=new THREE.Group();
+ const isPolice=type==='POLICE';
+ const bodyMat=mat(isPolice?0xe6edf2:0xf0f3f4);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.72,4.4),bodyMat);body.position.y=.72;body.castShadow=true;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.78,2.15),mat(0x24384a));cabin.position.set(0,1.38,-.2);g.add(cabin);
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(2.17,.2,2.2),mat(isPolice?0x123c69:0x168fbd));stripe.position.set(0,.9,0);g.add(stripe);
+ for(const side of [-1,1])for(const end of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,14),mat(0x11151a));w.rotation.z=Math.PI/2;w.position.set(side*1.08,.43,end*1.42);g.add(w)}
+ const bar=new THREE.Group();
+ for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.16,.28),new THREE.MeshBasicMaterial({color:side<0?0x167cff:0xff3030}));lamp.position.set(side*.28,1.86,0);bar.add(lamp)}
+ g.add(bar);g.position.set(x,0,z);scene.add(g);
+ return {g,bar,type,phase:0,home:new THREE.Vector3(x,0,z)};
+}
+lxPoliceUnits.push(createResponseVehicle(-76,-8,'POLICE'),createResponseVehicle(76,8,'POLICE'));
+const lxAmbulance=createResponseVehicle(77,-4,'AMBULANCE');
+lxAmbulance.g.scale.setScalar(1.03);
+function setWanted(level,message){
+ lxWantedLevel=THREE.MathUtils.clamp(level,0,5);
+ document.querySelector('#wantedStars').textContent='★'.repeat(lxWantedLevel)+'☆'.repeat(5-lxWantedLevel);
+ document.querySelector('#lawMessage').textContent=message;
+ lawHud.style.display='block';
+}
+function lawResponseLoop(){
+ requestAnimationFrame(lawResponseLoop);
+ if(paused||creator.style.display!=='none')return;
+ const dt=Math.min(clock.getDelta(),.04);
+ lxCollisionCooldown=Math.max(0,lxCollisionCooldown-dt);
+ // Reckless driving near pedestrians triggers a wanted alert.
+ if(!walking&&car&&lxCollisionCooldown===0){
+  const hit=people.find(p=>Math.hypot(p.g.position.x-car.g.position.x,p.g.position.z-car.g.position.z)<2.4);
+  if(hit){lxCollisionCooldown=7;setWanted(Math.max(1,lxWantedLevel),'POLICE ALERT • VEHICLE INCIDENT');toast('POLICE ALERT • Response units dispatched')}
+ }
+ const target=walking?player.position:car?car.g.position:player.position;
+ lxPoliceUnits.forEach((unit,i)=>{
+  unit.phase+=dt*9;
+  unit.bar.children.forEach((lamp,j)=>lamp.material.color.setHex((Math.floor(unit.phase)%2===j)?(j===0?0x167cff:0xff3030):0x253344));
+  if(lxWantedLevel>0){
+   const dx=target.x-unit.g.position.x,dz=target.z-unit.g.position.z,d=Math.hypot(dx,dz);
+   if(d>3){const step=Math.min(d,dt*(8+lxWantedLevel*1.8));unit.g.position.x+=dx/d*step;unit.g.position.z+=dz/d*step;unit.g.rotation.y=Math.atan2(dx,dz)}
+   if(d<4.5&&lxWantedLevel>0){setWanted(0,'POLICE RESPONSE COMPLETE');toast('Police response complete');}
+  }else{
+   const dx=unit.home.x-unit.g.position.x,dz=unit.home.z-unit.g.position.z,d=Math.hypot(dx,dz);
+   if(d>.5){unit.g.position.x+=dx/d*Math.min(d,dt*2);unit.g.position.z+=dz/d*Math.min(d,dt*2)}
+  }
+ });
+ lxAmbulance.phase+=dt*5;
+ lxAmbulance.bar.children.forEach((lamp,j)=>lamp.material.color.setHex(Math.floor(lxAmbulance.phase)%2?0xff3030:0xffffff));
+}
+const clock=new THREE.Clock();
+requestAnimationFrame(lawResponseLoop);
