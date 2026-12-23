@@ -64,3 +64,14 @@ The browser prototype has been expanded with:
 
 ### Current limitations
 This is a growing early-stage browser prototype, not a finished GTA-scale game. Traffic and pedestrians use simple procedural models and basic movement; vehicle handling, collision, character animation, building interiors, missions with dialogue/cutscenes, police AI, combat, multiplayer, cloud saves, audio, high-quality licensed assets and a signed Android APK are not complete. Browser performance and deployment still need device testing. The code changes have been committed, but gameplay has not been independently tested on the user's phone.
+
+
+## Development milestone 02 — character movement animation
+Added a procedural character rig overlay to the playable avatar:
+- Separate shoulder and hip pivots for both sides.
+- Arm and leg swing while walking.
+- Faster movement cycle while sprinting with the existing Shift control.
+- Subtle idle motion and footstep bounce.
+- Animation pauses when the game is paused or the character creator is open.
+
+This remains a procedural prototype animation, not motion-captured or production-grade skeletal animation. A proper skinned character model, retargeted animation clips, facial rig and animation blending are future production milestones.
