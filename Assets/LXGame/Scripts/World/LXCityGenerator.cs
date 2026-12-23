@@ -32,6 +32,7 @@ public class LXCityGenerator : MonoBehaviour
         GameObject root = new GameObject("Generated LX City");
         root.transform.SetParent(transform, false);
         generatedRoot = root.transform;
+        root.AddComponent<LXLandmarkInteriorBinder>();
         rng = new System.Random(randomSeed);
 
         float spacing = blockSize + roadWidth;
