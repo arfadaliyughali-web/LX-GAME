@@ -2,30 +2,39 @@
 
 A product of **LXPHERE Technology**.
 
-This repository contains the source-code starter for an original open-world game. It is **not yet a complete Unity project, compiled game, or installable Android app**.
+This repository is being developed as an original open-world adventure, driving and life-simulation game. It is a Unity starter project, not yet a finished game or installable Android app.
 
-## Current repository status
-The repository contains prototype C# scripts and documentation. It does not currently include Unity's Packages manifest, ProjectSettings version file, a saved Unity scene, or a built APK. It cannot yet be opened as a complete Unity project by simply downloading this repository.
+## Project foundation
+- Unity Editor version: **2022.3.62f1 LTS**
+- Unity package manifest: present
+- Unity project version file: present
+- Unity .gitignore: present
+- Editor menu command to generate the first prototype scene: present
+- Android APK: not built yet
 
-## Setup plan
-1. Install Unity Hub and a compatible Unity Editor on a Windows computer.
-2. Create a 3D Unity project named LX-GAME.
-3. Copy the Assets/LXGame folder into the new project's Assets folder.
-4. Set Active Input Handling to Both or Input Manager (Old).
-5. Create and save a scene at Assets/LXGame/Scenes/Main.unity.
-6. Add an empty GameObject with LXPrototypeBootstrap to the scene.
-7. Press Play and check the Console for errors before attempting an Android build.
+## First-time setup
+1. Install Unity Hub and Unity Editor 2022.3.62f1.
+2. For Android builds, install Android Build Support, Android SDK & NDK Tools, and OpenJDK through Unity Hub.
+3. Clone or download this repository and open its root folder in Unity Hub.
+4. Wait for Unity to import and compile.
+5. In the Editor, select **LXPHERE → Create Prototype Scene**.
+6. Press Play and inspect the Console for errors.
+7. See Documentation/UNITY_PROJECT_SETUP.md for the full setup and Android build steps.
 
 ## Prototype source systems
 - Procedural placeholder city and LXPHERE landmarks
 - Third-person player movement and follow camera
 - Basic Android touch controls
-- Prototype enter/exit vehicle and arcade driving scripts
-- Placeholder landmark interior blockouts
+- Prototype vehicle entry, exit and arcade driving
+- Placeholder enterable landmark interiors
 
-These scripts have not been verified in a Unity Editor build here.
+## Not yet complete or verified
+The project has not yet been compiled or tested in Unity in this development environment. Final 3D assets, polished animation, production vehicle physics, traffic, pedestrians, missions, story, economy, jobs, police/emergency AI, save system, multiplayer, online services, QA and Android release remain future work.
 
-## Not yet complete
-Final 3D assets, animation, production vehicle physics, traffic, pedestrians, missions, story, economy, jobs, police/emergency AI, save system, multiplayer, accounts, online services, full UI, QA and Android release.
+A GitHub commit is source-code progress; it does not mean an APK has been built or that gameplay has been tested.
 
-See Documentation/A_TO_Z_ROADMAP.md for the full feature scope and milestone plan.
+## Documentation
+- Documentation/A_TO_Z_ROADMAP.md — complete target feature scope and milestones
+- Documentation/UNITY_PROJECT_SETUP.md — Unity and Android setup
+- Documentation/VEHICLE_ENTRY_AND_DRIVING.md — vehicle prototype setup
+- Documentation/ANDROID_CONTROLS.md — touch-control notes
