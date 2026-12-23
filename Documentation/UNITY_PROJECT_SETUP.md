@@ -1,7 +1,7 @@
 # LX GAME — Unity Project Setup
 
 ## Editor version
-The project is pinned to Unity **2022.3.62f1 LTS**. Install that editor in Unity Hub. For Android builds, also install Android Build Support, Android SDK & NDK Tools, and OpenJDK through Unity Hub.
+The project is pinned to Unity **2022.3.62f2 LTS**. Install that editor in Unity Hub. For Android builds, also install Android Build Support, Android SDK & NDK Tools, and OpenJDK through Unity Hub.
 
 ## First-time setup
 1. Clone or download this repository to a computer.
