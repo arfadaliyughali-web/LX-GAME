@@ -79,8 +79,31 @@ document.querySelector('#enterCity').addEventListener('click',()=>{extras.style.
 document.querySelector('#interact').addEventListener('pointerdown',()=>{if(!paused&&missionStep<missionList.length){const m=missionList[missionStep];if(Math.hypot(player.position.x-m.x,player.position.z-m.z)<13){coins+=m.reward;missionStep++;setMission();toast('MISSION COMPLETE • +'+m.reward+' LX credits');saveProgress()}}});
 let lastWorld=performance.now();
 function worldSystems(now){requestAnimationFrame(worldSystems);const dt=Math.min((now-lastWorld)/1000,.05);lastWorld=now;if(paused||creator.style.display!=='none')return;worldClock+=dt;
-for(const t of traffic){t.g.position[t.axis]+=t.dir*t.speed*dt;if(t.g.position[t.axis]>108)t.g.position[t.axis]=-108;if(t.g.position[t.axis]<-108)t.g.position[t.axis]=108;t.g.rotation.y=t.axis==='x'?(t.dir>0?Math.PI/2:-Math.PI/2):(t.dir>0?0:Math.PI)}
-for(const p of people){p.step+=dt;p.g.position.x+=Math.sin(p.angle)*dt*1.1;p.g.position.z+=Math.cos(p.angle)*dt*1.1;if(Math.abs(p.g.position.x)>100||Math.abs(p.g.position.z)>100||Math.random()<dt*.025)p.angle+=Math.PI*(.5+rand());p.g.rotation.y=p.angle}
+for(const t of traffic){
+ const tx=t.g.position.x,tz=t.g.position.z;
+ const target=walking?player.position:car?car.g.position:player.position;
+ const nearPlayer=Math.hypot(tx-target.x,tz-target.z)<10;
+ const nearWalker=people.some(p=>Math.hypot(tx-p.g.position.x,tz-p.g.position.z)<4.2);
+ const desired=nearPlayer||nearWalker?0:t.speed;
+ t.currentSpeed=THREE.MathUtils.damp(t.currentSpeed??t.speed,desired,2.8,dt);
+ t.g.position[t.axis]+=t.dir*t.currentSpeed*dt;
+ if(t.g.position[t.axis]>108)t.g.position[t.axis]=-108;
+ if(t.g.position[t.axis]<-108)t.g.position[t.axis]=108;
+ t.g.rotation.y=t.axis==='x'?(t.dir>0?Math.PI/2:-Math.PI/2):(t.dir>0?0:Math.PI);
+}
+for(const p of people){
+ p.step+=dt;
+ const target=walking?player.position:car?car.g.position:player.position;
+ const dx=p.g.position.x-target.x,dz=p.g.position.z-target.z,distance=Math.hypot(dx,dz);
+ if(distance<5.5){p.mode='avoid';p.angle=Math.atan2(dx,dz)}
+ else if(p.mode==='avoid'&&distance>9){p.mode='wander';p.angle+=((rand()-.5)*.4)}
+ if(p.mode!=='avoid'&&Math.random()<dt*.04)p.angle+=(rand()-.5)*1.5;
+ const pace=p.mode==='avoid'?2.6:1.05;
+ p.g.position.x+=Math.sin(p.angle)*dt*pace;
+ p.g.position.z+=Math.cos(p.angle)*dt*pace;
+ if(Math.abs(p.g.position.x)>100||Math.abs(p.g.position.z)>100){p.angle+=Math.PI*.8}
+ p.g.rotation.y=p.angle;
+}
 for(let i=0;i<markers.length;i++){markers[i].ring.rotation.z=worldClock*.7;markers[i].beam.material.opacity=.18+Math.sin(worldClock*2+i)*.12;markers[i].ring.visible=i===missionStep}
 drawMap()}
 requestAnimationFrame(worldSystems);
@@ -359,3 +382,15 @@ document.querySelector('#collectIncome').addEventListener('click',()=>{
  coins+=amount;propertySave.lastCollect=Date.now();saveProperties();persistEconomy();renderProperties();toast('BUSINESS INCOME COLLECTED • +'+amount+' LX CREDITS');
 });
 document.querySelector('#enterCity').addEventListener('click',()=>{propertyOpen.style.display='block'});
+
+
+// LX CITY MILESTONE 08 — smarter traffic and pedestrian awareness.
+for(const t of traffic)t.currentSpeed=t.speed;
+for(const p of people)p.mode='wander';
+const cityLifeHud=document.createElement('div');
+cityLifeHud.id='cityLifeHud';
+cityLifeHud.innerHTML='<b>LX CITY LIVE</b><span>TRAFFIC • PEDESTRIANS • SMART AWARENESS</span>';
+document.body.appendChild(cityLifeHud);
+const cityLifeCss=document.createElement('style');
+cityLifeCss.textContent='#cityLifeHud{position:fixed;z-index:6;left:14px;bottom:14px;padding:8px 11px;border:1px solid #72caff66;border-radius:9px;background:#071827dd;color:#fff;font:9px Arial;pointer-events:none}#cityLifeHud b{display:block;color:#8bd7ff;font-size:10px;letter-spacing:1px}#cityLifeHud span{display:block;margin-top:3px;color:#b6cad8;font-size:7px;letter-spacing:.6px}';
+document.head.appendChild(cityLifeCss);
