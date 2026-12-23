@@ -102,3 +102,12 @@ Added a first-pass city response layer to the browser prototype:
 - Driving into a pedestrian can trigger a police alert; response units move toward the player and return to their patrol positions after reaching the player.
 
 This is a basic gameplay demonstration only. It does not yet include full police behaviour, arrests, dispatch calls, traffic stops, emergency driving routes, firefighter units, hospital treatment, collision physics or a complete crime-and-law system. The feature has been committed but not verified on a physical Android device.
+
+
+## Development milestone 06 — player economy prototype
+- Added an in-game Jobs & Shop panel and fictional LX credits wallet.
+- Added three starter jobs: Mall delivery (250), City driver (350), and City helper (150) credits. Start a job, travel to its destination and press ACTION to complete it.
+- Added a local city shop with Streetwear (200), Apartment key (500), and Vehicle polish (300) unlocks.
+- Wallet balance and owned unlock IDs are stored in browser localStorage on the current device.
+- Economy values are fictional game credits only; there are no real-money payments or purchases.
+- Open the Jobs & Shop panel after entering the city. The economy is a basic prototype; jobs currently use destination arrival rather than full NPC dialogue, parcel pickup, passenger transport or inventory systems.
