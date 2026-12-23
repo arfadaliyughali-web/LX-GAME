@@ -13,6 +13,66 @@ for(const s of sites){box(s.x,0,s.z,s.w,s.h,s.d,s.c,s.n);box(s.x,s.h,s.z,s.w+.5,
 let seed=9182;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const cx=gx*70,cz=gz*70;if(Math.abs(cx)<1&&Math.abs(cz)<1||cx===-70&&cz===0||cx===0&&cz===-70||cx===70&&cz===0||cx===0&&cz===70)continue;for(let i=0;i<5;i++){const x=cx+(rand()-.5)*38,z=cz+(rand()-.5)*38,w=7+rand()*8,d=7+rand()*8,h=8+rand()*24;box(x,0,z,w,h,d,[0x9cabb3,0xc2ad91,0x718b9c,0xb2b7b1][Math.floor(rand()*4)],'LX City building');for(let f=1;f<Math.floor(h/4);f++)for(let q=-1;q<=1;q++)box(x+q*w*.25,f*4,z-d/2-.06,1.1,1.3,.12,0x5aa3bd,'Window')}}
 for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70)<10||Math.abs(z%70)<10)continue;const trunk=box(x,0,z,.65,3,.65,0x60432c,'Tree trunk');const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,9,7),mat(0x28633a));crown.position.set(x,4,z);scene.add(crown)}
+
+ // LX WORLD VISUAL MILESTONE 11 — original, detailed open-world architecture.
+ const facadeMaterials={glass:0x5b91a8,frame:0x263746,trim:0xe0d5bd,door:0x273747,light:0xffd58a};
+ function detailedBuilding(x,z,w,d,h,style,id){
+  const palette=style===0?[0xc9b69b,0x9c765c]:style===1?[0x9aabb6,0x526b7b]:style===2?[0xd6d1c5,0x857b70]:[0xb5a18c,0x6c5144];
+  const wall=palette[0],trim=palette[1];
+  box(x,0,z,w,h,d,wall,'LX District '+id);
+  box(x,h,z,w+.35,.38,d+.35,trim,'Roof parapet '+id);
+  box(x,h*.48,z-d/2-.13,w*.91,.16,.18,trim,'Facade band '+id);
+  const floors=Math.max(1,Math.floor(h/3.4)),cols=Math.max(2,Math.floor(w/2.8));
+  for(let floor=0;floor<floors;floor++){
+   for(let col=0;col<cols;col++){
+    const wx=x-w*.38+col*(w*.76/Math.max(1,cols-1)),wy=1.35+floor*3.25;
+    if(wy+1.1>h-.55)continue;
+    box(wx,wy,z-d/2-.16,1.12,1.35,.12,facadeMaterials.frame,'Window frame');
+    box(wx,wy+.09,z-d/2-.235,.88,1.08,.035,facadeMaterials.glass,'Reflective window');
+    box(wx,wy+.58,z-d/2-.26,.9,.07,.05,0xd5e2e8,'Window divider');
+    if(floor>0&&style===1){box(wx,wy-.77,z-d/2-.38,1.3,.09,.58,trim,'Balcony floor');box(wx,wy-.3,z-d/2-.65,1.3,.07,.07,0x263746,'Balcony rail');}
+   }
+  }
+  box(x,0,z-d/2-.23,1.25,2.35,.18,facadeMaterials.door,'Entrance door');
+  box(x,1.25,z-d/2-.34,.78,.75,.035,facadeMaterials.glass,'Door glass');
+  box(x,2.55,z-d/2-.24,w*.7,.22,.2,trim,'Entrance canopy');
+  for(const side of [-1,1]){
+   box(x+side*(w*.43),0,z-d/2-.22,.12,h*.72,.14,trim,'Facade column');
+   box(x+side*(w*.44),h*.76,z-d/2-.22,.32,.22,.24,facadeMaterials.light,'Exterior wall lamp');
+  }
+  // Rooftop equipment makes the skyline less like simple blocks.
+  box(x+w*.25,h+.42,z+d*.18,1.3,.8,1.1,0x65747b,'Rooftop HVAC');
+  if(style===2){const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.58,2.7,4),mat(0x55483e));roof.position.set(x,h+1.25,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof)}
+ }
+ const districtPlots=[
+  [-38,-38,12,13,11,0],[-22,-43,10,12,8,2],[38,-38,13,12,17,1],[23,-43,10,12,9,3],
+  [-38,38,13,12,15,1],[-22,43,10,11,8,0],[38,38,12,13,12,2],[22,43,10,12,9,3],
+  [-108,-35,11,15,18,1],[108,34,12,14,20,0],[-35,108,14,11,10,2],[35,-108,13,12,15,3],
+  [-105,35,11,14,9,2],[105,-35,12,14,13,3]
+ ];
+ districtPlots.forEach((p,i)=>detailedBuilding(p[0],p[1],p[2],p[3],p[4],p[5],i+1));
+ // Street furniture: pavement strips, lamp posts, benches and bus stops.
+ for(const roadLine of roads){
+  box(0,-.035,roadLine-8.1,220,.12,2.4,0x9b9b91,'Concrete pavement');
+  box(0,-.035,roadLine+8.1,220,.12,2.4,0x9b9b91,'Concrete pavement');
+  box(roadLine-8.1,-.035,0,2.4,.12,220,0x9b9b91,'Concrete pavement');
+  box(roadLine+8.1,-.035,0,2.4,.12,220,0x9b9b91,'Concrete pavement');
+ }
+ function streetLamp(x,z){
+  box(x,0,z,.16,5.4,.16,0x303c43,'Street lamp pole');
+  box(x,5.25,z,.85,.12,.18,0x303c43,'Street lamp arm');
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),new THREE.MeshBasicMaterial({color:0xffe2a3}));bulb.position.set(x+.35,5.18,z);scene.add(bulb);
+ }
+ for(let k=-2;k<=2;k++)for(const v of roads){streetLamp(k*42,v-10);streetLamp(v+10,k*42)}
+ function streetBench(x,z,rot=0){
+  const b=new THREE.Group();
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(2,.14,.55),mat(0x79583c));seat.position.y=.65;b.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(2,.7,.13),mat(0x79583c));back.position.set(0,1,-.22);b.add(back);
+  for(const sx of [-.78,.78]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,.12),mat(0x303940));leg.position.set(sx,.32,0);b.add(leg)}
+  b.position.set(x,0,z);b.rotation.y=rot;scene.add(b);
+ }
+ streetBench(-48,-12);streetBench(48,12,Math.PI);streetBench(-12,48,Math.PI/2);
+
 // Player and follow camera
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x1769ff));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xd7a47e));head.position.y=2.25;player.add(head);player.position.set(-19,0,-19);scene.add(player);
 let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;const camOffset=new THREE.Vector3(0,5,-9);
