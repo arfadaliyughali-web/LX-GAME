@@ -75,3 +75,14 @@ Added a procedural character rig overlay to the playable avatar:
 - Animation pauses when the game is paused or the character creator is open.
 
 This remains a procedural prototype animation, not motion-captured or production-grade skeletal animation. A proper skinned character model, retargeted animation clips, facial rig and animation blending are future production milestones.
+
+
+## Development milestone 03 — vehicle prototype
+- Replaced the single placeholder block with four distinct LX-branded vehicle variants: Sedan, Sport, SUV and Executive.
+- Added body, cabin, roof, glass, wheel, rim, headlight and tail-light geometry.
+- Added proximity-based vehicle entry and an exit position beside the car.
+- Added throttle, steering, acceleration, coasting, reverse and braking behavior.
+- Added rotating wheels and a mobile brake/reverse control panel with a speed display.
+- Keyboard: W/S or up/down to accelerate/reverse, A/D or left/right to steer, Space or B to brake. Use ACTION near a parked car to enter and ACTION again to exit.
+
+This is an early arcade-style vehicle prototype. It does not yet have production-grade suspension, tire grip, collision damage, traffic-aware driving, vehicle interiors, vehicle customization or realistic licensed vehicle assets. Test handling and performance on Android before treating this milestone as stable.
