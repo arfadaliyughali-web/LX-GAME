@@ -186,7 +186,7 @@ function createInterior(data){
  const serviceNames={corporate:['RECEPTION','EXECUTIVE OFFICE','MEETING ROOM'],mall:['FASHION STORE','FOOD COURT','ELECTRONICS'],hotel:['RECEPTION','LUXURY SUITE','RESTAURANT'],hospital:['RECEPTION','PHARMACY','EMERGENCY'],stadium:['TICKET OFFICE','TEAM LOCKER','VIP LOUNGE']}[data.kind];
  const services=[];
  serviceNames.forEach((name,i)=>{const x=-5+i*5;slab(3,.9,1.2,x,floorY+.65,3,accent);const marker=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,7,22),new THREE.MeshBasicMaterial({color:0x55d6ff}));marker.rotation.x=Math.PI/2;marker.position.set(x,floorY+.22,3);g.add(marker);services.push({x,z:3,name,marker})});
- g.position.set(data.site.x,floorY,data.site.z);scene.add(g);g.visible=false;
+ g.position.set(data.site.x,0,data.site.z);scene.add(g);g.visible=false;
  return {data,g,floorY,services,spawn:new THREE.Vector3(data.site.x,floorY+.15,data.site.z+5.4)};
 }
 const interiors=interiorData.map(createInterior);
