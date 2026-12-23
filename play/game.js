@@ -22,7 +22,7 @@ const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
 let lookId=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientY<innerHeight-155){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId)}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.004,-.25,.8);lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>lookId=null);
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const notice=document.querySelector('#notice');function say(t){notice.textContent=t}
-function action(){if(walking){let nearest=null,dist=9;for(const s of sites){const d=Math.hypot(player.position.x-s.x,player.position.z-s.z);if(d<dist){dist=d;nearest=s}}if(nearest){say('Exploring '+nearest.n+' • Interior preview coming next');return}let nearestVehicle=null,vehicleDist=7;for(const v of vehicles){const d=Math.hypot(player.position.x-v.g.position.x,player.position.z-v.g.position.z);if(d<vehicleDist){vehicleDist=d;nearestVehicle=v}}if(nearestVehicle){walking=false;car=nearestVehicle;say('Driving '+car.model+' • ACTION to exit');return}say('Explore the city and approach an LX building or car')}else{const exited=car;if(exited){player.position.x=exited.g.position.x+Math.cos(exited.g.rotation.y)*3;player.position.z=exited.g.position.z-Math.sin(exited.g.rotation.y)*3}walking=true;car=null;say('On foot • Explore LX City')}}
+function action(){if(activeInterior){if(interactInterior())return;exitInterior();return}if(walking){let nearest=null,dist=15;for(const s of sites){const d=Math.hypot(player.position.x-s.x,player.position.z-s.z);if(d<dist){dist=d;nearest=s}}if(nearest){const item=interiors.find(v=>v.data.site===nearest);if(item){enterInterior(item);return}}let nearestVehicle=null,vehicleDist=7;for(const v of vehicles){const d=Math.hypot(player.position.x-v.g.position.x,player.position.z-v.g.position.z);if(d<vehicleDist){vehicleDist=d;nearestVehicle=v}}if(nearestVehicle){walking=false;car=nearestVehicle;say('Driving '+car.model+' • ACTION to exit');return}say('Explore the city and approach an LX building or car')}else{const exited=car;if(exited){player.position.x=exited.g.position.x+Math.cos(exited.g.rotation.y)*3;player.position.z=exited.g.position.z-Math.sin(exited.g.rotation.y)*3}walking=true;car=null;say('On foot • Explore LX City')}}
 document.querySelector('#interact').addEventListener('pointerdown',e=>{e.preventDefault();action()});document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(walking){player.position.y+=.65;setTimeout(()=>player.position.y=0,240)}});
 let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+moveY,right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;if(walking){const speed=keys.shift?13:8;const f=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const delta=f.multiplyScalar(forward).add(r.multiplyScalar(right));if(delta.length()>1)delta.normalize();player.position.addScaledVector(delta,speed*dt);if(delta.lengthSq()>.01)player.rotation.y=Math.atan2(delta.x,delta.z)}else{const throttle=forward,braking=keys[' ']||keys.b;car.speed+=(throttle*23-car.speed)*(throttle===0?1.25:2.1)*dt;if(braking)car.speed*=Math.max(0,1-4.5*dt);car.speed=THREE.MathUtils.clamp(car.speed,-8,27);car.steer=THREE.MathUtils.damp(car.steer,right,.1,dt);car.g.rotation.y-=car.steer*1.25*dt*Math.min(1,Math.abs(car.speed)/5)*(car.speed<0?-1:1);car.g.position.x+=Math.sin(car.g.rotation.y)*car.speed*dt;car.g.position.z+=Math.cos(car.g.rotation.y)*car.speed*dt;car.g.position.x=THREE.MathUtils.clamp(car.g.position.x,-108,108);car.g.position.z=THREE.MathUtils.clamp(car.g.position.z,-108,108);for(const w of car.wheels){w.pivot.rotation.x-=car.speed*dt*2.4;if(w.end===1)w.pivot.rotation.y=car.steer*.35}vehicle=car.g;player.position.copy(car.g.position);player.rotation.y=car.g.rotation.y}player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);updateCamera();renderer.render(scene,camera)}updateCamera();document.querySelector('#loading').remove();requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -148,3 +148,48 @@ const vehiclePanel=document.createElement('div');vehiclePanel.id='vehiclePanel';
 const vehicleCss=document.createElement('style');vehicleCss.textContent='#vehiclePanel{display:none;position:fixed;right:14px;bottom:160px;z-index:8;background:#071a2ddd;border:1px solid #70caff88;border-radius:14px;padding:10px;color:#fff;text-align:center;min-width:92px;font:10px Arial}#vehiclePanel span,#vehiclePanel small{display:block;color:#9cc9e6;font-size:8px;letter-spacing:1px}#vehiclePanel strong{font-size:27px;display:inline-block;margin:3px}#vehiclePanel button{display:block;margin:6px auto 0;padding:9px;border:1px solid #8ad7ff88;border-radius:8px;background:#17486b;color:white;font-weight:bold;font-size:9px}';document.head.appendChild(vehicleCss);
 const hold=(id,key)=>{const b=document.querySelector(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))};hold('#vehicleBrake',' ');hold('#vehicleReverse','s');
 function vehicleHud(){requestAnimationFrame(vehicleHud);if(!walking&&car){vehiclePanel.style.display='block';document.querySelector('#vehicleSpeed').textContent=Math.round(Math.abs(car.speed)*3.6)}else vehiclePanel.style.display='none'}vehicleHud();
+
+
+// LX CITY INTERIORS MILESTONE 04 — enterable landmark rooms and interactive facilities.
+const interiorData=[
+ {site:sites[0],title:'LXPHERE HEADQUARTERS',kind:'corporate',floor:40,accent:0x168bd0},
+ {site:sites[1],title:'LX MALL',kind:'mall',floor:19,accent:0xe2a83b},
+ {site:sites[2],title:'LX HOTEL',kind:'hotel',floor:26,accent:0xb98b62},
+ {site:sites[3],title:'LX HOSPITAL',kind:'hospital',floor:17,accent:0x45b9c8},
+ {site:sites[4],title:'LX STADIUM',kind:'stadium',floor:14,accent:0x43a66b}
+];
+let activeInterior=null;
+function createInterior(data){
+ const g=new THREE.Group();g.name=data.title+' INTERIOR';
+ const floorY=data.floor+1.2,roomW=17,roomD=15,wallH=6;
+ const floorMat=mat(data.kind==='hospital'?0xe7eff1:data.kind==='hotel'?0x665447:data.kind==='mall'?0x9b9da2:0x35485b);
+ function slab(w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+ slab(roomW,.35,roomD,0,floorY,0,floorMat);
+ const wallMat=mat(data.kind==='hospital'?0xf4f7f8:0x24394c);
+ slab(roomW,wallH,.35,0,floorY+wallH/2,-roomD/2,wallMat);
+ slab(.35,wallH,roomD,-roomW/2,floorY+wallH/2,0,wallMat);
+ slab(.35,wallH,roomD,roomW/2,floorY+wallH/2,0,wallMat);
+ slab(6,wallH,.35,-5.5,floorY+wallH/2,roomD/2,wallMat);
+ slab(6,wallH,.35,5.5,floorY+wallH/2,roomD/2,wallMat);
+ const ceiling=slab(roomW,.2,roomD,0,floorY+wallH,0,mat(0x182a3a));ceiling.visible=false;
+ const accent=mat(data.accent);
+ // Reception desk, workstations and seating vary by landmark.
+ slab(6,1.1,1.5,0,floorY+.7,-3,accent);
+ slab(5,.12,.15,0,floorY+1.32,-3,mat(0xeaf5ff));
+ for(let i=-1;i<=1;i++){slab(.12,1.5,.12,i*2,floorY+1.8,-6,accent);slab(1.4,.15,.8,i*2,floorY+1.05,-6,mat(0x64788a))}
+ // Wall-mounted wayfinding panel.
+ const board=document.createElement('canvas');board.width=512;board.height=160;const ctx=board.getContext('2d');ctx.fillStyle='#071b30';ctx.fillRect(0,0,512,160);ctx.fillStyle='#70d2ff';ctx.font='bold 30px Arial';ctx.fillText('LXPHERE • '+data.kind.toUpperCase(),22,52);ctx.fillStyle='#ffffff';ctx.font='bold 46px Arial';ctx.fillText(data.title,22,112);const tex=new THREE.CanvasTexture(board);tex.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(10,3.1),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,floorY+4.4,-roomD/2+.2);g.add(sign);
+ // Glass entrance doors with bright handles.
+ for(const side of [-1,1]){const door=new THREE.Mesh(new THREE.BoxGeometry(2.65,4,.12),new THREE.MeshStandardMaterial({color:0x5da6bf,transparent:true,opacity:.38,metalness:.35,roughness:.15}));door.position.set(side*1.42,floorY+2,roomD/2-.18);g.add(door);slab(.06,1.2,.12,side*2.3,floorY+2,roomD/2-.28,mat(0xe2e8ee))}
+ // Interactive service counters.
+ const serviceNames={corporate:['RECEPTION','EXECUTIVE OFFICE','MEETING ROOM'],mall:['FASHION STORE','FOOD COURT','ELECTRONICS'],hotel:['RECEPTION','LUXURY SUITE','RESTAURANT'],hospital:['RECEPTION','PHARMACY','EMERGENCY'],stadium:['TICKET OFFICE','TEAM LOCKER','VIP LOUNGE']}[data.kind];
+ const services=[];
+ serviceNames.forEach((name,i)=>{const x=-5+i*5;slab(3,.9,1.2,x,floorY+.65,3,accent);const marker=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,7,22),new THREE.MeshBasicMaterial({color:0x55d6ff}));marker.rotation.x=Math.PI/2;marker.position.set(x,floorY+.22,3);g.add(marker);services.push({x,z:3,name,marker})});
+ g.position.set(data.site.x,floorY,data.site.z);scene.add(g);g.visible=false;
+ return {data,g,floorY,services,spawn:new THREE.Vector3(data.site.x,floorY+.15,data.site.z+5.4)};
+}
+const interiors=interiorData.map(createInterior);
+function enterInterior(item){if(activeInterior)return;activeInterior=item;item.g.visible=true;player.position.copy(item.spawn);yaw=Math.PI;car=null;walking=true;toast('ENTERED • '+item.data.title);document.querySelector('#status').textContent='LX CITY • '+item.data.title; }
+function exitInterior(){if(!activeInterior)return;const item=activeInterior;item.g.visible=false;activeInterior=null;player.position.set(item.data.site.x,item.data.site.h+1,item.data.site.z+item.data.site.d/2+5);document.querySelector('#status').textContent='LX CITY • FREE ROAM';toast('Exited • '+item.data.title)}
+function interactInterior(){if(!activeInterior)return false;const p=player.position;const target=activeInterior.services.find(s=>Math.hypot(p.x-(activeInterior.data.site.x+s.x),p.z-(activeInterior.data.site.z+s.z+3))<3.2);if(target){toast(target.name+' • Service point discovered');coins+=10;return true}toast('Explore the interior and approach a highlighted service desk');return true}
