@@ -137,3 +137,10 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Added a rest action that restores energy.
 - Life stats are saved locally in the browser on the current device.
 - The HUD appears after entering the city. This is a first gameplay layer; it does not yet include animated eating, sleep cycles, home beds, restaurants or effects on movement.
+
+
+## Development milestone 10 — resident conversations
+- Added a TALK button after entering LX City.
+- Players can approach a pedestrian and open a resident conversation when within interaction range.
+- Added a set of resident names and contextual city dialogue about jobs, landmarks and life in LX City.
+- This is a first dialogue prototype. NPCs do not yet have persistent identities, branching quests, voice acting or relationship progression.
