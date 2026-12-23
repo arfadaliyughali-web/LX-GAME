@@ -42,3 +42,45 @@ function choose(sel,fn){document.querySelectorAll(sel).forEach(b=>b.addEventList
 choose('#skinSwatches .swatch',v=>{skinColor=v;buildAvatar()});choose('#outfitSwatches .swatch',v=>{shirtColor=v;buildAvatar()});choose('.choice[data-body]',v=>{bodyType=v;buildAvatar()});choose('.choice[data-hair]',v=>{hairType=v;buildAvatar()});
 document.querySelector('#enterCity').addEventListener('click',()=>{const name=(document.querySelector('#playerName').value||'LX Pioneer').trim().slice(0,18);try{localStorage.setItem('lxgame.character',JSON.stringify({name,skinColor,shirtColor,bodyType,hairType}))}catch(e){}player.remove(body);player.remove(head);const clone=avatar.clone(true);clone.scale.setScalar(.88);player.add(clone);document.querySelector('.brand b').textContent='LX GAME • '+name.toUpperCase();creator.style.display='none';document.querySelector('#controls').style.display='flex';say('Welcome, '+name+' • Your LX story begins')});
 function preview(){requestAnimationFrame(preview);if(creator.style.display!=='none'){avatar.rotation.y=Math.sin(performance.now()*.00045)*.18;const r=document.querySelector('.avatar-stage').getBoundingClientRect();previewRenderer.setSize(Math.max(1,Math.floor(r.width)),Math.max(1,Math.floor(r.height)),false);avatarCamera.aspect=r.width/Math.max(1,r.height);avatarCamera.updateProjectionMatrix();previewRenderer.render(avatarScene,avatarCamera)}}preview();
+
+// LX GAME WORLD SYSTEMS — mission loop, traffic, pedestrians, map, day/night and local saves.
+const extras=document.querySelector('#gameExtras'),pauseScreen=document.querySelector('#pauseScreen');
+const missionTitle=document.querySelector('#missionTitle'),missionText=document.querySelector('#missionText'),missionBar=document.querySelector('#missionBar');
+const mini=document.querySelector('#minimap'),mctx=mini.getContext('2d');
+let paused=false,night=false,mapVisible=true,missionStep=0,coins=0,worldClock=0;
+const missionList=[
+ {title:'FIRST STEPS',text:'Visit the LXPHERE Headquarters in the city centre.',x:0,z:0,reward:100},
+ {title:'CITY DISCOVERY',text:'Find the LX Mall and explore the business district.',x:-70,z:0,reward:150},
+ {title:'THE NEXT CHAPTER',text:'Drive to the LX Stadium and discover the sports district.',x:0,z:70,reward:250},
+ {title:'CITY EXPLORER',text:'Reach the LX Hospital and complete your first city tour.',x:70,z:0,reward:400}
+];
+function setMission(){const m=missionList[missionStep];if(!m){missionTitle.textContent='CITY EXPLORER';missionText.textContent='All introductory missions complete. Keep exploring LX City!';missionBar.style.width='100%';return}missionTitle.textContent=m.title;missionText.textContent=m.text;missionBar.style.width=(missionStep/missionList.length*100)+'%'}
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',2300)}
+function saveProgress(){try{localStorage.setItem('lxgame.progress',JSON.stringify({missionStep,coins,player:{x:player.position.x,z:player.position.z},night}))}catch(e){}toast('Progress saved on this device')}
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem('lxgame.progress')||'null');if(p){missionStep=Math.min(p.missionStep||0,missionList.length);coins=p.coins||0;if(p.player){player.position.x=p.player.x||-19;player.position.z=p.player.z||-19}night=!!p.night}}catch(e){}setMission()}
+loadProgress();
+const traffic=[];
+function makeCar(x,z,color,axis,dir){const g=new THREE.Group();const shell=new THREE.Mesh(new THREE.BoxGeometry(2,0.85,4),mat(color));shell.position.y=.72;shell.castShadow=true;g.add(shell);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.7,1.9),mat(0x243b50));cabin.position.set(0,1.42,-.15);g.add(cabin);for(const side of [-1,1])for(const end of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.18,12),mat(0x11151b));wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.02,.42,end*1.25);g.add(wheel)}g.position.set(x,0,z);scene.add(g);traffic.push({g,axis,dir,speed:5+rand()*4,base:axis==='x'?z:x})}
+for(let i=0;i<10;i++){const lane=i%2?3.7:-3.7;makeCar(-100+rand()*200,Math.floor(i/2)*70+lane,[0x2474b9,0xd9dfe5,0xb63c32,0x252a31,0xc69b38][i%5],'x',i%2?1:-1)}
+for(let i=0;i<8;i++){const lane=i%2?3.7:-3.7;makeCar(Math.floor(i/2)*70+lane,-100+rand()*200,[0x2474b9,0xd9dfe5,0xb63c32,0x252a31][i%4],'z',i%2?1:-1)}
+const people=[];
+function makePerson(x,z){const g=new THREE.Group();const tone=[0x9b6244,0xe0ad83,0x6d4435,0xf0c6a0][Math.floor(rand()*4)];const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.55,4,7),mat([0x2463a5,0x9b4938,0x4b7455,0x333b4c][Math.floor(rand()*4)]));torso.position.y=1.05;g.add(torso);const hd=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat(tone));hd.position.y=1.65;g.add(hd);g.position.set(x,0,z);scene.add(g);people.push({g,angle:rand()*6.28,step:rand()*4})}
+for(let i=0;i<18;i++){const x=(rand()-.5)*180,z=(rand()-.5)*180;if(Math.abs(x%70)>10&&Math.abs(z%70)>10)makePerson(x,z)}
+const markers=[];
+for(const m of missionList){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,8,36),new THREE.MeshBasicMaterial({color:0x43c7ff}));ring.rotation.x=Math.PI/2;ring.position.set(m.x,.35,m.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0x43c7ff,transparent:true,opacity:.3}));beam.position.set(m.x,2.8,m.z);scene.add(beam);markers.push({ring,beam})}
+function drawMap(){mctx.clearRect(0,0,180,180);mctx.fillStyle='#142638';mctx.fillRect(0,0,180,180);mctx.strokeStyle='#788b9b';mctx.lineWidth=5;for(const v of [22,90,158]){mctx.beginPath();mctx.moveTo(v,0);mctx.lineTo(v,180);mctx.stroke();mctx.beginPath();mctx.moveTo(0,v);mctx.lineTo(180,v);mctx.stroke()}mctx.fillStyle='#48bfff';for(const s of sites){mctx.fillRect(90+s.x*.68-3,90+s.z*.68-3,6,6)}mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(90+player.position.x*.68,90+player.position.z*.68,4,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#fff';mctx.beginPath();mctx.moveTo(90+player.position.x*.68,90+player.position.z*.68);mctx.lineTo(90+player.position.x*.68+Math.sin(yaw)*10,90+player.position.z*.68-Math.cos(yaw)*10);mctx.stroke()}
+document.querySelector('#mapToggle').addEventListener('click',()=>{mapVisible=!mapVisible;mini.style.display=mapVisible?'block':'none'});
+document.querySelector('#dayToggle').addEventListener('click',()=>{night=!night;scene.background=new THREE.Color(night?0x101c35:0x91b6c9);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2.2;sun.color.set(night?0x789bdc:0xffedcf);toast(night?'Night mode enabled':'Daylight restored')});
+document.querySelector('#pauseGame').addEventListener('click',()=>{paused=true;pauseScreen.style.display='block'});
+document.querySelector('#resumeGame').addEventListener('click',()=>{paused=false;pauseScreen.style.display='none'});
+document.querySelector('#saveGame').addEventListener('click',saveProgress);
+document.querySelector('#restartGame').addEventListener('click',()=>{saveProgress();pauseScreen.style.display='none';extras.style.display='none';creator.style.display='block';document.querySelector('#controls').style.display='none';paused=false});
+document.querySelector('#enterCity').addEventListener('click',()=>{extras.style.display='block';loadProgress();toast('LX City systems online • Follow your first objective')});
+document.querySelector('#interact').addEventListener('pointerdown',()=>{if(!paused&&missionStep<missionList.length){const m=missionList[missionStep];if(Math.hypot(player.position.x-m.x,player.position.z-m.z)<13){coins+=m.reward;missionStep++;setMission();toast('MISSION COMPLETE • +'+m.reward+' LX credits');saveProgress()}}});
+let lastWorld=performance.now();
+function worldSystems(now){requestAnimationFrame(worldSystems);const dt=Math.min((now-lastWorld)/1000,.05);lastWorld=now;if(paused||creator.style.display!=='none')return;worldClock+=dt;
+for(const t of traffic){t.g.position[t.axis]+=t.dir*t.speed*dt;if(t.g.position[t.axis]>108)t.g.position[t.axis]=-108;if(t.g.position[t.axis]<-108)t.g.position[t.axis]=108;t.g.rotation.y=t.axis==='x'?(t.dir>0?Math.PI/2:-Math.PI/2):(t.dir>0?0:Math.PI)}
+for(const p of people){p.step+=dt;p.g.position.x+=Math.sin(p.angle)*dt*1.1;p.g.position.z+=Math.cos(p.angle)*dt*1.1;if(Math.abs(p.g.position.x)>100||Math.abs(p.g.position.z)>100||Math.random()<dt*.025)p.angle+=Math.PI*(.5+rand());p.g.rotation.y=p.angle}
+for(let i=0;i<markers.length;i++){markers[i].ring.rotation.z=worldClock*.7;markers[i].beam.material.opacity=.18+Math.sin(worldClock*2+i)*.12;markers[i].ring.visible=i===missionStep}
+drawMap()}
+requestAnimationFrame(worldSystems);
