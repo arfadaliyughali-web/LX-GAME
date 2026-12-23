@@ -38,3 +38,15 @@ A GitHub commit is source-code progress; it does not mean an APK has been built 
 - Documentation/UNITY_PROJECT_SETUP.md — Unity and Android setup
 - Documentation/VEHICLE_ENTRY_AND_DRIVING.md — vehicle prototype setup
 - Documentation/ANDROID_CONTROLS.md — touch-control notes
+
+
+## Android browser prototype
+Open the GitHub Pages browser build at `/play/` after GitHub Pages deployment is enabled.
+
+The browser prototype now includes:
+- A character creation entry screen with name, body-type selection, skin-tone, hairstyle and outfit-color options.
+- A live 3D procedural character preview.
+- Local-device character preference saving.
+- Third-person city exploration and basic vehicle interaction from the existing prototype.
+
+This is still an early prototype. The avatar is assembled from procedural 3D shapes; it is not a photorealistic scanned character. The city and vehicle visuals are also placeholder art. High-quality licensed character/vehicle/building assets, full animations, interiors, missions, traffic, audio, save/cloud accounts and Android packaging remain development work. No claim of GTA-level fidelity or completed testing is made.
