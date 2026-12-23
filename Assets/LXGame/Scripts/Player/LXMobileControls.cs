@@ -11,7 +11,7 @@ public class LXMobileControls : MonoBehaviour
     public static Vector2 Move { get; private set; }
     public static Vector2 LookDelta { get; private set; }
     public static bool JumpPressed { get; private set; }
-    public static bool SprintHeld { get; private set; }
+    public static bool SprintHeld { get; private set; }\n    public static bool InteractPressed { get; private set; }
 
     [SerializeField] private float joystickRadius = 85f;
     [SerializeField] private float lookSensitivity = 0.18f;
@@ -28,7 +28,7 @@ public class LXMobileControls : MonoBehaviour
     {
         JumpPressed = false;
         LookDelta = Vector2.zero;
-        SprintHeld = false;
+        SprintHeld = false;\n        InteractPressed = false;
 
         if (Input.touchCount == 0)
         {
@@ -45,7 +45,7 @@ public class LXMobileControls : MonoBehaviour
 
             float size = Mathf.Clamp(Screen.height * 0.09f, 58f, 100f);
             bool jumpArea = touch.position.x > Screen.width - size * 1.45f && touch.position.y < size * 2.7f;
-            bool sprintArea = touch.position.x > Screen.width - size * 2.6f && touch.position.y < size * 1.65f;
+            bool sprintArea = touch.position.x > Screen.width - size * 2.6f && touch.position.y < size * 1.65f;\n            bool interactArea = touch.position.x > Screen.width - size * 1.55f && touch.position.x < Screen.width - size * 0.15f && touch.position.y >= size * 2.9f && touch.position.y < size * 4.2f;
             if (touch.phase == TouchPhase.Began)
             {
                 if (jumpArea) JumpPressed = true;
@@ -100,7 +100,7 @@ public class LXMobileControls : MonoBehaviour
         sprintRect = new Rect(Screen.width - size * 2.45f, Screen.height - size * 1.45f, size * 1.8f, size * 0.75f);
 
         GUI.Box(jumpRect, "JUMP", buttonStyle);
-        GUI.Box(sprintRect, "SPRINT", buttonStyle);
+        GUI.Box(sprintRect, "BRAKE", buttonStyle);\n        GUI.Box(new Rect(Screen.width - size * 1.55f, Screen.height - size * 4.2f, size * 1.4f, size), "ACTION", buttonStyle);
 
         if (moveFinger != -1)
         {
