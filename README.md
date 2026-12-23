@@ -5,7 +5,7 @@ A product of **LXPHERE Technology**.
 This repository is being developed as an original open-world adventure, driving and life-simulation game. It is a Unity starter project, not yet a finished game or installable Android app.
 
 ## Project foundation
-- Unity Editor version: **2022.3.62f1 LTS**
+- Unity Editor version: **2022.3.62f2 LTS**
 - Unity package manifest: present
 - Unity project version file: present
 - Unity .gitignore: present
@@ -13,7 +13,7 @@ This repository is being developed as an original open-world adventure, driving 
 - Android APK: not built yet
 
 ## First-time setup
-1. Install Unity Hub and Unity Editor 2022.3.62f1.
+1. Install Unity Hub and Unity Editor 2022.3.62f2.
 2. For Android builds, install Android Build Support, Android SDK & NDK Tools, and OpenJDK through Unity Hub.
 3. Clone or download this repository and open its root folder in Unity Hub.
 4. Wait for Unity to import and compile.
