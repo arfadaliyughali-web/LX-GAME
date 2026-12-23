@@ -86,3 +86,9 @@ This remains a procedural prototype animation, not motion-captured or production
 - Keyboard: W/S or up/down to accelerate/reverse, A/D or left/right to steer, Space or B to brake. Use ACTION near a parked car to enter and ACTION again to exit.
 
 This is an early arcade-style vehicle prototype. It does not yet have production-grade suspension, tire grip, collision damage, traffic-aware driving, vehicle interiors, vehicle customization or realistic licensed vehicle assets. Test handling and performance on Android before treating this milestone as stable.
+
+
+## Development milestone 04 — enterable landmark interiors
+Added first-pass enterable interior spaces for LXPHERE Headquarters, LX Mall, LX Hotel, LX Hospital and LX Stadium. Each landmark has a distinct interior colour palette, entrance doors, reception/service counters, signage and highlighted service points. Approach a landmark and press ACTION to enter. Inside, approach a highlighted counter and press ACTION to discover its service; press ACTION away from a counter to exit.
+
+These are prototype interior rooms positioned above the landmark rooftops so the existing solid exterior building meshes do not need to be destructively replaced. They are not yet full multi-floor architectural interiors, and the prototype does not yet include stairs, lifts, doors with opening animation, working shop inventories or functional hospital/office workflows.
