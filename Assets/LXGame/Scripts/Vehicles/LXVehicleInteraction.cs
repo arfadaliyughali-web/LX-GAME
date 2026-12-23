@@ -8,7 +8,7 @@ public class LXVehicleInteraction : MonoBehaviour
     [SerializeField] private KeyCode interactKey = KeyCode.E;
     [SerializeField] private KeyCode brakeKey = KeyCode.Space;
 
-    private CharacterController character;
+    private CharacterController character;\n    private LXPlayerController playerController;
     private Renderer[] playerRenderers;
     private LXVehicleController nearbyVehicle;
     private LXVehicleController currentVehicle;
@@ -18,7 +18,7 @@ public class LXVehicleInteraction : MonoBehaviour
 
     private void Awake()
     {
-        character = GetComponent<CharacterController>();
+        character = GetComponent<CharacterController>();\n        playerController = GetComponent<LXPlayerController>();
         playerRenderers = GetComponentsInChildren<Renderer>(true);
         if (Camera.main != null)
             followCamera = Camera.main.GetComponent<LXThirdPersonCamera>();
