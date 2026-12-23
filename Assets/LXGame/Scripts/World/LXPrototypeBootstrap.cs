@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Add to an empty GameObject in a new scene to create a quick test area.
-/// For production, replace generated primitives with authored prefabs.
+/// Creates the first playable LX City test scene at runtime.
+/// Keep this lightweight bootstrap until the authored player, vehicle and city prefabs exist.
 /// </summary>
 public class LXPrototypeBootstrap : MonoBehaviour
 {
@@ -23,9 +23,8 @@ public class LXPrototypeBootstrap : MonoBehaviour
             player.name = "LX Player";
             player.transform.position = new Vector3(-19f, 1.2f, -19f);
             player.AddComponent<CharacterController>();
-            player.AddComponent<LXPlayerController>();
-            player.AddComponent<LXVehicleInteraction>();
 
+            // Create the camera before player systems so their Awake methods can find Camera.main.
             GameObject cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
             cameraObject.transform.position = player.transform.position + new Vector3(0f, 3f, -6f);
@@ -35,7 +34,10 @@ public class LXPrototypeBootstrap : MonoBehaviour
             LXThirdPersonCamera follow = cameraObject.AddComponent<LXThirdPersonCamera>();
             follow.Target = player.transform;
 
-            // A simple placeholder car makes the enter/drive loop easier to test.
+            player.AddComponent<LXPlayerController>();
+            player.AddComponent<LXVehicleInteraction>();
+
+            // A placeholder vehicle is parked beside the starting road for the first driving test.
             GameObject testVehicle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             testVehicle.name = "LX Test Vehicle";
             testVehicle.transform.position = new Vector3(-14f, 0.8f, -19f);
