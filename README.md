@@ -120,3 +120,11 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Property ownership and the last collection time are stored locally on the current browser/device.
 - The panel shows ownership, purchase prices, income rates and available income.
 - This is a lightweight single-device prototype: there are no real tenants, employees, business operations, property interiors or server-side accounts. Game credits have no cash value.
+
+
+## Development milestone 08 — smarter traffic and pedestrian awareness
+- City traffic vehicles ease to a stop when the player or a pedestrian is close, then resume when the area clears.
+- Pedestrians detect the player and move away when approached closely, then return to wandering once there is space.
+- Pedestrians continue wandering and turn at the outer city boundary.
+- Added a small LX CITY LIVE status indicator.
+- This is lightweight local behaviour logic, not full pathfinding or advanced NPC dialogue. Traffic does not yet obey signals, intersections or realistic lane-changing rules.
