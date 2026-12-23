@@ -18,14 +18,25 @@ public class LXPlayerController : MonoBehaviour
         controller = GetComponent<CharacterController>();
         if (Camera.main != null && cameraTransform == null)
             cameraTransform = Camera.main.transform;
+        if (FindObjectOfType<LXMobileControls>() == null)
+            new GameObject("LX Mobile Controls").AddComponent<LXMobileControls>();
     }
 
     private void Update()
     {
-        float h = Input.GetAxis("Horizontal");
-        float v = Input.GetAxis("Vertical");
-        Vector3 input = Vector3.ClampMagnitude(new Vector3(h, 0f, v), 1f);
+        Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+        bool jumpPressed = Input.GetButtonDown("Jump");
+        bool sprinting = Input.GetKey(KeyCode.LeftShift);
 
+        if (Application.isMobilePlatform)
+        {
+            if (LXMobileControls.Move.sqrMagnitude > 0.001f)
+                input = LXMobileControls.Move;
+            jumpPressed |= LXMobileControls.JumpPressed;
+            sprinting |= LXMobileControls.SprintHeld;
+        }
+
+        input = Vector2.ClampMagnitude(input, 1f);
         Vector3 forward = cameraTransform ? cameraTransform.forward : transform.forward;
         Vector3 right = cameraTransform ? cameraTransform.right : transform.right;
         forward.y = 0f;
@@ -33,12 +44,12 @@ public class LXPlayerController : MonoBehaviour
         forward.Normalize();
         right.Normalize();
 
-        Vector3 move = forward * input.z + right * input.x;
-        float speed = Input.GetKey(KeyCode.LeftShift) ? sprintSpeed : walkSpeed;
+        Vector3 move = forward * input.y + right * input.x;
+        float speed = sprinting ? sprintSpeed : walkSpeed;
 
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f;
-        if (controller.isGrounded && Input.GetButtonDown("Jump"))
+        if (controller.isGrounded && jumpPressed)
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
         verticalVelocity += gravity * Time.deltaTime;
