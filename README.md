@@ -128,3 +128,12 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Pedestrians continue wandering and turn at the outer city boundary.
 - Added a small LX CITY LIVE status indicator.
 - This is lightweight local behaviour logic, not full pathfinding or advanced NPC dialogue. Traffic does not yet obey signals, intersections or realistic lane-changing rules.
+
+
+## Development milestone 09 — player life simulation
+- Added hunger and energy meters to the in-game HUD.
+- Hunger and energy decrease gradually while the player is active in the city.
+- Added a food action that costs 35 fictional LX credits and restores hunger.
+- Added a rest action that restores energy.
+- Life stats are saved locally in the browser on the current device.
+- The HUD appears after entering the city. This is a first gameplay layer; it does not yet include animated eating, sleep cycles, home beds, restaurants or effects on movement.
