@@ -394,3 +394,40 @@ document.body.appendChild(cityLifeHud);
 const cityLifeCss=document.createElement('style');
 cityLifeCss.textContent='#cityLifeHud{position:fixed;z-index:6;left:14px;bottom:14px;padding:8px 11px;border:1px solid #72caff66;border-radius:9px;background:#071827dd;color:#fff;font:9px Arial;pointer-events:none}#cityLifeHud b{display:block;color:#8bd7ff;font-size:10px;letter-spacing:1px}#cityLifeHud span{display:block;margin-top:3px;color:#b6cad8;font-size:7px;letter-spacing:.6px}';
 document.head.appendChild(cityLifeCss);
+
+
+// LX CITY MILESTONE 09 — character needs, food, rest and daily life.
+const lifeState={hunger:82,energy:88};
+try{const saved=JSON.parse(localStorage.getItem('lxgame.life')||'null');if(saved){lifeState.hunger=THREE.MathUtils.clamp(Number(saved.hunger)||82,0,100);lifeState.energy=THREE.MathUtils.clamp(Number(saved.energy)||88,0,100)}}catch(e){}
+const lifeHud=document.createElement('section');
+lifeHud.id='lxLife';
+lifeHud.innerHTML='<div class="lifeHead"><b>LX LIFE</b><span>PLAYER WELLBEING</span></div><div class="lifeStat"><label>HUNGER</label><div><i id="hungerBar"></i></div><strong id="hungerValue">82%</strong></div><div class="lifeStat"><label>ENERGY</label><div><i id="energyBar"></i></div><strong id="energyValue">88%</strong></div><div class="lifeActions"><button id="lifeEat">🍔 EAT • 35</button><button id="lifeRest">🛏 REST</button></div><small>Fictional LX City gameplay stats</small>';
+document.body.appendChild(lifeHud);
+const lifeStyle=document.createElement('style');
+lifeStyle.textContent='#lxLife{display:none;position:fixed;z-index:8;right:12px;top:235px;width:174px;padding:11px;border:1px solid #70caff77;border-radius:13px;background:#071827eF;color:#fff;font:10px Arial;pointer-events:auto}#lxLife .lifeHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#lxLife .lifeHead b{font-size:12px;color:#8bd7ff;letter-spacing:1px}#lxLife .lifeHead span,#lxLife small{font-size:7px;color:#9cb7c9}#lxLife .lifeStat{display:grid;grid-template-columns:52px 1fr 28px;gap:5px;align-items:center;margin:8px 0}#lxLife .lifeStat label{font-size:8px;color:#c5d7e3}#lxLife .lifeStat div{height:7px;background:#24394a;border-radius:9px;overflow:hidden}#lxLife .lifeStat i{display:block;height:100%;width:80%;background:#48c5a0;border-radius:9px}#lxLife .lifeStat strong{font-size:8px;text-align:right}#lxLife .lifeActions{display:flex;gap:6px;margin:9px 0}#lxLife button{flex:1;padding:8px 4px;border-radius:8px;border:1px solid #6bc8ff66;background:#123c58;color:white;font-size:8px;font-weight:bold}#lxLife small{display:block;text-align:center}@media(max-width:500px){#lxLife{top:auto;bottom:62px;right:9px;width:154px;padding:8px}}';
+document.head.appendChild(lifeStyle);
+function saveLife(){try{localStorage.setItem('lxgame.life',JSON.stringify(lifeState))}catch(e){}}
+function renderLife(){
+ for(const [key,label] of [['hunger','hunger'],['energy','energy']]){
+  const value=Math.round(lifeState[key]);document.querySelector('#'+label+'Bar').style.width=value+'%';document.querySelector('#'+label+'Value').textContent=value+'%';
+  document.querySelector('#'+label+'Bar').style.background=value<25?'#e85d5d':value<55?'#e6b84c':'#48c5a0';
+ }
+}
+document.querySelector('#lifeEat').addEventListener('click',()=>{
+ if(coins<35){toast('NOT ENOUGH LX CREDITS • Complete a job');return}
+ if(lifeState.hunger>=96){toast('YOU ARE NOT HUNGRY');return}
+ coins-=35;lifeState.hunger=Math.min(100,lifeState.hunger+38);persistEconomy();saveLife();renderLife();toast('MEAL ENJOYED • HUNGER RESTORED');
+});
+document.querySelector('#lifeRest').addEventListener('click',()=>{
+ if(lifeState.energy>=96){toast('YOU ARE ALREADY RESTED');return}
+ lifeState.energy=Math.min(100,lifeState.energy+48);saveLife();renderLife();toast('REST COMPLETE • ENERGY RESTORED');
+});
+const previousEnterCity=document.querySelector('#enterCity');
+previousEnterCity.addEventListener('click',()=>{lifeHud.style.display='block';renderLife()});
+let lifeLastTick=Date.now();
+setInterval(()=>{
+ if(lifeHud.style.display==='none')return;
+ const now=Date.now(),elapsed=Math.min(30000,Math.max(0,now-lifeLastTick));lifeLastTick=now;
+ const minutes=elapsed/60000;
+ if(!paused&&minutes>0){lifeState.hunger=Math.max(0,lifeState.hunger-minutes*.12);lifeState.energy=Math.max(0,lifeState.energy-minutes*.08);saveLife();renderLife()}
+},10000);
