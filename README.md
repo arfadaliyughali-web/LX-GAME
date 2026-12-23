@@ -111,3 +111,12 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Wallet balance and owned unlock IDs are stored in browser localStorage on the current device.
 - Economy values are fictional game credits only; there are no real-money payments or purchases.
 - Open the Jobs & Shop panel after entering the city. The economy is a basic prototype; jobs currently use destination arrival rather than full NPC dialogue, parcel pickup, passenger transport or inventory systems.
+
+
+## Development milestone 07 — property and business ownership
+- Added a Property panel with four purchasable assets: LX Skyline Apartment, LX Corner Café, LX Mall Retail Unit and LXPHERE Office Suite.
+- Property purchases use fictional LX credits earned through the prototype jobs.
+- Owned properties generate collectible credits per hour. Accrual is calculated from elapsed real time while the browser is closed, capped at 24 hours.
+- Property ownership and the last collection time are stored locally on the current browser/device.
+- The panel shows ownership, purchase prices, income rates and available income.
+- This is a lightweight single-device prototype: there are no real tenants, employees, business operations, property interiors or server-side accounts. Game credits have no cash value.
