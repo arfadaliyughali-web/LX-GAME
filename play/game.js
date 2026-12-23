@@ -431,3 +431,22 @@ setInterval(()=>{
  const minutes=elapsed/60000;
  if(!paused&&minutes>0){lifeState.hunger=Math.max(0,lifeState.hunger-minutes*.12);lifeState.energy=Math.max(0,lifeState.energy-minutes*.08);saveLife();renderLife()}
 },10000);
+
+
+// LX CITY MILESTONE 10 — nearby NPC conversations and city discovery.
+const npcTalkButton=document.createElement('button');
+npcTalkButton.id='lxTalkButton';npcTalkButton.textContent='TALK';
+document.body.appendChild(npcTalkButton);
+const npcTalkPanel=document.createElement('section');
+npcTalkPanel.id='lxNpcTalk';
+npcTalkPanel.innerHTML='<small>LX CITY RESIDENT</small><b id="lxNpcName">CITY RESIDENT</b><p id="lxNpcLine">Hello there!</p><button id="lxNpcClose">CLOSE</button>';
+document.body.appendChild(npcTalkPanel);
+const npcCss=document.createElement('style');
+npcCss.textContent='#lxTalkButton{display:none;position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:105px;padding:12px 24px;border:1px solid #83d5ff;background:#073553;color:white;border-radius:22px;font-weight:bold;letter-spacing:1px}#lxNpcTalk{display:none;position:fixed;z-index:32;left:50%;bottom:18px;transform:translateX(-50%);width:min(88vw,360px);padding:15px;background:#071827f5;border:1px solid #69caff99;border-radius:15px;color:white;font-family:Arial;box-shadow:0 12px 45px #0009}#lxNpcTalk small{display:block;color:#83cfff;font-size:8px;letter-spacing:1.5px}#lxNpcTalk b{display:block;font-size:16px;margin:5px 0}#lxNpcTalk p{font-size:12px;color:#d1e2ec;line-height:1.5}#lxNpcTalk button{width:100%;padding:9px;border:1px solid #65bce9;background:#123b58;color:white;border-radius:8px}';
+document.head.appendChild(npcCss);
+const npcNames=['Musa','Amina','Daniel','Zara','Ibrahim','Maryam','David','Fatima','Tunde','Hauwa'];
+const npcLines=['Welcome to LX City! Have you visited LX Mall today?','There are new jobs available around the business district.','I heard LXPHERE is opening another office soon.','The city looks beautiful tonight. Stay safe out there!','You can earn credits by taking jobs from the city panel.','The stadium is a great place to visit on match day.','I am saving up to buy my own apartment in LX City.','Try the cafés around the central district. They are lovely!'];
+function findNearbyNpc(){const pos=car?car.g.position:player.position;let best=null,bestD=7;for(const p of people){const d=Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z);if(d<bestD){best=p;bestD=d}}return best}
+npcTalkButton.addEventListener('click',()=>{const npc=findNearbyNpc();if(!npc){toast('NO RESIDENT NEARBY • WALK CLOSER');return}const name=npcNames[Math.floor(Math.random()*npcNames.length)];document.querySelector('#lxNpcName').textContent=name.toUpperCase();document.querySelector('#lxNpcLine').textContent=npcLines[Math.floor(Math.random()*npcLines.length)];npcTalkPanel.style.display='block'});
+document.querySelector('#lxNpcClose').addEventListener('click',()=>npcTalkPanel.style.display='none');
+document.querySelector('#enterCity').addEventListener('click',()=>{npcTalkButton.style.display='block'});
