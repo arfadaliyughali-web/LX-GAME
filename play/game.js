@@ -254,3 +254,58 @@ function lawResponseLoop(){
 }
 const clock=new THREE.Clock();
 requestAnimationFrame(lawResponseLoop);
+
+
+// LX CITY MILESTONE 06 — player wallet, starter jobs, shops and purchasable upgrades.
+const economy=document.createElement('section');
+economy.id='lxEconomy';
+economy.innerHTML=`
+ <header><div><small>LXPHERE CITY SERVICES</small><strong>PLAYER ECONOMY</strong></div><button id="economyClose" aria-label="Close">×</button></header>
+ <div class="wallet"><small>AVAILABLE BALANCE</small><strong id="lxBalance">₦ 0</strong><span>FICTIONAL LX CITY CREDITS • NOT REAL MONEY</span></div>
+ <div class="economyTabs"><button class="active" data-tab="jobs">JOBS</button><button data-tab="shop">CITY SHOP</button></div>
+ <div id="lxJobs" class="economyContent">
+  <article><b>📦 Mall delivery</b><p>Deliver a parcel for LX Mall.</p><small>Reward: 250 LX credits</small><button data-job="delivery">START JOB</button></article>
+  <article><b>🚕 City driver</b><p>Take a passenger to the Stadium district.</p><small>Reward: 350 LX credits</small><button data-job="driver">START JOB</button></article>
+  <article><b>🧹 City helper</b><p>Help keep the Business District clean.</p><small>Reward: 150 LX credits</small><button data-job="helper">START JOB</button></article>
+  <p id="lxJobStatus">Choose a job to begin.</p>
+ </div>
+ <div id="lxShop" class="economyContent" style="display:none">
+  <article><b>👕 LX Streetwear</b><p>Unlock an exclusive city outfit colour.</p><small>Price: 200 LX credits</small><button data-buy="streetwear">BUY</button></article>
+  <article><b>🏠 Apartment key</b><p>Register a starter apartment badge.</p><small>Price: 500 LX credits</small><button data-buy="apartment">BUY</button></article>
+  <article><b>🚘 Vehicle polish</b><p>Unlock a premium vehicle finish.</p><small>Price: 300 LX credits</small><button data-buy="polish">BUY</button></article>
+  <p id="lxShopStatus">Purchases are saved on this device.</p>
+ </div>`;
+document.body.appendChild(economy);
+const economyStyle=document.createElement('style');
+economyStyle.textContent=`#lxEconomy{display:none;position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:82vh;overflow:auto;background:#071827f5;border:1px solid #57baff88;border-radius:18px;padding:17px;color:#f5f9ff;font-family:Arial;box-shadow:0 20px 80px #000b}#lxEconomy header{display:flex;justify-content:space-between;align-items:center}#lxEconomy header small,#lxEconomy .wallet small{display:block;color:#83c9f2;font-size:9px;letter-spacing:1.5px}#lxEconomy header strong{font-size:19px}#lxEconomy button{border:1px solid #4da9dc88;background:#123b58;color:white;border-radius:8px;padding:9px 12px;font-weight:bold}#economyClose{font-size:22px}#lxEconomy .wallet{margin:15px 0;padding:14px;border-radius:12px;background:linear-gradient(120deg,#103957,#135f78)}#lxEconomy .wallet strong{display:block;font-size:30px;margin:5px 0}#lxEconomy .wallet span{font-size:8px;color:#a8d8ee}#lxEconomy .economyTabs{display:flex;gap:8px;margin-bottom:12px}#lxEconomy .economyTabs button.active{background:#087fc0}#lxEconomy article{padding:12px;margin:9px 0;background:#102a3e;border:1px solid #31516a;border-radius:11px}#lxEconomy article b{font-size:14px}#lxEconomy article p{font-size:11px;color:#c4d4df;margin:7px 0}#lxEconomy article small{display:block;color:#7ed1ff;margin-bottom:9px}#lxEconomy article button{width:100%}#lxEconomy #lxJobStatus,#lxEconomy #lxShopStatus{font-size:11px;color:#9ed8f6}`;
+document.head.appendChild(economyStyle);
+let lxOwned=[];
+try{const saved=JSON.parse(localStorage.getItem('lxgame.economy')||'null');if(saved){coins=Math.max(coins,Number(saved.coins)||0);lxOwned=Array.isArray(saved.owned)?saved.owned:[]}}catch(e){}
+function persistEconomy(){try{localStorage.setItem('lxgame.economy',JSON.stringify({coins,owned:lxOwned}))}catch(e){}document.querySelector('#lxBalance').textContent='₦ '+coins.toLocaleString('en-NG');}
+persistEconomy();
+const economyOpen=document.createElement('button');economyOpen.id='openEconomy';economyOpen.textContent='JOBS & SHOP';document.body.appendChild(economyOpen);
+const openEconomyStyle=document.createElement('style');openEconomyStyle.textContent='#openEconomy{display:none;position:fixed;z-index:9;right:14px;top:145px;padding:10px 13px;border-radius:10px;border:1px solid #72caff99;background:#08243b;color:white;font-weight:bold;font-size:10px}';document.head.appendChild(openEconomyStyle);
+economyOpen.addEventListener('click',()=>{economy.style.display='block';paused=true;persistEconomy()});
+document.querySelector('#economyClose').addEventListener('click',()=>{economy.style.display='none';paused=false});
+document.querySelectorAll('#lxEconomy [data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#lxEconomy [data-tab]').forEach(b=>b.classList.toggle('active',b===btn));document.querySelector('#lxJobs').style.display=btn.dataset.tab==='jobs'?'block':'none';document.querySelector('#lxShop').style.display=btn.dataset.tab==='shop'?'block':'none'}));
+let lxActiveJob=null;
+const jobTargets={delivery:{name:'Mall delivery',x:-70,z:0,reward:250},driver:{name:'City driver',x:0,z:70,reward:350},helper:{name:'City helper',x:-35,z:-35,reward:150}};
+document.querySelectorAll('#lxEconomy [data-job]').forEach(btn=>btn.addEventListener('click',()=>{
+ if(lxActiveJob){toast('Finish your current job first');return}
+ lxActiveJob=jobTargets[btn.dataset.job];document.querySelector('#lxJobStatus').textContent='ACTIVE: '+lxActiveJob.name+' — travel to the marked destination, then press ACTION.';
+ toast('JOB STARTED • '+lxActiveJob.name);economy.style.display='none';paused=false;
+}));
+document.querySelectorAll('#lxEconomy [data-buy]').forEach(btn=>btn.addEventListener('click',()=>{
+ const id=btn.dataset.buy,items={streetwear:200,apartment:500,polish:300},price=items[id];
+ if(lxOwned.includes(id)){document.querySelector('#lxShopStatus').textContent='Already unlocked.';return}
+ if(coins<price){document.querySelector('#lxShopStatus').textContent='Not enough LX credits yet. Complete jobs first.';return}
+ coins-=price;lxOwned.push(id);persistEconomy();document.querySelector('#lxShopStatus').textContent='Unlocked successfully!';toast('PURCHASE COMPLETE • '+id.toUpperCase());
+}));
+const oldEconomyEnter=document.querySelector('#enterCity');
+oldEconomyEnter.addEventListener('click',()=>{economyOpen.style.display='block';persistEconomy()});
+const oldMissionAction=document.querySelector('#interact');
+oldMissionAction.addEventListener('pointerdown',()=>{
+ if(!lxActiveJob)return;
+ const p=car?car.g.position:player.position,t=lxActiveJob;
+ if(Math.hypot(p.x-t.x,p.z-t.z)<14){coins+=t.reward;toast('JOB COMPLETE • +'+t.reward+' LX credits');document.querySelector('#lxJobStatus').textContent='Completed: '+t.name+'. Choose another job.';lxActiveJob=null;persistEconomy()}
+});
