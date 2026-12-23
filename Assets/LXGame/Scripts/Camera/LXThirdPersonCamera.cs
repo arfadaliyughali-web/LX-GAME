@@ -22,8 +22,15 @@ public class LXThirdPersonCamera : MonoBehaviour
     private void LateUpdate()
     {
         if (target == null) return;
-        yaw += Input.GetAxis("Mouse X") * sensitivity;
-        pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * sensitivity, minPitch, maxPitch);
+        float lookX = Input.GetAxis("Mouse X");
+        float lookY = Input.GetAxis("Mouse Y");
+        if (Application.isMobilePlatform)
+        {
+            lookX = LXMobileControls.LookDelta.x;
+            lookY = LXMobileControls.LookDelta.y;
+        }
+        yaw += lookX * sensitivity;
+        pitch = Mathf.Clamp(pitch - lookY * sensitivity, minPitch, maxPitch);
 
         Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
         Vector3 desired = target.position + orbit * offset;
