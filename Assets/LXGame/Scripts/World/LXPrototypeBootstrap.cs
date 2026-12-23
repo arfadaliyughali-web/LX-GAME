@@ -27,7 +27,8 @@ public class LXPrototypeBootstrap : MonoBehaviour
             player.AddComponent<LXVehicleInteraction>();
 
             GameObject cameraObject = new GameObject("Main Camera");
-            cameraObject.tag = "MainCamera";\n            cameraObject.transform.position = player.transform.position + new Vector3(0f, 3f, -6f);
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = player.transform.position + new Vector3(0f, 3f, -6f);
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 65f;
             cameraObject.AddComponent<AudioListener>();
