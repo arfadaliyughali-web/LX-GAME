@@ -144,3 +144,11 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Players can approach a pedestrian and open a resident conversation when within interaction range.
 - Added a set of resident names and contextual city dialogue about jobs, landmarks and life in LX City.
 - This is a first dialogue prototype. NPCs do not yet have persistent identities, branching quests, voice acting or relationship progression.
+
+
+## World visual milestone 11 — LX City architectural upgrade
+- Added 14 original district buildings with multi-floor façades, reflective windows, entrance doors, canopies, exterior columns, wall lights, rooftop HVAC and selected balconies/roof silhouettes.
+- Added concrete pavement strips along the main roads.
+- Added street lamps and benches to make the streets feel more lived-in.
+- The visual direction is an original modern open-world city inspired by the scale and atmosphere of premium open-world games, without copying GTA maps, logos, characters or assets.
+- This is a procedural 3D visual pass using the project's existing Three.js primitives. A later art pass should replace key landmark and residential meshes with authored, high-detail models and add textured roads, terrain, interiors, traffic lights and richer lighting.
