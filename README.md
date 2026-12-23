@@ -92,3 +92,13 @@ This is an early arcade-style vehicle prototype. It does not yet have production
 Added first-pass enterable interior spaces for LXPHERE Headquarters, LX Mall, LX Hotel, LX Hospital and LX Stadium. Each landmark has a distinct interior colour palette, entrance doors, reception/service counters, signage and highlighted service points. Approach a landmark and press ACTION to enter. Inside, approach a highlighted counter and press ACTION to discover its service; press ACTION away from a counter to exit.
 
 These are prototype interior rooms positioned above the landmark rooftops so the existing solid exterior building meshes do not need to be destructively replaced. They are not yet full multi-floor architectural interiors, and the prototype does not yet include stairs, lifts, doors with opening animation, working shop inventories or functional hospital/office workflows.
+
+
+## Development milestone 05 — police response and emergency services
+Added a first-pass city response layer to the browser prototype:
+- Two marked LX City police response vehicles with flashing light bars.
+- A marked ambulance stationed near LX Hospital with a flashing emergency light bar.
+- A simple wanted-alert display with up to five stars.
+- Driving into a pedestrian can trigger a police alert; response units move toward the player and return to their patrol positions after reaching the player.
+
+This is a basic gameplay demonstration only. It does not yet include full police behaviour, arrests, dispatch calls, traffic stops, emergency driving routes, firefighter units, hospital treatment, collision physics or a complete crime-and-law system. The feature has been committed but not verified on a physical Android device.
