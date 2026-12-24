@@ -1563,7 +1563,9 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   const heroRun=run?heroMixer.clipAction(run):null;
   let current=heroWalk,mode='walk';
   if(current)current.play();
+  const realisticCrowdLimit=isSmallDevice?4:6;
   people.forEach((p,n)=>{
+   if(n>=realisticCrowdLimit){p.g.visible=false;return}
    p.g.children.forEach(c=>c.visible=false);
    const resident=human(.88+(n%4)*.035);
    resident.name='LX CITY RESIDENT '+(n+1);
