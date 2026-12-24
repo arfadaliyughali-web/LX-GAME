@@ -1,51 +1,124 @@
 export function initLXAirportSystem({THREE,scene,mat,isSmallDevice,toast}){
+ // GHALI INTERNATIONAL AIRPORT — complete lightweight city airport.
  const airport=new THREE.Group();airport.position.set(145,0,145);scene.add(airport);
  const add=(geo,material,x,y,z,parent=airport)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m};
- const concrete=mat(0x777f83),dark=mat(0x263746),glass=new THREE.MeshStandardMaterial({color:0x4c91ae,metalness:.35,roughness:.25}),white=mat(0xe8edf0),blue=mat(0x087db7);
- add(new THREE.BoxGeometry(112,.22,24),concrete,0,.02,0);
- for(let z of [-9,9])add(new THREE.BoxGeometry(112,.08,.25),white,0,.18,z);
- for(let x=-48;x<52;x+=12)add(new THREE.BoxGeometry(5,.06,.22),white,x,.19,0);
- // Terminal and control tower
- add(new THREE.BoxGeometry(34,7,13),white,-5,3.5,-29);
- add(new THREE.BoxGeometry(34,3,13),glass,-5,5.1,-21.9);
- add(new THREE.BoxGeometry(36,.55,15),dark,-5,7.15,-29);
- add(new THREE.BoxGeometry(7,18,7),white,20,9,-32);
- add(new THREE.BoxGeometry(8,3,8),glass,20,18.5,-32);
- add(new THREE.BoxGeometry(9,.5,9),dark,20,20.2,-32);
- // Terminal sign
- const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#06243a';c.fillRect(0,0,512,128);c.fillStyle='#8ee0ff';c.font='900 64px Arial';c.textAlign='center';c.fillText('LX INTERNATIONAL AIRPORT',256,86);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(27,4),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(-5,6.5,-22);airport.add(sign);
+ const concrete=mat(0x747d83),apron=mat(0x8c969b),dark=mat(0x263746),white=mat(0xe8edf0),blue=mat(0x087db7),yellow=mat(0xf4c84c);
+ const glass=new THREE.MeshStandardMaterial({color:0x4c91ae,metalness:.35,roughness:.25});
+ const line=(x,z,w,d,color=white,y=.18)=>add(new THREE.BoxGeometry(w,.045,d),mat(color),x,y,z);
+ function label(text,x,y,z,w=12,h=1.8,size=48){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const c=cv.getContext('2d');
+  c.fillStyle='#06243a';c.fillRect(0,0,1024,192);c.fillStyle='#8ee0ff';c.font='900 '+size+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(text,512,96);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);airport.add(m);return m;
+ }
+ // Runway, centreline, thresholds and runway-end identifiers.
+ add(new THREE.BoxGeometry(132,.24,30),concrete,0,.02,0);
+ line(0,0,118,.3,0xffffff,.17);
+ for(let x=-55;x<=55;x+=12)line(x,0,5,.32,0xffffff,.18);
+ for(const end of [-1,1]){
+  for(let z=-1;z<=1;z++)line(end*61,z*1.5,3,.32,0xffffff,.18);
+  for(let z=-1;z<=1;z++)line(end*57,z*5,2,.35,0xffffff,.18);
+  label(end<0?'01':'19',end*51,0.24,7,5,1.5,64);
+ }
+ // Taxiway and broad aircraft apron.
+ add(new THREE.BoxGeometry(10,.16,56),concrete,0,.04,-42);
+ add(new THREE.BoxGeometry(76,.18,30),apron,-2,.04,-77);
+ line(0,-42,2,.08,0xf2c64d,.16);
+ for(let x=-31;x<=31;x+=15){line(x,-77,9,.25,0xf2c64d,.17);line(x,-91,9,.25,0xf2c64d,.17)}
+ // Terminal main building, glass concourse, canopy and passenger entrance.
+ add(new THREE.BoxGeometry(48,9,17),white,-7,4.5,-112);
+ add(new THREE.BoxGeometry(45,4.2,1),glass,-7,6,-103.2);
+ add(new THREE.BoxGeometry(51,.6,19),dark,-7,9.2,-112);
+ add(new THREE.BoxGeometry(48,.5,5),blue,-7,8.4,-101);
+ for(let x=-26;x<=12;x+=9){
+  add(new THREE.BoxGeometry(1.2,3.2,.22),dark,x,3.2,-102.5);
+  add(new THREE.BoxGeometry(.5,2.8,.12),glass,x,3.2,-102.3);
+ }
+ label('GHALI INTERNATIONAL AIRPORT',-7,7.1,-101.9,38,3.4,48);
+ label('WELCOME • DEPARTURES • ARRIVALS',-7,2.3,-102.2,30,1.5,34);
+ // Check-in hall interior visible through glazed frontage.
+ for(let x=-22;x<=8;x+=7){
+  add(new THREE.BoxGeometry(3.2,1.4,1.2),blue,x,1.3,-108);
+  add(new THREE.BoxGeometry(2.7,.12,1),white,x,2.05,-108);
+ }
+ // Air traffic control tower with panoramic cabin.
+ add(new THREE.BoxGeometry(8,19,8),white,28,9.5,-109);
+ add(new THREE.BoxGeometry(10,3.5,10),glass,28,20.2,-109);
+ add(new THREE.BoxGeometry(11,.5,11),dark,28,22.2,-109);
+ label('GHALI ATC',28,20.3,-103.7,7,1.5,48);
+ // Two passenger boarding gates and jet bridges.
+ for(let i=0;i<2;i++){
+  const x=-20+i*26;
+  add(new THREE.BoxGeometry(12,4,7),glass,x,2,-91);
+  add(new THREE.BoxGeometry(9,2.5,5),white,x,1.3,-85);
+  label('GATE '+(i+1),x,4.2,-87,7,1.4,54);
+ }
+ // Hangar and airport service buildings.
+ add(new THREE.BoxGeometry(23,10,17),white,-43,5,-65);
+ add(new THREE.BoxGeometry(24,.7,18),dark,-43,10.2,-65);
+ add(new THREE.BoxGeometry(18,7,.3),glass,-43,4,-56.3);
+ label('AIRCRAFT HANGAR',-43,8,-56.05,18,2.1,48);
+ add(new THREE.BoxGeometry(12,5,9),white,44,2.5,-85);
+ label('FIRE & RESCUE',44,4.4,-80.2,10,1.5,42);
+ // Apron stand markings, parking bays and runway edge lights.
+ for(let x=-31;x<=31;x+=15){
+  line(x,-75,9,.22,0xf4c84c,.17);
+  for(const side of [-1,1]){
+   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),new THREE.MeshBasicMaterial({color:0x75d9ff}));
+   lamp.position.set(x,.42,side*13-77);airport.add(lamp);
+  }
+ }
+ for(let x=-63;x<=63;x+=8)for(const z of [-14,14]){
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:0x9edcff}));
+  lamp.position.set(x,.28,z);airport.add(lamp);
+ }
+ // Parking lot and access road.
+ add(new THREE.BoxGeometry(48,.16,19),concrete,45,.02,-119);
+ for(let x=25;x<=65;x+=5)line(x,-119,3,.18,0xffffff,.14);
+ add(new THREE.BoxGeometry(118,.12,7),dark,0,.01,-132);
+ for(let x=-55;x<58;x+=10)line(x,-132,5,.15,0xe9e4d8,.12);
+ // Aircraft model with wings, engines, tail, windows and LX livery.
  function plane(){
-  const g=new THREE.Group(),body=new THREE.MeshStandardMaterial({color:0xe9edf1,roughness:.48}),wing=mat(0xc5d1d8),engine=mat(0x596b77);
+  const g=new THREE.Group(),body=new THREE.MeshStandardMaterial({color:0xf0f3f5,roughness:.42}),wing=mat(0xc5d1d8),engine=mat(0x596b77);
   const part=(geo,ma,x,y,z)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);g.add(m);return m};
-  part(new THREE.CylinderGeometry(.75,.75,12,12),body,0,0,0).rotation.x=Math.PI/2;
-  part(new THREE.ConeGeometry(.75,2.5,12),body,0,0,7.1).rotation.x=Math.PI/2;
-  part(new THREE.BoxGeometry(19,.22,3.1),wing,0,-.1,-.2);
-  part(new THREE.BoxGeometry(6,.16,2),wing,0,0,-5.3);
-  part(new THREE.BoxGeometry(.2,2.8,2.3),wing,0,1.25,-5.3);
-  for(const x of [-3.5,3.5]){const e=part(new THREE.CylinderGeometry(.62,.62,2.1,12),engine,x,-.45,-.1);e.rotation.x=Math.PI/2}
-  const stripe=part(new THREE.BoxGeometry(.16,.18,8),blue,0,.42,-.3);
+  part(new THREE.CylinderGeometry(.75,.75,15,14),body,0,0,0).rotation.x=Math.PI/2;
+  part(new THREE.ConeGeometry(.75,2.5,14),body,0,0,8.7).rotation.x=Math.PI/2;
+  part(new THREE.BoxGeometry(21,.2,3.3),wing,0,-.12,-.2);
+  part(new THREE.BoxGeometry(7,.16,2.3),wing,0,.1,-6.5);
+  part(new THREE.BoxGeometry(.2,3,2.5),wing,0,1.35,-6.5);
+  for(const x of [-3.8,3.8]){
+   const e=part(new THREE.CylinderGeometry(.62,.62,2.3,12),engine,x,-.48,-.15);e.rotation.x=Math.PI/2;
+  }
+  for(let z=-4.8;z<=5.8;z+=1.35){
+   const win=part(new THREE.BoxGeometry(.09,.28,.55),blue,-.755,.45,z);
+   const win2=part(new THREE.BoxGeometry(.09,.28,.55),blue,.755,.45,z);
+  }
+  part(new THREE.BoxGeometry(.18,.16,9),blue,0,.42,-.4);
+  for(const x of [-1.8,1.8]){
+   const wheel=part(new THREE.CylinderGeometry(.32,.32,.18,10),dark,x,-.85,1.8);wheel.rotation.z=Math.PI/2;
+  }
   return g;
  }
  const aircraft=[plane()];if(!isSmallDevice)aircraft.push(plane());
- aircraft.forEach((p,i)=>{p.scale.setScalar(i?0.82:1);scene.add(p);});
+ aircraft.forEach((p,i)=>{p.scale.setScalar(i?.78:1);scene.add(p)});
  let phase=0;
- const hud=document.createElement('div');hud.id='lxAirportHud';hud.innerHTML='<b>LX INTERNATIONAL AIRPORT</b><span>RUNWAY 01 • FLIGHT OPERATIONS</span><small id="lxFlightStatus">AIRCRAFT PREPARING</small>';document.body.appendChild(hud);
- const css=document.createElement('style');css.textContent='#lxAirportHud{display:none;position:fixed;z-index:9;right:12px;bottom:76px;max-width:205px;padding:10px 12px;border:1px solid #63c9f088;border-radius:10px;background:#071827df;color:#fff;font:10px Arial;pointer-events:none}#lxAirportHud b,#lxAirportHud span,#lxAirportHud small{display:block;margin-top:4px}#lxAirportHud b{color:#8bdcff;letter-spacing:1px;font-size:9px}';document.head.appendChild(css);
+ const hud=document.createElement('div');hud.id='lxAirportHud';
+ hud.innerHTML='<b>GHALI INTERNATIONAL AIRPORT</b><span>RUNWAY 01/19 • FLIGHT OPERATIONS</span><small id="lxFlightStatus">AIRCRAFT PREPARING</small>';
+ document.body.appendChild(hud);
+ const css=document.createElement('style');css.textContent='#lxAirportHud{display:none;position:fixed;z-index:9;right:12px;bottom:76px;max-width:225px;padding:10px 12px;border:1px solid #63c9f088;border-radius:10px;background:#071827df;color:#fff;font:10px Arial;pointer-events:none}#lxAirportHud b,#lxAirportHud span,#lxAirportHud small{display:block;margin-top:4px}#lxAirportHud b{color:#8bdcff;letter-spacing:1px;font-size:9px}';document.head.appendChild(css);
  function update(dt){
-  phase=(phase+dt*.075)%(Math.PI*2);
+  phase=(phase+dt*.055)%(Math.PI*2);
   aircraft.forEach((p,i)=>{
    const a=phase+i*Math.PI;
-   const flying=(a>1.4&&a<4.9);
+   const flying=a>1.4&&a<4.9;
    const x=145+Math.cos(a)*58,z=145+Math.sin(a)*58;
-   p.position.set(x,flying?18+Math.sin(a*2)*2:1.2,z);
+   p.position.set(x,flying?18+Math.sin(a*2)*2:1.3,z);
    p.rotation.y=-a+Math.PI/2;
    p.rotation.z=flying?Math.sin(a*2)*.035:0;
    const status=document.querySelector('#lxFlightStatus');
-   if(status)status.textContent=flying?'AIRCRAFT IN FLIGHT • '+(i+1):'GROUND OPERATIONS • '+(i+1);
+   if(status)status.textContent=flying?'AIRCRAFT IN FLIGHT • FLIGHT '+(i+1):'GROUND OPERATIONS • FLIGHT '+(i+1);
   });
  }
- function show(){hud.style.display='block';toast('LX INTERNATIONAL AIRPORT • FLIGHT OPERATIONS ACTIVE')}
+ function show(){hud.style.display='block';toast('GHALI INTERNATIONAL AIRPORT • FLIGHT OPERATIONS ACTIVE')}
  return {update,show};
 }
