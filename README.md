@@ -161,3 +161,12 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Added two neighbourhood parks with trees, paths and benches.
 - Added LX Mall, LX Health and LX Stadium district wayfinding signs.
 - These are original Three.js prototype assets made from procedural geometry, not copied GTA models or textures. The next visual pass should add higher-detail materials, road intersections, street traffic signals, interior views and more varied architecture. Test performance on Android after deployment.
+
+
+## World visual milestone 13 — streets, signals and luxury estates
+- Added extra lane dividers and kerb edges to make the main roads read more clearly.
+- Added animated three-colour traffic signal props at major junctions.
+- Added street trees, public bins and two bus shelters.
+- Added four original gated luxury estates with landscaped gardens, balconies, garages/drive access styling and swimming pools.
+- Added LX Fashion, LX Market, LX Electronics and LX Cafe high-street shopfronts.
+- These are procedural prototype assets using Three.js geometry and materials. Traffic signals are visual props for now and are not yet connected to vehicle right-of-way logic. No external GTA assets are used.
