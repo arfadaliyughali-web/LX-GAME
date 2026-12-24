@@ -1281,3 +1281,60 @@ action=function(){
  lxOldAction();
 };
 document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
+
+
+// LX GAME WORLD UPGRADE 20 — detailed streets, kerbs, sidewalks and street lighting.
+// Designed as a lightweight visual pass for mobile browsers.
+{
+ const concrete=new THREE.MeshStandardMaterial({color:0x858d91,roughness:.96});
+ const kerbMat=new THREE.MeshStandardMaterial({color:0xb9b9ad,roughness:.9});
+ const laneMat=new THREE.MeshStandardMaterial({color:0xe5d9b6,roughness:.85});
+ const poleMat=new THREE.MeshStandardMaterial({color:0x27343d,metalness:.62,roughness:.42});
+ const lampMat=new THREE.MeshStandardMaterial({color:0xffe8b5,emissive:0xffc76a,emissiveIntensity:.8,roughness:.3});
+ const sidewalkGroup=new THREE.Group();sidewalkGroup.name='LX CITY • STREET INFRASTRUCTURE';
+ scene.add(sidewalkGroup);
+ function streetMesh(geo,material,x,y,z,rx=0,ry=0,rz=0){
+  const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.receiveShadow=!isSmallDevice;m.castShadow=!isSmallDevice;sidewalkGroup.add(m);return m;
+ }
+ // Raised pedestrian walkways and kerbs beside the six main avenues.
+ for(const axis of ['x','z']){
+  for(const road of roads){
+   for(const side of [-1,1]){
+    if(axis==='x'){
+     streetMesh(new THREE.BoxGeometry(220,.22,2.8),concrete,0,-.015,road+side*8.05);
+     streetMesh(new THREE.BoxGeometry(220,.28,.22),kerbMat,0,.02,road+side*6.62);
+     for(let p=-102;p<105;p+=14) streetMesh(new THREE.BoxGeometry(1.8,.025,.22),laneMat,p,.015,road+side*3.1);
+    }else{
+     streetMesh(new THREE.BoxGeometry(2.8,.22,220),concrete,road+side*8.05,-.015,0);
+     streetMesh(new THREE.BoxGeometry(.22,.28,220),kerbMat,road+side*6.62,.02,0);
+     for(let p=-102;p<105;p+=14) streetMesh(new THREE.BoxGeometry(.22,.025,1.8),laneMat,road+side*3.1,.015,p);
+    }
+   }
+  }
+ }
+ // Reusable streetlamp geometry; lamps are emissive so the scene stays affordable on phones.
+ function streetLamp(x,z,rotation=0){
+  const g=new THREE.Group();
+  const add=(geo,ma,px,py,pz)=>{const m=new THREE.Mesh(geo,ma);m.position.set(px,py,pz);m.castShadow=!isSmallDevice;g.add(m);return m};
+  add(new THREE.CylinderGeometry(.09,.15,5.8,10),poleMat,0,2.9,0);
+  const arm=add(new THREE.CylinderGeometry(.055,.075,2.15,8),poleMat,.85,5.55,0);arm.rotation.z=-Math.PI/2.8;
+  const head=add(new THREE.BoxGeometry(.82,.16,.42),poleMat,1.55,5.9,0);
+  const glow=add(new THREE.BoxGeometry(.62,.045,.28),lampMat,1.55,5.79,0);
+  const cap=add(new THREE.SphereGeometry(.13,8,6),poleMat,0,5.82,0);
+  g.position.set(x,0,z);g.rotation.y=rotation;sidewalkGroup.add(g);
+ }
+ for(const road of roads){
+  for(let p=-90;p<=90;p+=30){
+   if(Math.abs(p-road)<12)continue;
+   streetLamp(p,road+9.5,0);streetLamp(p,road-9.5,Math.PI);
+   streetLamp(road+9.5,p,Math.PI/2);streetLamp(road-9.5,p,-Math.PI/2);
+  }
+ }
+ // More convincing avenue centre markings: broken lane dividers, not solid cross-road bars.
+ for(const road of roads){
+  for(let p=-105;p<105;p+=10){
+   streetMesh(new THREE.BoxGeometry(4.2,.025,.13),laneMat,p,.025,road);
+   streetMesh(new THREE.BoxGeometry(.13,.025,4.2),laneMat,road,.025,p);
+  }
+ }
+}
