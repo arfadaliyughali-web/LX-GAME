@@ -454,7 +454,41 @@ document.querySelector('#enterCity').addEventListener('click',()=>{lxBusSystem.s
 const markers=[];
 for(const m of missionList){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,8,36),new THREE.MeshBasicMaterial({color:0x43c7ff}));ring.rotation.x=Math.PI/2;ring.position.set(m.x,.35,m.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0x43c7ff,transparent:true,opacity:.3}));beam.position.set(m.x,2.8,m.z);scene.add(beam);markers.push({ring,beam})}
 function drawMap(){mctx.clearRect(0,0,180,180);mctx.fillStyle='#142638';mctx.fillRect(0,0,180,180);mctx.strokeStyle='#788b9b';mctx.lineWidth=5;for(const v of [22,90,158]){mctx.beginPath();mctx.moveTo(v,0);mctx.lineTo(v,180);mctx.stroke();mctx.beginPath();mctx.moveTo(0,v);mctx.lineTo(180,v);mctx.stroke()}mctx.fillStyle='#48bfff';for(const s of sites){mctx.fillRect(90+s.x*.68-3,90+s.z*.68-3,6,6)}mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(90+player.position.x*.68,90+player.position.z*.68,4,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#fff';mctx.beginPath();mctx.moveTo(90+player.position.x*.68,90+player.position.z*.68);mctx.lineTo(90+player.position.x*.68+Math.sin(yaw)*10,90+player.position.z*.68-Math.cos(yaw)*10);mctx.stroke()}
-document.querySelector('#mapToggle').addEventListener('click',()=>{mapVisible=!mapVisible;mini.style.display=mapVisible?'block':'none'});
+const lxMapPlaces=[
+ {name:'LXPHERE HEADQUARTERS',type:'Company HQ',x:0,z:0},
+ {name:'LX MALL',type:'Shopping district',x:-70,z:0},
+ {name:'LX HOTEL',type:'Hospitality',x:0,z:-70},
+ {name:'LX HOSPITAL',type:'Healthcare',x:70,z:0},
+ {name:'LX STADIUM',type:'Sports district',x:0,z:70},
+ {name:'LX POLICE STATION',type:'Public safety',x:-70,z:70},
+ {name:'GHALI INTERNATIONAL AIRPORT',type:'Airport',x:145,z:145},
+ {name:'LX CENTRAL RAILWAY STATION',type:'Rail transport',x:-145,z:145},
+ {name:'LX CITY BUS NETWORK',type:'Public transport',x:0,z:18},
+ {name:'CENTRAL BUSINESS DISTRICT',type:'City centre',x:0,z:-30},
+ {name:'NORTH RESIDENTIAL DISTRICT',type:'Neighbourhood',x:0,z:-140},
+ {name:'SOUTH RESIDENTIAL DISTRICT',type:'Neighbourhood',x:0,z:140},
+ {name:'EAST INDUSTRIAL DISTRICT',type:'Neighbourhood',x:140,z:0},
+ {name:'WEST MARKET DISTRICT',type:'Neighbourhood',x:-140,z:0}
+];
+let lxWaypoint=null;
+const mapPanel=document.querySelector('#worldMapPanel'),mapCanvas=document.querySelector('#worldMapCanvas'),mapCtx=mapCanvas.getContext('2d'),mapList=document.querySelector('#mapPlaceList');
+function lxMapPoint(x,z){return {x:260+x*1.12,y:260+z*1.12}}
+function drawWorldMap(){
+ const c=mapCtx;c.clearRect(0,0,520,520);c.fillStyle='#10283a';c.fillRect(0,0,520,520);
+ c.strokeStyle='#253f50';c.lineWidth=1;for(let p=28;p<520;p+=28){c.beginPath();c.moveTo(p,0);c.lineTo(p,520);c.stroke();c.beginPath();c.moveTo(0,p);c.lineTo(520,p);c.stroke()}
+ c.fillStyle='#405767';for(const v of [-140,-70,0,70,140]){let a=lxMapPoint(v,0),b=lxMapPoint(0,v);c.fillRect(a.x-4,0,8,520);c.fillRect(0,b.y-4,520,8)}
+ c.strokeStyle='#e5d5a3';c.lineWidth=2;c.setLineDash([7,7]);for(const v of [-140,-70,0,70,140]){let p=lxMapPoint(v,0);c.beginPath();c.moveTo(p.x,0);c.lineTo(p.x,520);c.stroke();p=lxMapPoint(0,v);c.beginPath();c.moveTo(0,p.y);c.lineTo(520,p.y);c.stroke()}c.setLineDash([]);
+ c.font='bold 10px Arial';c.fillStyle='#86a9bd';c.fillText('N',252,16);c.fillText('WEST',8,258);c.fillText('EAST',475,258);
+ for(const p of lxMapPlaces){const q=lxMapPoint(p.x,p.z);c.fillStyle=p.type==='Airport'?'#f5b84a':p.type==='Rail transport'?'#65d8ff':'#b8d9eb';c.beginPath();c.arc(q.x,q.y,5,0,Math.PI*2);c.fill();c.fillStyle='#e8f5ff';c.font='bold 9px Arial';c.fillText(p.name.length>23?p.name.slice(0,22)+'…':p.name,q.x+8,q.y-7)}
+ if(lxWaypoint){const q=lxMapPoint(lxWaypoint.x,lxWaypoint.z);c.fillStyle='#ffca55';c.beginPath();c.moveTo(q.x,q.y-11);c.lineTo(q.x+9,q.y);c.lineTo(q.x,q.y+11);c.lineTo(q.x-9,q.y);c.closePath();c.fill()}
+ const me=lxMapPoint(player.position.x,player.position.z);c.fillStyle='#4bffb1';c.beginPath();c.arc(me.x,me.y,7,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+}
+function renderMapPlaces(query=''){mapList.innerHTML='';lxMapPlaces.filter(p=>(p.name+' '+p.type).toLowerCase().includes(query.toLowerCase())).forEach(p=>{const b=document.createElement('button');b.className='map-place'+(lxWaypoint===p?' active':'');const title=document.createElement('span');title.textContent=p.name;const sub=document.createElement('small');sub.textContent=p.type;title.appendChild(sub);const dist=Math.round(Math.hypot(player.position.x-p.x,player.position.z-p.z));const d=document.createElement('small');d.textContent=dist+' m';b.append(title,d);b.addEventListener('click',()=>{lxWaypoint=p;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='DESTINATION: '+p.name+' • '+dist+' m away';toast('WAYPOINT SET • '+p.name)});mapList.appendChild(b)})}
+document.querySelector('#mapToggle').addEventListener('click',()=>{mapVisible=!mapVisible;mini.style.display=mapVisible?'block':'none';if(mapPanel){mapPanel.classList.toggle('open',mapVisible);if(mapVisible){drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value)}}});
+document.querySelector('#closeWorldMap').addEventListener('click',()=>{mapVisible=false;mapPanel.classList.remove('open');mini.style.display='block'});
+document.querySelector('#mapSearch').addEventListener('input',e=>renderMapPlaces(e.target.value));
+document.querySelector('#clearMapRoute').addEventListener('click',()=>{lxWaypoint=null;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='Select a place to set your destination.'});
+
 document.querySelector('#dayToggle').addEventListener('click',()=>{night=!night;scene.background=new THREE.Color(night?0x101c35:0x91b6c9);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2.2;sun.color.set(night?0x789bdc:0xffedcf);if(typeof streetLights!=='undefined')streetLights.forEach(light=>light.intensity=night?1.35:0);toast(night?'Night mode enabled':'Daylight restored')});
 document.querySelector('#pauseGame').addEventListener('click',()=>{paused=true;pauseScreen.style.display='block'});
 document.querySelector('#resumeGame').addEventListener('click',()=>{paused=false;pauseScreen.style.display='none'});
