@@ -12,7 +12,7 @@ const sites=[{x:0,z:0,w:24,h:38,d:22,c:0x183b61,n:'LXPHERE HEADQUARTERS'},{x:-70
 for(const s of sites){const base=box(s.x,0,s.z,s.w,s.h,s.d,s.c,s.n);base.visible=false;const roof=box(s.x,s.h,s.z,s.w+.5,.7,s.d+.5,0x162638,s.n+' roof');roof.visible=false;box(s.x,s.h*.7,s.z-s.d/2-.2,s.w*.8,1.5,.35,0x087cc1,s.n+' sign');}
 let seed=9182;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const cx=gx*70,cz=gz*70;if(Math.abs(cx)<1&&Math.abs(cz)<1||cx===-70&&cz===0||cx===0&&cz===-70||cx===70&&cz===0||cx===0&&cz===70)continue;for(let i=0;i<5;i++){const x=cx+(rand()-.5)*38,z=cz+(rand()-.5)*38,w=7+rand()*8,d=7+rand()*8,h=8+rand()*24;box(x,0,z,w,h,d,[0x9cabb3,0xc2ad91,0x718b9c,0xb2b7b1][Math.floor(rand()*4)],'LX City building');for(let f=1;f<Math.floor(h/4);f++)for(let q=-1;q<=1;q++)box(x+q*w*.25,f*4,z-d/2-.06,1.1,1.3,.12,0x5aa3bd,'Window')}}
-for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70)<10||Math.abs(z%70)<10)continue;const trunk=box(x,0,z,.65,3,.65,0x60432c,'Tree trunk');const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,9,7),mat(0x28633a));crown.position.set(x,4,z);scene.add(crown)}
+for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70)<10||Math.abs(z%70)<10)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,3.6,8),mat(0x60432c));trunk.position.set(x,1.8,z);scene.add(trunk);for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.15-tier*.28,2.5,9),mat([0x28633a,0x347744,0x245d35][tier]));crown.position.set(x,3.4+tier*1.05,z);crown.castShadow=true;scene.add(crown)}}
 
  // LX WORLD VISUAL MILESTONE 11 — original, detailed open-world architecture.
  const facadeMaterials={glass:0x5b91a8,frame:0x263746,trim:0xe0d5bd,door:0x273747,light:0xffd58a};
@@ -64,6 +64,7 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
  function lxBuildBlockInterior(block){
   block.interior=lxInteriorRoom(block);
   lxMakeDoor(block,block.exteriorGroup||null);
+  if(!block.exteriorGroup)block.exteriorMeshes.push(block.door);
   lxDoorBlocks.push(block);
  }
  function detailedBuilding(x,z,w,d,h,style,id){
@@ -100,7 +101,7 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
   [-105,35,11,14,9,2],[105,-35,12,14,13,3]
  ];
  districtPlots.forEach((p,i)=>detailedBuilding(p[0],p[1],p[2],p[3],p[4],p[5],i+1));
- sites.forEach((s,i)=>detailedBuilding(s.x,s.z,s.w,s.d,s.h,[1,0,2,1,3][i],i+30));
+ sites.forEach((s,i)=>detailedBuilding(s.x,s.z,s.w,s.d,s.h,[1,0,2,1,3][i],s.n));
  // Street furniture: pavement strips, lamp posts, benches and bus stops.
  for(const roadLine of roads){
   box(0,-.035,roadLine-8.1,220,.12,2.4,0x9b9b91,'Concrete pavement');
@@ -189,8 +190,7 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
  setInterval(()=>{lxSignalTick=(lxSignalTick+1)%12;lxSignals.forEach((ls,i)=>{const phase=(lxSignalTick+Math.floor(i/2)*3)%12;const active=phase<5?0:phase<7?1:2;ls.forEach((lamp,j)=>{lamp.material.color.setHex(j===active?[0xff3030,0xffbd32,0x25d66f][j]:0x26313a)})})},900);
  // Street trees, bins and bus shelters enrich the sidewalks.
  function lxStreetTree(x,z){
-  box(x,0,z,.32,2.4,.32,0x62442e,'Street tree trunk');
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45,1),mat(0x397448));crown.position.set(x,3.55,z);crown.castShadow=true;scene.add(crown);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.23,2.7,8),mat(0x62442e));trunk.position.set(x,1.35,z);scene.add(trunk);for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.35-tier*.16,1.65,8),mat([0x397448,0x2e6d3c,0x245b34][tier]));crown.position.set(x,2.8+tier*.72,z);crown.castShadow=true;scene.add(crown)}
  }
  function lxStreetBin(x,z){const b=box(x,0,z,.65,.95,.65,0x3e5960,'Public litter bin');box(x,.95,z,.72,.12,.72,0x26383e,'Bin lid')}
  for(let p=-90;p<=90;p+=30){lxStreetTree(p, -12);lxStreetTree(p,12);lxStreetBin(p+4,-10);lxStreetBin(p-4,10)}
@@ -238,7 +238,46 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x1769ff));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xd7a47e));head.position.y=2.25;player.add(head);player.position.set(-19,0,-19);scene.add(player);
 let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;const camOffset=new THREE.Vector3(0,5,-9);
 function updateCamera(){const target=player.position.clone().add(new THREE.Vector3(0,2,0));const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.position.copy(target).addScaledVector(dir,-9);camera.position.y+=2;camera.lookAt(target)}
-function buildVehicle(x,z,color,model){const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,roughness:.3,metalness:.5}),glass=mat(0x183044),rubber=mat(0x101318),rim=new THREE.MeshStandardMaterial({color:0xaab7c1,metalness:.8,roughness:.25});function part(geo,ma,x,y,z){const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m}part(new THREE.BoxGeometry(2.15,.58,4.35),paint,0,.72,0);part(new THREE.BoxGeometry(2.08,.22,1.15),paint,0,1.04,1.35);part(new THREE.BoxGeometry(1.72,.78,2.12),glass,0,1.28,-.28);part(new THREE.BoxGeometry(1.7,.12,1.75),paint,0,1.7,-.3);const wheels=[];for(const side of [-1,1])for(const end of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*1.04,.48,end*1.38);g.add(pivot);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,18),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.265,16),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,side,end})}for(const side of [-1,1]){part(new THREE.BoxGeometry(.48,.18,.08),new THREE.MeshBasicMaterial({color:0xfff1c9}),side*.65,.9,2.2);part(new THREE.BoxGeometry(.42,.17,.08),new THREE.MeshBasicMaterial({color:0xd52c27}),side*.68,.9,-2.2)}g.position.set(x,0,z);g.name=model;scene.add(g);return{g,wheels,speed:0,steer:0,model}}const vehicles=[buildVehicle(-14,-19,0xd83b35,'LX SEDAN'),buildVehicle(-20,-24,0x1d76b8,'LX SPORT'),buildVehicle(-25,-19,0xe2e6eb,'LX SUV'),buildVehicle(-30,-24,0x202833,'LX EXECUTIVE')];let vehicle=vehicles[0];
+function buildVehicle(x,z,color,model){
+ const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.42}),glass=new THREE.MeshPhysicalMaterial({color:0x183044,roughness:.16,metalness:.18,transparent:true,opacity:.88}),rubber=mat(0x101318),rim=new THREE.MeshStandardMaterial({color:0xb9c6cf,metalness:.82,roughness:.22}),chrome=new THREE.MeshStandardMaterial({color:0x8797a1,metalness:.85,roughness:.2});
+ const wheels=[];\n function part(geo,ma,px,py,pz,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,ma);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+ // Rounded lower shell, sculpted bonnet, boot and cabin give the car a recognisable road-car silhouette.
+ part(new THREE.SphereGeometry(1,24,16),paint,0,.72,0,1.08,.39,2.2);
+ part(new THREE.SphereGeometry(1,20,14),paint,0,.89,1.12,1.01,.22,.78);
+ part(new THREE.SphereGeometry(1,20,14),paint,0,.86,-1.48,1.0,.23,.58);
+ part(new THREE.SphereGeometry(1,20,14),paint,0,1.23,-.22,.83,.48,1.12);
+ part(new THREE.SphereGeometry(1,18,12),glass,0,1.28,-.2,.79,.39,1.02);
+ part(new THREE.BoxGeometry(1.58,.08,1.95),paint,0,1.69,-.22);
+ // Windscreen, rear glass and side windows.
+ part(new THREE.PlaneGeometry(1.48,.7),glass,0,1.42,.82).rotation.x=-.48;
+ part(new THREE.PlaneGeometry(1.4,.62),glass,0,1.4,-1.24).rotation.x=.5;
+ for(const side of [-1,1]){
+  part(new THREE.PlaneGeometry(1.65,.62),glass,side*.835,1.34,-.18).rotation.y=side*Math.PI/2;
+  part(new THREE.BoxGeometry(.08,.16,.36),paint,side*.98,1.25,.72);
+  part(new THREE.BoxGeometry(.09,.12,.35),chrome,side*1.04,1.18,.72);
+  part(new THREE.BoxGeometry(.08,.035,1.25),chrome,side*1.02,.94,-.22);
+  for(const end of [-1,1]){
+   const pivot=new THREE.Group();pivot.position.set(side*1.02,.48,end*1.42);g.add(pivot);
+   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.27,24),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.285,20),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
+   const hubCap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.3,16),chrome);hubCap.rotation.z=Math.PI/2;pivot.add(hubCap);
+   const arch=new THREE.Mesh(new THREE.TorusGeometry(.47,.055,8,24,Math.PI),paint);arch.rotation.z=Math.PI;arch.position.set(0,.04,0);pivot.add(arch);
+   if(end===1)pivot.userData.frontWheel=true;
+   wheels.push({pivot,side,end});
+  }
+ }
+ part(new THREE.BoxGeometry(1.95,.16,.16),chrome,0,.54,2.17);
+ part(new THREE.BoxGeometry(1.95,.16,.16),chrome,0,.54,-2.17);
+ for(const side of [-1,1]){
+  part(new THREE.BoxGeometry(.38,.2,.07),new THREE.MeshBasicMaterial({color:0xfff1c9}),side*.68,.9,2.08);
+  part(new THREE.BoxGeometry(.36,.18,.07),new THREE.MeshBasicMaterial({color:0xd52c27}),side*.68,.9,-2.08);
+  part(new THREE.BoxGeometry(.24,.1,.07),new THREE.MeshBasicMaterial({color:0xffc65b}),side*.76,.92,2.1);
+  part(new THREE.BoxGeometry(.09,.16,.08),chrome,side*.98,1.08,.45);
+ }
+ part(new THREE.BoxGeometry(.8,.13,.08),chrome,0,.72,2.18);
+ const wheels=[]; 
+ g.position.set(x,0,z);g.name=model;scene.add(g);return{g,wheels,speed:0,steer:0,model}
+}const vehicles=[buildVehicle(-14,-19,0xd83b35,'LX SEDAN'),buildVehicle(-20,-24,0x1d76b8,'LX SPORT'),buildVehicle(-25,-19,0xe2e6eb,'LX SUV'),buildVehicle(-30,-24,0x202833,'LX EXECUTIVE')];let vehicle=vehicles[0];
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)setStick(e)});function setStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);nub.style.transform='translate('+Math.cos(a)*len+'px,'+Math.sin(a)*len+'px)';moveX=Math.cos(a)*len/38;moveY=-Math.sin(a)*len/38}function resetStick(){stickId=null;moveX=moveY=0;nub.style.transform=''}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
 let lookId=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientY<innerHeight-155){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId)}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.004,-.25,.8);lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>lookId=null);
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -296,7 +335,7 @@ function saveProgress(){try{localStorage.setItem('lxgame.progress',JSON.stringif
 function loadProgress(){try{const p=JSON.parse(localStorage.getItem('lxgame.progress')||'null');if(p){missionStep=Math.min(p.missionStep||0,missionList.length);coins=p.coins||0;if(p.player){player.position.x=p.player.x||-19;player.position.z=p.player.z||-19}night=!!p.night}}catch(e){}setMission()}
 loadProgress();
 const traffic=[];
-function makeCar(x,z,color,axis,dir){const g=new THREE.Group();const shell=new THREE.Mesh(new THREE.BoxGeometry(2,0.85,4),mat(color));shell.position.y=.72;shell.castShadow=true;g.add(shell);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.7,1.9),mat(0x243b50));cabin.position.set(0,1.42,-.15);g.add(cabin);for(const side of [-1,1])for(const end of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.18,12),mat(0x11151b));wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.02,.42,end*1.25);g.add(wheel)}g.position.set(x,0,z);scene.add(g);traffic.push({g,axis,dir,speed:5+rand()*4,base:axis==='x'?z:x})}
+function makeCar(x,z,color,axis,dir){const model=buildVehicle(x,z,color,'LX CITY TRAFFIC');const g=model.g;traffic.push({g,axis,dir,speed:5+rand()*4,base:axis==='x'?z:x})}
 for(let i=0;i<(isSmallDevice?6:10);i++){const lane=i%2?3.7:-3.7;makeCar(-100+rand()*200,Math.floor(i/2)*70+lane,[0x2474b9,0xd9dfe5,0xb63c32,0x252a31,0xc69b38][i%5],'x',i%2?1:-1)}
 for(let i=0;i<(isSmallDevice?4:8);i++){const lane=i%2?3.7:-3.7;makeCar(Math.floor(i/2)*70+lane,-100+rand()*200,[0x2474b9,0xd9dfe5,0xb63c32,0x252a31][i%4],'z',i%2?1:-1)}
 const people=[];
@@ -499,17 +538,11 @@ const lawStyle=document.createElement('style');
 lawStyle.textContent='#lawHud{display:none;position:fixed;z-index:7;left:16px;top:190px;padding:10px 12px;min-width:150px;border:1px solid #8bcfff66;border-radius:10px;background:#07182ddd;color:#fff;font:10px Arial;pointer-events:none}#lawHud strong{display:block;font-size:8px;letter-spacing:1.5px;color:#9bcbe8}#wantedStars{font-size:19px;letter-spacing:3px;color:#ffca55;margin:4px 0}#lawMessage{font-size:8px;color:#b8cddd;letter-spacing:.7px}@media(max-width:700px){#lawHud{top:190px;left:10px;padding:8px}}';
 document.head.appendChild(lawStyle);
 function createResponseVehicle(x,z,type){
- const g=new THREE.Group();
- const isPolice=type==='POLICE';
- const bodyMat=mat(isPolice?0xe6edf2:0xf0f3f4);
- const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.72,4.4),bodyMat);body.position.y=.72;body.castShadow=true;g.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.78,2.15),mat(0x24384a));cabin.position.set(0,1.38,-.2);g.add(cabin);
- const stripe=new THREE.Mesh(new THREE.BoxGeometry(2.17,.2,2.2),mat(isPolice?0x123c69:0x168fbd));stripe.position.set(0,.9,0);g.add(stripe);
- for(const side of [-1,1])for(const end of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,14),mat(0x11151a));w.rotation.z=Math.PI/2;w.position.set(side*1.08,.43,end*1.42);g.add(w)}
+ const model=buildVehicle(x,z,type==='POLICE'?0xe6edf2:0xf0f3f4,'LX '+type),g=model.g;
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(2.12,.2,2.2),mat(type==='POLICE'?0x123c69:0x168fbd));stripe.position.set(0,.91,0);g.add(stripe);
  const bar=new THREE.Group();
- for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.16,.28),new THREE.MeshBasicMaterial({color:side<0?0x167cff:0xff3030}));lamp.position.set(side*.28,1.86,0);bar.add(lamp)}
- g.add(bar);g.position.set(x,0,z);scene.add(g);
- return {g,bar,type,phase:0,home:new THREE.Vector3(x,0,z)};
+ for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.16,.28),new THREE.MeshBasicMaterial({color:side<0?0x167cff:0xff3030}));lamp.position.set(side*.28,1.88,0);bar.add(lamp)}
+ g.add(bar);return {g,bar,type,phase:0,home:new THREE.Vector3(x,0,z)};
 }
 lxPoliceUnits.push(createResponseVehicle(-76,-8,'POLICE'),createResponseVehicle(76,8,'POLICE'));
 const lxAmbulance=createResponseVehicle(77,-4,'AMBULANCE');
