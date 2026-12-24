@@ -1532,70 +1532,111 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
 }
 
 
-/* LX REALISTIC HUMAN POPULATION — Grab3D Man Base Mesh, CC0 1.0 */
+/* LX REALISTIC HUMAN POPULATION — global male/female everyday, business and service outfits.
+   Character pack by vinish.dev, CC BY 4.0: https://vinish.dev/free-3d-models/people */
 (async()=>{
+ const source='https://models.vinish.dev/people/';
+ const characterFiles=[
+  'casual-man.glb','casual-woman.glb','business-man.glb',
+  'business-woman.glb','construction-worker.glb','doctor.glb','runner.glb'
+ ];
+ let status;
  try{
   const [{GLTFLoader},SkeletonUtils]=await Promise.all([
    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
   ]);
-  const status=document.createElement('div');
-  status.textContent='LOADING REALISTIC HUMAN CHARACTERS…';
+  status=document.createElement('div');
+  status.textContent='LOADING GLOBAL CITY RESIDENTS…';
   status.style.cssText='position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:20;padding:8px 13px;border:1px solid #80cfff66;border-radius:20px;background:#071b2ddd;color:#d9efff;font:700 10px Arial;letter-spacing:1px;pointer-events:none';
   document.body.appendChild(status);
-  const gltf=await new GLTFLoader().loadAsync('https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb');
-  const template=gltf.scene,clips=gltf.animations||[];
-  const walk=clips.find(c=>/walk/i.test(c.name))||clips[0];
-  const run=clips.find(c=>/run/i.test(c.name));
-  const mixers=[];
-  function human(scale){
-   const model=SkeletonUtils.clone(template);
+  const loader=new GLTFLoader();
+  const loaded=await Promise.allSettled(characterFiles.map(file=>loader.loadAsync(source+file)));
+  const models=loaded.map((result,index)=>{
+   if(result.status!=='fulfilled'){console.warn('LX character unavailable:',characterFiles[index],result.reason);return null}
+   const gltf=result.value;
+   return {scene:gltf.scene,clips:gltf.animations||[],name:characterFiles[index]};
+  }).filter(Boolean);
+  if(!models.length)throw new Error('No global character models could be loaded.');
+  const getClip=(clips,pattern)=>clips.find(c=>new RegExp(pattern,'i').test(c.name));
+  function makeHuman(entry,scale=1){
+   const model=SkeletonUtils.clone(entry.scene);
    model.scale.setScalar(scale);
-   model.traverse(o=>{if(o.isMesh){o.castShadow=!isSmallDevice;o.receiveShadow=!isSmallDevice;if(o.material)o.material=o.material.clone()}});
+   model.traverse(o=>{if(o.isMesh){o.castShadow=!isSmallDevice;o.receiveShadow=!isSmallDevice}});
    const bounds=new THREE.Box3().setFromObject(model);
    if(Number.isFinite(bounds.min.y))model.position.y-=bounds.min.y;
    return model;
   }
+  const findModel=name=>models.find(m=>m.name===name)||models[0];
+  // Player uses a normal global street outfit rather than a region-specific costume.
   player.children.forEach(c=>c.visible=false);
-  const hero=human(1);hero.name='LX REALISTIC PLAYER';player.add(hero);
+  const heroEntry=findModel('casual-man.glb');
+  const hero=makeHuman(heroEntry,1);
+  hero.name='LX PLAYER • CASUAL MALE';
+  player.add(hero);
   const heroMixer=new THREE.AnimationMixer(hero);
-  const heroWalk=walk?heroMixer.clipAction(walk):null;
-  const heroRun=run?heroMixer.clipAction(run):null;
-  let current=heroWalk,mode='walk';
-  if(current)current.play();
-  const realisticCrowdLimit=isSmallDevice?4:6;
+  const heroIdle=getClip(heroEntry.clips,'idle');
+  const heroWalk=getClip(heroEntry.clips,'walk')||heroEntry.clips[0];
+  const heroRun=getClip(heroEntry.clips,'run');
+  let current=null;
+  if(heroIdle){current=heroMixer.clipAction(heroIdle);current.play()}
+  else if(heroWalk){current=heroMixer.clipAction(heroWalk);current.play();current.paused=true}
+  const realisticCrowdLimit=isSmallDevice?4:Math.min(12,people.length);
+  const crowdModels=models.filter(m=>m.name!=='soldier.glb');
+  const mixers=[];
   people.forEach((p,n)=>{
    if(n>=realisticCrowdLimit){p.g.visible=false;return}
    p.g.children.forEach(c=>c.visible=false);
-   const resident=human(.88+(n%4)*.035);
-   resident.name='LX CITY RESIDENT '+(n+1);
+   // Cycle through men, women, office staff, medical staff, construction workers and runners.
+   const entry=crowdModels[n%crowdModels.length];
+   const resident=makeHuman(entry,.91+(n%4)*.025);
+   resident.name='LX CITY RESIDENT • '+entry.name;
    p.g.add(resident);
    const mixer=new THREE.AnimationMixer(resident);
-   if(walk)mixer.clipAction(walk).play();
-   mixers.push(mixer);
+   const idle=getClip(entry.clips,'idle'),walk=getClip(entry.clips,'walk');
+   if(idle&&walk){
+    const idleAction=mixer.clipAction(idle),walkAction=mixer.clipAction(walk);
+    idleAction.play();walkAction.play();walkAction.weight=0;resident.userData.lxActions={idleAction,walkAction};
+   }else if(walk)mixer.clipAction(walk).play();
+   mixers.push({mixer,resident});
   });
+  // Persistent credit required by the model's Creative Commons Attribution licence.
+  const credit=document.createElement('a');
+  credit.id='lxCharacterCredits';
+  credit.href='https://vinish.dev/free-3d-models/people';
+  credit.target='_blank';credit.rel='noopener noreferrer';
+  credit.textContent='Character models: vinish.dev · CC BY 4.0';
+  credit.style.cssText='position:fixed;left:10px;bottom:7px;z-index:15;color:#dcecffaa;background:#07182788;padding:4px 7px;border-radius:5px;font:9px Arial;text-decoration:none';
+  document.body.appendChild(credit);
   const clock=new THREE.Clock();
   function frame(){
    requestAnimationFrame(frame);
    const dt=Math.min(clock.getDelta(),.05);
    if(paused||document.hidden||creator.style.display!=='none')return;
    const moving=walking&&(Math.abs(moveX)+Math.abs(moveY)>.08||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright);
-   const next=moving?(keys.shift&&heroRun?heroRun:heroWalk):heroWalk;
+   const next=moving?(keys.shift&&heroRun?heroRun:heroWalk):(heroIdle?heroMixer.clipAction(heroIdle):heroWalk);
    if(next&&next!==current){
-    if(current)current.fadeOut(.2);
-    next.reset().fadeIn(.2).play();
+    if(current)current.fadeOut(.18);
+    next.reset().fadeIn(.18).play();
     current=next;
    }
-   if(!moving&&heroWalk){heroWalk.paused=true;heroWalk.time=0}
-   else if(heroWalk)heroWalk.paused=false;
-   if(moving&&current)current.paused=false;
+   if(current)current.paused=false;
    heroMixer.update(dt);
-   mixers.forEach(m=>m.update(dt));
+   mixers.forEach(({mixer,resident})=>{
+    const actions=resident.userData.lxActions;
+    if(actions){
+     const movingNpc=true;
+     actions.walkAction.weight=movingNpc?1:0;
+     actions.idleAction.weight=movingNpc?0:1;
+    }
+    mixer.update(dt);
+   });
   }
   requestAnimationFrame(frame);
-  status.textContent='REALISTIC HUMAN CHARACTERS READY';
-  setTimeout(()=>status.remove(),2800);
+  status.textContent='GLOBAL MEN & WOMEN READY';
+  setTimeout(()=>status.remove(),3000);
  }catch(err){
-  console.warn('LX realistic human model failed to load:',err);
+  console.warn('LX global human population failed to load:',err);
+  if(status){status.textContent='CITY CHARACTERS USING BACKUP MODE';setTimeout(()=>status.remove(),3500)}
  }
 })();
