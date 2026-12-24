@@ -11,13 +11,23 @@
 <script>
 (function(){
  const loader=document.getElementById('loading');
- const fail=function(message){
-  if(!loader||!document.body.contains(loader))return;
-  loader.innerHTML='<div style="max-width:320px;padding:24px;text-align:center;line-height:1.6"><div style="font-size:25px;margin-bottom:12px">LX GAME</div><b>WORLD LOADING IS TAKING TOO LONG</b><p style="font-size:12px;font-weight:400;letter-spacing:0;color:#b9cddd">The game may be waiting for graphics or a network file. Check your internet connection, then reload the page.</p><button onclick="location.reload()" style="padding:12px 20px;border:1px solid #65bfff;border-radius:9px;background:#123b58;color:white;font-weight:bold">RELOAD GAME</button></div>';
- };
- window.addEventListener('error',function(){fail('Game startup error')});
- window.addEventListener('unhandledrejection',function(){fail('Game module failed to load')});
- setTimeout(function(){if(loader&&document.body.contains(loader))fail('Loading timeout')},25000);
+ let started=false;
+ function showError(title,detail){
+  if(!loader||started)return;
+  started=true;
+  loader.innerHTML='<div style="max-width:340px;padding:22px;text-align:center;line-height:1.5"><div style="font-size:24px;margin-bottom:12px">LX GAME</div><b>'+title+'</b><p id="lxLoadDetail" style="font-size:12px;font-weight:400;letter-spacing:0;color:#b9cddd;overflow-wrap:anywhere"></p><button onclick="location.reload()" style="padding:12px 20px;border:1px solid #65bfff;border-radius:9px;background:#123b58;color:white;font-weight:bold">TRY AGAIN</button></div>';
+  loader.querySelector('#lxLoadDetail').textContent=detail||'No additional error information was provided.';
+ }
+ window.addEventListener('error',function(e){
+  if(e.target&&e.target!==window){showError('A GAME FILE FAILED TO LOAD',e.target.src||e.target.href||'A required file could not be loaded.');return}
+  showError('GAME STARTUP ERROR',e.message||'Unknown JavaScript error');
+ },true);
+ window.addEventListener('unhandledrejection',function(e){
+  const reason=e.reason;
+  showError('GAME MODULE FAILED',reason&&reason.message?reason.message:String(reason||'Unknown module error'));
+ });
+ window.lxGameLoaded=function(){started=true;if(loader)loader.style.display='none'};
+ setTimeout(function(){if(!started)showError('LX GAME DID NOT START','The 3D game script did not finish starting. Check the error above or reload the page.')},25000);
 })();
 </script>
-<script type="module" src="./game.js"></script></body></html>
+<script type="module">import("./game.js").then(()=>{if(window.lxGameLoaded)window.lxGameLoaded()}).catch(e=>{const box=document.getElementById("loading");box.innerHTML="";const wrap=document.createElement("div");wrap.style.cssText="max-width:340px;padding:22px;text-align:center;line-height:1.5";const title=document.createElement("b");title.textContent="LX GAME MODULE FAILED";const detail=document.createElement("p");detail.style.cssText="font-size:12px;color:#b9cddd;overflow-wrap:anywhere";detail.textContent=e&&e.message?e.message:String(e);const retry=document.createElement("button");retry.textContent="TRY AGAIN";retry.onclick=()=>location.reload();retry.style.cssText="padding:12px 20px;border:1px solid #65bfff;border-radius:9px;background:#123b58;color:white;font-weight:bold";wrap.append(title,detail,retry);box.appendChild(wrap)});</script></body></html>
