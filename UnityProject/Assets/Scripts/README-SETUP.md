@@ -29,3 +29,12 @@
 - Tune WheelCollider suspension and friction for each imported vehicle; one setup will not fit every model.
 
 These scripts are a gameplay foundation. They require a Unity Editor scene, correctly configured licensed assets and testing/tuning before they are a finished playable game. The current browser demo in /play remains separate.
+
+
+## Pedestrians and city traffic
+- Bake a NavMesh for walkable sidewalks and a separate road NavMesh area for vehicle routes. Keep pedestrian and vehicle navigation areas separated where appropriate.
+- Create empty waypoint transforms along each pedestrian walking loop. Add a NavMeshAgent, Animator and LXPedestrianAI to each licensed humanoid NPC prefab, then assign the waypoint array. Use an Animator float parameter named MoveSpeed, or change the parameter name in the component.
+- For traffic, use licensed vehicle prefabs with a NavMeshAgent and LXTrafficVehicleAI. Place waypoint transforms along the road centre line and assign them in driving order. Tune each agent's speed, acceleration, angular speed, radius and height to suit its vehicle.
+- Add LXTrafficSignal to a signal object and assign its red, amber and green Light components. This script cycles the visual lights; it does not yet make cars stop at junctions. Junction priority and collision avoidance need a dedicated traffic manager and scene testing.
+- NavMesh baking and agent tuning must be done inside the Unity Editor. These scripts do not create a finished city or supply 3D character/car assets.
+
