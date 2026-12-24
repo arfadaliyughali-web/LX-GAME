@@ -345,6 +345,16 @@ const notice=document.querySelector('#notice');function say(t){notice.textConten
 function action(){
  if(activeInterior){if(interactInterior())return;exitInterior();return}
  if(lxActiveBlock){lxExitBlock();return}
+ if(walking&&Math.hypot(player.position.x-70,player.position.z-0)<18){
+  toast('LX HOSPITAL • Emergency care desk • ACTION service available');
+  if(lxAmbulanceCalled){toast('AMBULANCE ALREADY ON THE WAY');return}
+  lxAmbulanceCalled=true;toast('LX AMBULANCE DISPATCHED • STAY IN A SAFE PLACE');return;
+ }
+ if(walking&&Math.hypot(player.position.x+70,player.position.z-70)<17){
+  if(lxWantedLevel>0){setWanted(0,'POLICE DESK • CASE CLOSED');toast('LX POLICE • RESPONSE STATUS CLEARED')}
+  else toast('LX POLICE STATION • COMMUNITY DESK OPEN');
+  return;
+ }
  if(walking&&Math.hypot(player.position.x-40,player.position.z-14)<11){
   const target=vehicle||vehicles[0];target.fuel=100;toast('LX FUEL • '+target.model+' REFUELLED TO 100%');lxUpdateFuelHud();return;
  }
@@ -465,7 +475,7 @@ for(const t of traffic){
  const target=walking?player.position:car?car.g.position:player.position;
  const nearPlayer=Math.hypot(tx-target.x,tz-target.z)<10;
  const nearWalker=people.some(p=>Math.hypot(tx-p.g.position.x,tz-p.g.position.z)<4.2);
- const desired=nearPlayer||nearWalker?0:t.speed;
+ const desired=nearPlayer||nearWalker||lxTrafficIsRed(t)?0:t.speed;
  t.currentSpeed=THREE.MathUtils.damp(t.currentSpeed??t.speed,desired,2.8,dt);
  t.g.position[t.axis]+=t.dir*t.currentSpeed*dt;
  if(t.g.position[t.axis]>108)t.g.position[t.axis]=-108;
@@ -682,6 +692,7 @@ function lawResponseLoop(){
    if(d>.5){unit.g.position.x+=dx/d*Math.min(d,dt*2);unit.g.position.z+=dz/d*Math.min(d,dt*2)}
   }
  });
+ lxDispatchAmbulance(dt);
  lxAmbulance.phase+=dt*5;
  lxAmbulance.bar.children.forEach((lamp,j)=>lamp.material.color.setHex(Math.floor(lxAmbulance.phase)%2?0xff3030:0xffffff));
 }
@@ -955,3 +966,91 @@ function lxAnimateWeather(dt){
 const lxWeatherLoop=()=>{requestAnimationFrame(lxWeatherLoop);if(!paused&&document.querySelector('#creator').style.display==='none')lxAnimateWeather(.033)};
 requestAnimationFrame(lxWeatherLoop);
 document.querySelector('#enterCity').addEventListener('click',()=>{lxWeatherButton.style.display='block'});
+
+
+// LX CITY MILESTONE 18 — police station, ambulance dispatch and working traffic signals.
+const lxCivicStation=new THREE.Group();
+function lxCivicBox(x,y,z,w,h,d,color){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lxCivicStation.add(m);return m;
+}
+lxCivicBox(0,4.4,0,22,8.8,15,0x9eabb3);
+lxCivicBox(0,9,0,23,.55,16,0x263b4d);
+lxCivicBox(0,2.1,7.58,7,4.2,.22,0x173c5a);
+lxCivicBox(-7,2.1,7.58,5,4.2,.22,0x173c5a);
+lxCivicBox(7,2.1,7.58,5,4.2,.22,0x173c5a);
+lxCivicBox(0,1.7,7.76,2.4,3.4,.12,0x4b829a);
+lxCivicBox(0,7.1,7.72,17,1.8,.3,0x0b2941);
+const lxPoliceSign=document.createElement('canvas');lxPoliceSign.width=640;lxPoliceSign.height=160;
+const lxPoliceCtx=lxPoliceSign.getContext('2d');lxPoliceCtx.fillStyle='#0b2941';lxPoliceCtx.fillRect(0,0,640,160);lxPoliceCtx.fillStyle='#e8f5ff';lxPoliceCtx.font='900 72px Arial';lxPoliceCtx.textAlign='center';lxPoliceCtx.fillText('LX POLICE',320,104);
+const lxPoliceTexture=new THREE.CanvasTexture(lxPoliceSign);lxPoliceTexture.colorSpace=THREE.SRGBColorSpace;
+const lxPoliceBoard=new THREE.Mesh(new THREE.PlaneGeometry(13,3.25),new THREE.MeshBasicMaterial({map:lxPoliceTexture}));lxPoliceBoard.position.set(0,7.1,7.9);lxCivicStation.add(lxPoliceBoard);
+lxCivicStation.position.set(-70,0,70);scene.add(lxCivicStation);
+
+// Ambulance bay markings and a clear emergency entrance at the existing hospital.
+const lxHospitalBay=new THREE.Group();
+for(let i=0;i<3;i++){
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,11),mat(0xe7edf2));stripe.position.set(-5+i*5,.03,0);lxHospitalBay.add(stripe);
+}
+const hSign=document.createElement('canvas');hSign.width=512;hSign.height=128;
+const hctx=hSign.getContext('2d');hctx.fillStyle='#f4f8fb';hctx.fillRect(0,0,512,128);hctx.fillStyle='#087dbb';hctx.font='900 68px Arial';hctx.textAlign='center';hctx.fillText('EMERGENCY',256,88);
+const hTex=new THREE.CanvasTexture(hSign);hTex.colorSpace=THREE.SRGBColorSpace;
+const hBoard=new THREE.Mesh(new THREE.PlaneGeometry(10,2.5),new THREE.MeshBasicMaterial({map:hTex}));hBoard.position.set(0,4.7,0);lxHospitalBay.add(hBoard);
+lxHospitalBay.position.set(70,0,17);scene.add(lxHospitalBay);
+
+let lxAmbulanceCalled=false;
+function lxDispatchAmbulance(dt){
+ if(!lxAmbulanceCalled)return;
+ const target=walking?player.position:car?car.g.position:player.position;
+ const dx=target.x-lxAmbulance.g.position.x,dz=target.z-lxAmbulance.g.position.z,d=Math.hypot(dx,dz);
+ if(d>5){
+  const step=Math.min(d,dt*15);
+  lxAmbulance.g.position.x+=dx/d*step;lxAmbulance.g.position.z+=dz/d*step;
+  lxAmbulance.g.rotation.y=Math.atan2(dx,dz);
+ }else{
+  lxAmbulanceCalled=false;
+  toast('LX AMBULANCE ARRIVED • MEDICAL TEAM ON SITE');
+ }
+}
+
+// Nine compact traffic-light posts. The same signal cycle controls traffic cars.
+const lxTrafficSignals=[];
+function lxBuildSignal(x,z){
+ const g=new THREE.Group(),poleMat=mat(0x263746),caseMat=mat(0x111b25);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,5.2,8),poleMat);pole.position.y=2.6;g.add(pole);
+ const housing=new THREE.Mesh(new THREE.BoxGeometry(.62,1.65,.48),caseMat);housing.position.set(0,4.65,0);g.add(housing);
+ const bulbs=[];
+ [0.5,0,-.5].forEach((y,i)=>{
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),new THREE.MeshBasicMaterial({color:0x26313a}));bulb.position.set(0,4.65+y,.26);g.add(bulb);bulbs.push(bulb);
+ });
+ g.position.set(x,0,z);scene.add(g);lxTrafficSignals.push({g,bulbs});
+}
+for(const x of [-70,0,70])for(const z of [-70,0,70])lxBuildSignal(x-8,z-8);
+let lxSignalClock=0;
+function lxTrafficIsRed(t){
+ const phase=lxSignalClock%16;
+ const xGreen=phase<8;
+ const pos=t.axis==='x'?t.g.position.x:t.g.position.z;
+ const next=t.dir>0?Math.ceil((pos+.15)/70)*70:Math.floor((pos-.15)/70)*70;
+ const distance=(next-pos)*t.dir;
+ const nearJunction=distance>=0&&distance<9&&Math.abs(t.base%70)<7;
+ return nearJunction&&(t.axis==='x'?!xGreen:xGreen);
+}
+function lxUpdateSignals(dt){
+ lxSignalClock+=dt;
+ const xGreen=lxSignalClock%16<8;
+ lxTrafficSignals.forEach(({bulbs})=>{
+  bulbs[0].material.color.setHex(xGreen?0x26313a:0xff332b);
+  bulbs[1].material.color.setHex(0x302b20);
+  bulbs[2].material.color.setHex(xGreen?0x35d47a:0x26313a);
+ });
+}
+const lxCivicLoop=()=>{
+ requestAnimationFrame(lxCivicLoop);
+ if(paused||creator.style.display!=='none')return;
+ const dt=.033;lxUpdateSignals(dt);lxDispatchAmbulance(dt);
+};
+requestAnimationFrame(lxCivicLoop);
+document.querySelector('#enterCity').addEventListener('click',()=>{
+ lawHud.style.display='block';
+ toast('CITY SERVICES ONLINE • POLICE, HOSPITAL & TRAFFIC CONTROL');
+});
