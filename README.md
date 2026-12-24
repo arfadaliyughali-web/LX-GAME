@@ -170,3 +170,11 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Added four original gated luxury estates with landscaped gardens, balconies, garages/drive access styling and swimming pools.
 - Added LX Fashion, LX Market, LX Electronics and LX Cafe high-street shopfronts.
 - These are procedural prototype assets using Three.js geometry and materials. Traffic signals are visual props for now and are not yet connected to vehicle right-of-way logic. No external GTA assets are used.
+
+
+## World visual milestone 14 — dynamic day and night
+- Added an in-game clock and changing sky/fog colours for morning, daytime, sunset and night.
+- Adjusts sunlight and ambient lighting as the in-game time advances.
+- Added emissive window lighting at night for selected distant skyline windows.
+- The clock advances in short game-time increments and appears after entering the city.
+- This is an early atmosphere prototype. It does not yet include a real-time weather system, moving clouds, rain, wet-road reflections, or independently switched street lamps.
