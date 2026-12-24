@@ -1530,3 +1530,67 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   oldUpdateCamera();
  };
 }
+
+
+/* LX REALISTIC HUMAN POPULATION — Grab3D Man Base Mesh, CC0 1.0 */
+(async()=>{
+ try{
+  const [{GLTFLoader},SkeletonUtils]=await Promise.all([
+   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+  ]);
+  const status=document.createElement('div');
+  status.textContent='LOADING REALISTIC HUMAN CHARACTERS…';
+  status.style.cssText='position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:20;padding:8px 13px;border:1px solid #80cfff66;border-radius:20px;background:#071b2ddd;color:#d9efff;font:700 10px Arial;letter-spacing:1px;pointer-events:none';
+  document.body.appendChild(status);
+  const gltf=await new GLTFLoader().loadAsync('https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb');
+  const template=gltf.scene,clips=gltf.animations||[];
+  const walk=clips.find(c=>/walk/i.test(c.name))||clips[0];
+  const run=clips.find(c=>/run/i.test(c.name));
+  const mixers=[];
+  function human(scale){
+   const model=SkeletonUtils.clone(template);
+   model.scale.setScalar(scale);
+   model.traverse(o=>{if(o.isMesh){o.castShadow=!isSmallDevice;o.receiveShadow=!isSmallDevice;if(o.material)o.material=o.material.clone()}});
+   const bounds=new THREE.Box3().setFromObject(model);
+   if(Number.isFinite(bounds.min.y))model.position.y-=bounds.min.y;
+   return model;
+  }
+  player.children.forEach(c=>c.visible=false);
+  const hero=human(1);hero.name='LX REALISTIC PLAYER';player.add(hero);
+  const heroMixer=new THREE.AnimationMixer(hero);
+  const heroWalk=walk?heroMixer.clipAction(walk):null;
+  const heroRun=run?heroMixer.clipAction(run):null;
+  let current=heroWalk,mode='walk';
+  if(current)current.play();
+  people.forEach((p,n)=>{
+   p.g.children.forEach(c=>c.visible=false);
+   const resident=human(.88+(n%4)*.035);
+   resident.name='LX CITY RESIDENT '+(n+1);
+   p.g.add(resident);
+   const mixer=new THREE.AnimationMixer(resident);
+   if(walk)mixer.clipAction(walk).play();
+   mixers.push(mixer);
+  });
+  const clock=new THREE.Clock();
+  function frame(){
+   requestAnimationFrame(frame);
+   const dt=Math.min(clock.getDelta(),.05);
+   if(paused||document.hidden||creator.style.display!=='none')return;
+   const moving=walking&&(Math.abs(moveX)+Math.abs(moveY)>.08||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright);
+   const next=moving?(keys.shift&&heroRun?heroRun:heroWalk):null;
+   if(next!==current){
+    if(current)current.fadeOut(.2);
+    if(next){next.reset().fadeIn(.2).play()}
+    current=next;mode=moving?'walk':'idle';
+   }
+   heroMixer.update(dt);
+   mixers.forEach(m=>m.update(dt));
+  }
+  requestAnimationFrame(frame);
+  status.textContent='REALISTIC HUMAN CHARACTERS READY';
+  setTimeout(()=>status.remove(),2800);
+ }catch(err){
+  console.warn('LX realistic human model failed to load:',err);
+ }
+})();
