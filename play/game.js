@@ -240,7 +240,8 @@ let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;const camOf
 function updateCamera(){const target=player.position.clone().add(new THREE.Vector3(0,2,0));const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.position.copy(target).addScaledVector(dir,-9);camera.position.y+=2;camera.lookAt(target)}
 function buildVehicle(x,z,color,model){
  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.42}),glass=new THREE.MeshPhysicalMaterial({color:0x183044,roughness:.16,metalness:.18,transparent:true,opacity:.88}),rubber=mat(0x101318),rim=new THREE.MeshStandardMaterial({color:0xb9c6cf,metalness:.82,roughness:.22}),chrome=new THREE.MeshStandardMaterial({color:0x8797a1,metalness:.85,roughness:.2});
- const wheels=[];\n function part(geo,ma,px,py,pz,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,ma);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+ const wheels=[];
+ function part(geo,ma,px,py,pz,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,ma);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
  // Rounded lower shell, sculpted bonnet, boot and cabin give the car a recognisable road-car silhouette.
  part(new THREE.SphereGeometry(1,24,16),paint,0,.72,0,1.08,.39,2.2);
  part(new THREE.SphereGeometry(1,20,14),paint,0,.89,1.12,1.01,.22,.78);
