@@ -1338,3 +1338,76 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   }
  }
 }
+
+
+// LX GAME — AFRICAN MEGACITY EXPANSION: markets, transit and civic landmarks.
+// Lightweight original props designed for the existing Three.js city and mobile devices.
+{
+ const africanDistrict=new THREE.Group();africanDistrict.name='LX AFRICAN MEGACITY DISTRICT';scene.add(africanDistrict);
+ const m=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ const concrete=m(0x9a9b91),dark=m(0x27343b),wood=m(0x76513a),roof=m(0x9a4934),cream=m(0xe7d7b5);
+ function part(parent,geo,ma,x,y,z){const o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=!isSmallDevice;o.receiveShadow=!isSmallDevice;parent.add(o);return o}
+ // Colourful roadside market kiosks with counters, awnings and produce crates.
+ function marketKiosk(x,z,colour){
+  const g=new THREE.Group(),fabric=m(colour),stripe=m(0xf0dfbd),fruit=[m(0xd84c32),m(0xe2b83c),m(0x4d9b54)];
+  part(g,new THREE.BoxGeometry(4.6,2.5,3.1),cream,0,1.25,0);
+  part(g,new THREE.BoxGeometry(4.9,.18,3.35),wood,0,2.55,0);
+  part(g,new THREE.BoxGeometry(5.2,.18,3.7),fabric,0,2.8,0);
+  part(g,new THREE.BoxGeometry(5.2,.12,.22),stripe,0,2.88,0);
+  part(g,new THREE.BoxGeometry(4.7,.85,.55),wood,0,.85,1.72);
+  for(let i=0;i<4;i++){const crate=new THREE.Group();part(crate,new THREE.BoxGeometry(.78,.48,.65),wood,0,0,0);for(let j=0;j<5;j++)part(crate,new THREE.SphereGeometry(.12,7,6),fruit[(i+j)%3],-.28+(j%3)*.27,.34,((j*7)%3)*.13-.12);crate.position.set(-1.65+i*1.08,1.35,1.45);g.add(crate)}
+  for(const sx of [-2.25,2.25])part(g,new THREE.CylinderGeometry(.055,.07,2.8,6),dark,sx,1.4,-1.5);
+  g.position.set(x,0,z);africanDistrict.add(g);
+ }
+ marketKiosk(-48,-20,0xd99b32);marketKiosk(-36,-20,0x287b69);
+ marketKiosk(38,20,0xb94b3d);marketKiosk(50,20,0x316b9a);
+ // Covered BRT-style city bus stops with route information and seating.
+ function transitStop(x,z,rot=0){
+  const g=new THREE.Group(),blue=m(0x087bb5,.35,.35),glass=new THREE.MeshStandardMaterial({color:0x8fc5d5,transparent:true,opacity:.32,roughness:.18});
+  part(g,new THREE.BoxGeometry(7,.22,2.6),concrete,0,.12,0);
+  part(g,new THREE.BoxGeometry(7,.18,2.8),blue,0,3.25,0);
+  for(const sx of [-3.25,3.25])part(g,new THREE.BoxGeometry(.16,3.1,.16),dark,sx,1.65,0);
+  part(g,new THREE.BoxGeometry(6.4,2.35,.07),glass,0,1.75,-1.15);
+  part(g,new THREE.BoxGeometry(3.2,.16,.55),wood,0,.75,.35);
+  part(g,new THREE.BoxGeometry(1.45,.9,.12),blue,-2.1,1.9,1.34);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=160;const c=cv.getContext('2d');
+  c.fillStyle='#063b5a';c.fillRect(0,0,512,160);c.fillStyle='#ffffff';c.font='bold 54px Arial';c.textAlign='center';c.fillText('LX CITY BRT',256,68);c.font='30px Arial';c.fillText('CITY CENTRE  •  AIRPORT',256,118);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.0,.94),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,3.27,1.42);g.add(sign);
+  g.position.set(x,0,z);g.rotation.y=rot;africanDistrict.add(g);
+ }
+ transitStop(-15,-82,0);transitStop(15,82,Math.PI);transitStop(82,15,Math.PI/2);
+ // Civic water tower: a familiar city landmark on the edge of the built-up area.
+ {
+  const g=new THREE.Group(),steel=m(0x536b78,.38,.65),tank=m(0xd6d5c8,.55,.15);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;part(g,new THREE.CylinderGeometry(.13,.17,12,8),steel,Math.cos(a)*3.1,6,Math.sin(a)*3.1)}
+  part(g,new THREE.CylinderGeometry(3.7,3.7,.45,16),steel,0,12,0);
+  part(g,new THREE.CylinderGeometry(3.35,3.5,4.2,16),tank,0,14.2,0);
+  part(g,new THREE.CylinderGeometry(3.5,3.35,.35,16),steel,0,16.3,0);
+  part(g,new THREE.ConeGeometry(3.5,1.25,16),steel,0,17.05,0);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#0c4260';c.fillRect(0,0,512,128);c.fillStyle='white';c.font='bold 62px Arial';c.textAlign='center';c.fillText('LX WATER',256,85);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.1),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,14.3,3.53);g.add(sign);
+  g.position.set(-145,0,-130);africanDistrict.add(g);
+ }
+ // Solar-powered rooftop canopies and compact telecom masts add a contemporary African skyline.
+ for(const [x,z] of [[-38,-38],[38,-38],[-38,38],[38,38],[108,34]]){
+  const g=new THREE.Group(),panel=new THREE.MeshStandardMaterial({color:0x173d59,metalness:.65,roughness:.25});
+  part(g,new THREE.BoxGeometry(5,.12,3),dark,0,0,0);
+  for(let i=0;i<3;i++)part(g,new THREE.BoxGeometry(1.45,.08,2.7),panel,-1.5+i*1.5,.55,0);
+  for(const sx of [-2,2])part(g,new THREE.CylinderGeometry(.07,.07,.55,6),steelFallback(),sx,.25,0);
+  g.position.set(x,12,z);africanDistrict.add(g);
+ }
+ function steelFallback(){return m(0x657781,.45,.6)}
+ // Distinctive overhead wayfinding boards at the central avenue approaches.
+ function wayfinding(x,z,rot,label){
+  const g=new THREE.Group(),post=m(0x293943,.5,.45),board=m(0x075b79,.5,.25);
+  for(const sx of [-2.4,2.4])part(g,new THREE.BoxGeometry(.16,5,.16),post,sx,2.5,0);
+  part(g,new THREE.BoxGeometry(5.4,1.55,.2),board,0,5.25,0);
+  const cv=document.createElement('canvas');cv.width=640;cv.height=180;const c=cv.getContext('2d');c.fillStyle='#075b79';c.fillRect(0,0,640,180);c.fillStyle='#fff';c.font='bold 58px Arial';c.textAlign='center';c.fillText(label,320,112);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(5.1,1.43),new THREE.MeshBasicMaterial({map:tex}));face.position.set(0,5.25,.12);g.add(face);
+  g.position.set(x,0,z);g.rotation.y=rot;africanDistrict.add(g);
+ }
+ wayfinding(-82,-82,0,'CITY CENTRE  →');wayfinding(82,82,Math.PI,'AIRPORT  →');
+}
