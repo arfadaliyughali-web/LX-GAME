@@ -456,13 +456,13 @@ function lxUseDoor(block){
  if(dist>5){toast('MOVE CLOSER TO THE DOOR');return}
  if(!block.doorOpen){
   block.doorOpen=true;block.leaf.rotation.y=-1.35;
-  toast('DOOR OPEN • '+(block.id||block.kind).toString().toUpperCase());
+  toast('DOOR OPEN • TAP ACTION AGAIN TO ENTER');
   return;
  }
  lxActiveBlock=block;
  block.exteriorMeshes.forEach(m=>m.visible=false);
  block.interior.visible=true;
- player.position.set(block.x,1.25,block.z+block.d/2-2.8);
+ player.position.set(block.x,0,block.z+block.d/2-2.8);
  yaw=0;walking=true;car=null;
  document.querySelector('#status').textContent='LX CITY • '+(block.id||'BUILDING').toString().toUpperCase();
  toast('ENTERED BUILDING • EXPLORE INSIDE');
