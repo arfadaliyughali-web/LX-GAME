@@ -99,6 +99,82 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
  function makeLXSign(x,z,label,color){box(x,3,z,.22,5,.22,0x303c43,'District sign support');box(x,5.2,z,8,1.8,.28,color,'District sign');const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64);const tex=new THREE.CanvasTexture(cv);const face=new THREE.Mesh(new THREE.PlaneGeometry(7.7,1.5),new THREE.MeshBasicMaterial({map:tex,transparent:true}));face.position.set(x,5.2,z-.17);scene.add(face)}
  makeLXSign(-70,-15,'LX MALL DISTRICT',0x126da1);makeLXSign(70,-15,'LX HEALTH DISTRICT',0x287b72);makeLXSign(0,85,'LX STADIUM',0x24547a);
 
+
+ // LX WORLD VISUAL MILESTONE 13 — streets, junctions, signals and luxury estates.
+ // Refined asphalt junctions and lane markings.
+ for(const v of roads){
+  for(let p=-104;p<=104;p+=18){
+   box(p,-.045,v-3.5,7,.035,.13,0xe5e1d2,'LX lane divider');
+   box(v-3.5,-.045,p,.13,.035,7,0xe5e1d2,'LX lane divider');
+  }
+  for(const side of [-1,1]){
+   box(0,-.035,v+side*9.6,220,.12,.35,0xc7c2b6,'Kerb edge');
+   box(v+side*9.6,-.035,0,.35,.12,220,0xc7c2b6,'Kerb edge');
+  }
+ }
+ function lxTrafficSignal(x,z,rot=0){
+  const g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,5.4,8),mat(0x303b43));pole.position.y=2.7;g.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.4,.13,.13),mat(0x303b43));arm.position.set(.65,5.1,0);g.add(arm);
+  const caseMesh=new THREE.Mesh(new THREE.BoxGeometry(.72,1.85,.48),mat(0x17232c));caseMesh.position.set(1.25,4.05,0);g.add(caseMesh);
+  const lamps=[];
+  [4.62,4.06,3.5].forEach((y,i)=>{const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),new THREE.MeshBasicMaterial({color:[0xff3030,0xffbd32,0x25d66f][i]}));lamp.position.set(1.25,y,.27);g.add(lamp);lamps.push(lamp)});
+  g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);return lamps;
+ }
+ const lxSignals=[];
+ for(const v of [-70,0,70])for(const s of [-1,1]){
+  lxSignals.push(lxTrafficSignal(v+s*9.2,v-9.2,0));
+  lxSignals.push(lxTrafficSignal(v-9.2,v+s*9.2,Math.PI/2));
+ }
+ let lxSignalTick=0;
+ setInterval(()=>{lxSignalTick=(lxSignalTick+1)%12;lxSignals.forEach((ls,i)=>{const phase=(lxSignalTick+Math.floor(i/2)*3)%12;const active=phase<5?0:phase<7?1:2;ls.forEach((lamp,j)=>{lamp.material.color.setHex(j===active?[0xff3030,0xffbd32,0x25d66f][j]:0x26313a)})})},900);
+ // Street trees, bins and bus shelters enrich the sidewalks.
+ function lxStreetTree(x,z){
+  box(x,0,z,.32,2.4,.32,0x62442e,'Street tree trunk');
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45,1),mat(0x397448));crown.position.set(x,3.55,z);crown.castShadow=true;scene.add(crown);
+ }
+ function lxStreetBin(x,z){const b=box(x,0,z,.65,.95,.65,0x3e5960,'Public litter bin');box(x,.95,z,.72,.12,.72,0x26383e,'Bin lid')}
+ for(let p=-90;p<=90;p+=30){lxStreetTree(p, -12);lxStreetTree(p,12);lxStreetBin(p+4,-10);lxStreetBin(p-4,10)}
+ function lxBusStop(x,z,rot=0){
+  const g=new THREE.Group();
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(4,.18,1.8),mat(0x263b49));roof.position.y=3;g.add(roof);
+  for(const sx of [-1.8,1.8]){const post=new THREE.Mesh(new THREE.BoxGeometry(.12,3,.12),mat(0x8a969c));post.position.set(sx,1.5,0);g.add(post)}
+  const bench=new THREE.Mesh(new THREE.BoxGeometry(2.5,.18,.55),mat(0x79583c));bench.position.set(0,.65,.35);g.add(bench);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.5,.08),mat(0x1476a3));panel.position.set(0,1.8,-.78);g.add(panel);
+  g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+ }
+ lxBusStop(-28,-80,0);lxBusStop(28,80,Math.PI);
+ // Luxury LX estates with gated drives, lawns, balconies and pools.
+ function lxLuxuryEstate(x,z,variant=0){
+  const g=new THREE.Group(),stone=mat(variant%2?0xd4d1c8:0xe2d8c8),glass=mat(0x477d91),roof=mat(variant%2?0x303e4a:0x594c43);
+  const part=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+  part(new THREE.BoxGeometry(19,7,14),stone,0,3.5,0);part(new THREE.BoxGeometry(20,.45,15),roof,0,7.1,0);
+  part(new THREE.BoxGeometry(9,5,7),stone,5,9.5,-1);part(new THREE.BoxGeometry(10,.35,8),roof,5,12.1,-1);
+  for(let floor=0;floor<2;floor++)for(let col=0;col<4;col++)part(new THREE.BoxGeometry(2.2,2.1,.12),glass,-6+col*3.7,2.2+floor*3.1,-7.12);
+  part(new THREE.BoxGeometry(2.2,3.2,.16),roof,0,1.6,-7.15);
+  part(new THREE.BoxGeometry(7,.18,3),roof,0,7.1,-9);
+  // Pool, landscaped garden, perimeter wall and vehicle gate.
+  part(new THREE.BoxGeometry(8,.2,4),mat(0x2796b5),-8,.12,11);
+  part(new THREE.BoxGeometry(30,.08,28),mat(0x527448),0,-.12,2);
+  for(const side of [-1,1])part(new THREE.BoxGeometry(.25,1.5,29),stone,side*15,.75,2);
+  part(new THREE.BoxGeometry(30,1.5,.25),stone,0,.75,16);
+  part(new THREE.BoxGeometry(7,1.4,.25),roof,0,.7,16.15);
+  for(const side of [-1,1]){const tree=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),mat(0x356c40));tree.position.set(side*11,2.2,10);g.add(tree)}
+  g.position.set(x,0,z);scene.add(g);
+ }
+ lxLuxuryEstate(-150,-145,0);lxLuxuryEstate(150,145,1);lxLuxuryEstate(-150,145,1);lxLuxuryEstate(150,-145,0);
+ // Branded retail frontage creates a walkable commercial strip.
+ function lxShopfront(x,z,label,accent){
+  box(x,0,z,12,6,8,0xbfc8c8,'LX high street shop');
+  box(x,3.1,z-4.12,10,1.05,.2,accent,'Shop fascia');
+  box(x,1.5,z-4.18,7,2.8,.12,0x4e8192,'Shopfront glass');
+  box(x,1.5,z-4.28,.12,2.9,.12,0xe4e7e4,'Shopfront mullion');
+  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64);
+  const tx=new THREE.CanvasTexture(cv),sign=new THREE.Mesh(new THREE.PlaneGeometry(9.4,.82),new THREE.MeshBasicMaterial({map:tx}));sign.position.set(x,3.1,z-4.25);scene.add(sign);
+ }
+ lxShopfront(-105,-8,'LX FASHION',0x1d6b9a);lxShopfront(-105,8,'LX MARKET',0x327b64);
+ lxShopfront(105,-8,'LX ELECTRONICS',0x345d91);lxShopfront(105,8,'LX CAFE',0x93633c);
+
 // Player and follow camera
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x1769ff));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xd7a47e));head.position.y=2.25;player.add(head);player.position.set(-19,0,-19);scene.add(player);
 let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;const camOffset=new THREE.Vector3(0,5,-9);
