@@ -2,6 +2,7 @@ import * as THREE from './three.module.js';
 import {initLXBusSystem} from './buses.js';
 import {initLXAirportSystem} from './airport.js';
 import {initLXRailwaySystem} from './railway.js';
+import {initLXPlacesSystem} from './places.js';
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,100,330);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
@@ -472,7 +473,8 @@ for(let i=0;i<(isSmallDevice?9:18);i++){const x=(rand()-.5)*180,z=(rand()-.5)*18
 const lxBusSystem=initLXBusSystem({THREE,scene,mat,people,rand,isSmallDevice,toast});
 const lxAirportSystem=initLXAirportSystem({THREE,scene,mat,isSmallDevice,toast});
 const lxRailwaySystem=initLXRailwaySystem({THREE,scene,mat,isSmallDevice,toast});
-document.querySelector('#enterCity').addEventListener('click',()=>{lxBusSystem.show();lxAirportSystem.show();lxRailwaySystem.show()});
+const lxPlacesSystem=initLXPlacesSystem({THREE,scene,isSmallDevice,toast});
+document.querySelector('#enterCity').addEventListener('click',()=>{lxBusSystem.show();lxAirportSystem.show();lxRailwaySystem.show();lxPlacesSystem.show()});
 const markers=[];
 for(const m of missionList){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,8,36),new THREE.MeshBasicMaterial({color:0x43c7ff}));ring.rotation.x=Math.PI/2;ring.position.set(m.x,.35,m.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0x43c7ff,transparent:true,opacity:.3}));beam.position.set(m.x,2.8,m.z);scene.add(beam);markers.push({ring,beam})}
 function drawMap(){mctx.clearRect(0,0,180,180);mctx.fillStyle='#142638';mctx.fillRect(0,0,180,180);mctx.strokeStyle='#788b9b';mctx.lineWidth=5;for(const v of [22,90,158]){mctx.beginPath();mctx.moveTo(v,0);mctx.lineTo(v,180);mctx.stroke();mctx.beginPath();mctx.moveTo(0,v);mctx.lineTo(180,v);mctx.stroke()}mctx.fillStyle='#48bfff';for(const s of sites){mctx.fillRect(90+s.x*.68-3,90+s.z*.68-3,6,6)}mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(90+player.position.x*.68,90+player.position.z*.68,4,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#fff';mctx.beginPath();mctx.moveTo(90+player.position.x*.68,90+player.position.z*.68);mctx.lineTo(90+player.position.x*.68+Math.sin(yaw)*10,90+player.position.z*.68-Math.cos(yaw)*10);mctx.stroke()}
@@ -486,6 +488,17 @@ const lxMapPlaces=[
  {name:'GHALI INTERNATIONAL AIRPORT',type:'Airport',x:145,z:145},
  {name:'LX CENTRAL RAILWAY STATION',type:'Rail transport',x:-145,z:145},
  {name:'LX CITY BUS NETWORK',type:'Public transport',x:0,z:18},
+ {name:'LX UNIVERSITY',type:'Education',x:-140,z:-140},
+ {name:'LX SECONDARY SCHOOL',type:'Education',x:140,z:-140},
+ {name:'LX FIRE & RESCUE',type:'Emergency services',x:140,z:70},
+ {name:'LX CENTRAL MARKET',type:'Market',x:-140,z:-70},
+ {name:'LX INDUSTRIAL ESTATE',type:'Industry',x:-140,z:0},
+ {name:'LX BANK',type:'Banking',x:70,z:-140},
+ {name:'LX CINEMA & ENTERTAINMENT',type:'Entertainment',x:70,z:140},
+ {name:'LX FUEL STATION',type:'Fuel station',x:140,z:0},
+ {name:'LX CITY BUS TERMINAL',type:'Bus terminal',x:-70,z:140},
+ {name:'LX PUBLIC LIBRARY',type:'Library',x:-70,z:-140},
+ {name:'LX CENTRAL PARK',type:'Public park',x:0,z:140},
  {name:'CENTRAL BUSINESS DISTRICT',type:'City centre',x:0,z:-30},
  {name:'NORTH RESIDENTIAL DISTRICT',type:'Neighbourhood',x:0,z:-140},
  {name:'SOUTH RESIDENTIAL DISTRICT',type:'Neighbourhood',x:0,z:140},
@@ -538,7 +551,19 @@ const lxPublicDestinations=[
  {name:'LX HOTEL',x:0,z:-56,activity:'hotel check-in'},
  {name:'LX HOSPITAL',x:70,z:17,activity:'hospital visit'},
  {name:'LX STADIUM',x:0,z:91,activity:'stadium visit'},
- {name:'LX POLICE STATION',x:-70,z:80,activity:'public service'}
+ {name:'LX POLICE STATION',x:-70,z:80,activity:'public service'},
+ {name:'GHALI INTERNATIONAL AIRPORT',x:145,z:145,activity:'airport visit'},
+ {name:'LX UNIVERSITY',x:-140,z:-140,activity:'university visit'},
+ {name:'LX SECONDARY SCHOOL',x:140,z:-140,activity:'school visit'},
+ {name:'LX FIRE & RESCUE',x:140,z:70,activity:'fire station visit'},
+ {name:'LX CENTRAL MARKET',x:-140,z:-70,activity:'market shopping'},
+ {name:'LX INDUSTRIAL ESTATE',x:-140,z:0,activity:'work'},
+ {name:'LX BANK',x:70,z:-140,activity:'bank visit'},
+ {name:'LX CINEMA & ENTERTAINMENT',x:70,z:140,activity:'entertainment'},
+ {name:'LX FUEL STATION',x:140,z:0,activity:'refuelling'},
+ {name:'LX CITY BUS TERMINAL',x:-70,z:140,activity:'bus terminal'},
+ {name:'LX PUBLIC LIBRARY',x:-70,z:-140,activity:'library visit'},
+ {name:'LX CENTRAL PARK',x:0,z:140,activity:'park visit'}
 ];
 for(const p of people){
  p.step+=dt;
