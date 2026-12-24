@@ -1484,7 +1484,7 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   mesh(leg,new THREE.BoxGeometry(.29,.12,.48),shoe,0,-.72,.12);
   mesh(leg,new THREE.BoxGeometry(.3,.045,.5),material(0x68717a),0,-.785,.12);
  }
- // Tunic-inspired modern streetwear top, seam details and collar.
+ // Modern international streetwear top, seam details and collar.
  mesh(rig,new THREE.CapsuleGeometry(.34,.62,6,12),shirt,0,1.45,0);
  mesh(rig,new THREE.BoxGeometry(.34,.16,.12),shirtTrim,0,1.98,.29);
  mesh(rig,new THREE.BoxGeometry(.055,.62,.035),shirtTrim,-.13,1.46,.335);
@@ -1511,10 +1511,8 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  }
  mesh(face,new THREE.CapsuleGeometry(.027,.09,3,6),skinLight,0,-.005,.29);
  mesh(face,new THREE.BoxGeometry(.13,.025,.035),hair,0,-.17,.255);
- // Short textured hairstyle and a subtle Hausa-inspired embroidered cap.
+ // Short textured hairstyle; no regional headwear on the default character.
  mesh(face,new THREE.SphereGeometry(.285,14,8,0,Math.PI*2,0,Math.PI*.52),hair,0,.11,-.005);
- const cap=mesh(face,new THREE.CylinderGeometry(.235,.25,.105,16),material(0x183d57,.7),0,.245,0);
- mesh(face,new THREE.TorusGeometry(.235,.018,6,18),shirtTrim,0,.245,0);
  // Tiny fabric stitching and a wristwatch complete the silhouette.
  for(let i=0;i<3;i++)mesh(rig,new THREE.BoxGeometry(.12,.025,.025),shirtTrim,0,1.65-i*.09,.345);
  mesh(arms[0],new THREE.TorusGeometry(.105,.025,6,12),material(0xc8a65e,.25,.8),0,-.49,0);
