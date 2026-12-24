@@ -612,3 +612,33 @@ function findNearbyNpc(){const pos=car?car.g.position:player.position;let best=n
 npcTalkButton.addEventListener('click',()=>{const npc=findNearbyNpc();if(!npc){toast('NO RESIDENT NEARBY • WALK CLOSER');return}const name=npcNames[Math.floor(Math.random()*npcNames.length)];document.querySelector('#lxNpcName').textContent=name.toUpperCase();document.querySelector('#lxNpcLine').textContent=npcLines[Math.floor(Math.random()*npcLines.length)];npcTalkPanel.style.display='block'});
 document.querySelector('#lxNpcClose').addEventListener('click',()=>npcTalkPanel.style.display='none');
 document.querySelector('#enterCity').addEventListener('click',()=>{npcTalkButton.style.display='block'});
+
+
+// LX WORLD VISUAL MILESTONE 14 — living sky, day/night cycle and street lighting.
+const lxClockHud=document.createElement('div');
+lxClockHud.id='lxClockHud';lxClockHud.innerHTML='<b id="lxClockTime">08:00</b><span id="lxClockPhase">MORNING • LX CITY</span>';
+document.body.appendChild(lxClockHud);
+const lxClockCss=document.createElement('style');
+lxClockCss.textContent='#lxClockHud{display:none;position:fixed;z-index:7;right:14px;top:14px;padding:9px 12px;border:1px solid #b7e4ff66;border-radius:10px;background:#071827c9;color:white;font:10px Arial;pointer-events:none;text-align:right}#lxClockHud b{display:block;font-size:17px;letter-spacing:1px}#lxClockHud span{font-size:8px;color:#b8d9e9;letter-spacing:1px}';
+document.head.appendChild(lxClockCss);
+let lxGameMinutes=8*60;
+const lxSkyDay=new THREE.Color(0x91b6c9),lxSkySunset=new THREE.Color(0xd18b68),lxSkyNight=new THREE.Color(0x101c36);
+const lxAmbient=scene.children.find(o=>o.isHemisphereLight);
+const lxWindowLights=[];
+scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0x78aabe)lxWindowLights.push(o)});
+function lxUpdateClock(){
+ lxGameMinutes=(lxGameMinutes+1)%1440;
+ const hh=Math.floor(lxGameMinutes/60),mm=lxGameMinutes%60;
+ document.querySelector('#lxClockTime').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+ const night=hh<6||hh>=19,evening=hh>=17&&hh<19,morning=hh>=6&&hh<9;
+ document.querySelector('#lxClockPhase').textContent=night?'NIGHT • LX CITY':evening?'SUNSET • LX CITY':morning?'MORNING • LX CITY':'DAYTIME • LX CITY';
+ const sky=night?lxSkyNight:evening?lxSkySunset:lxSkyDay;
+ scene.background.copy(sky);scene.fog.color.copy(sky);
+ const daylight=night?.18:evening?.65:morning?.9:1;
+ sun.intensity=night?.12:evening?1.05:2.2;
+ if(lxAmbient)lxAmbient.intensity=night?.48:1.8;
+ sun.position.set(-60,night?24:100,45);
+ lxWindowLights.forEach(m=>{m.material.emissive=new THREE.Color(night?0x8acfff:0x000000);m.material.emissiveIntensity=night?.75:0});
+}
+setInterval(lxUpdateClock,1200);
+document.querySelector('#enterCity').addEventListener('click',()=>{lxClockHud.style.display='block';lxUpdateClock()});
