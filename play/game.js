@@ -441,7 +441,7 @@ function makePerson(x,z){
   const leg=new THREE.Group();leg.position.set(side*.12,.72,0);
   const legMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,3,6),pants);legMesh.position.y=-.25;leg.add(legMesh);g.add(leg);legs.push(leg);
  }
- g.position.set(x,0,z);scene.add(g);const angle=rand()*6.28;people.push({g,angle,step:rand()*4,arms,legs,originX:x,originZ:z,destinationX:x+Math.cos(angle)*8,destinationZ:z+Math.sin(angle)*8,pauseTimer:rand()*2,walkSpeed:.75+rand()*.4,mode:'commute',mood:['CALM','BUSY','RELAXED'][Math.floor(rand()*3)]});
+ g.position.set(x,0,z);scene.add(g);const angle=rand()*6.28;people.push({g,angle,step:rand()*4,arms,legs,originX:x,originZ:z,destinationX:x+Math.cos(angle)*8,destinationZ:z+Math.sin(angle)*8,pauseTimer:rand()*2,activityTimer:8+rand()*14,activity:'walking',walkSpeed:.75+rand()*.4,mode:'commute',mood:['CALM','BUSY','RELAXED'][Math.floor(rand()*3)]});
 }
 for(let i=0;i<(isSmallDevice?9:18);i++){const x=(rand()-.5)*180,z=(rand()-.5)*180;if(Math.abs(x%70)>10&&Math.abs(z%70)>10)makePerson(x,z)}
 const markers=[];
@@ -469,26 +469,65 @@ for(const t of traffic){
  if(t.g.position[t.axis]<-108)t.g.position[t.axis]=108;
  t.g.rotation.y=t.axis==='x'?(t.dir>0?Math.PI/2:-Math.PI/2):(t.dir>0?0:Math.PI);
 }
+// Citizens travel between neighbourhoods and public destinations.
+const lxPublicDestinations=[
+ {name:'LX MALL',x:-70,z:18,activity:'shopping'},
+ {name:'LX HOTEL',x:0,z:-56,activity:'hotel check-in'},
+ {name:'LX HOSPITAL',x:70,z:17,activity:'hospital visit'},
+ {name:'LX STADIUM',x:0,z:91,activity:'stadium visit'},
+ {name:'LX POLICE STATION',x:-70,z:80,activity:'public service'}
+];
 for(const p of people){
  p.step+=dt;
+ if(p.activity==='inside'){
+  p.activityTimer-=dt;
+  if(p.activityTimer<=0){
+   p.activity='walking';p.g.visible=true;
+   const d=p.lastDestination||lxPublicDestinations[0];
+   p.g.position.set(d.x+(rand()-.5)*3,0,d.z+5+(rand()*2));
+   p.destinationX=p.g.position.x+(rand()-.5)*22;
+   p.destinationZ=p.g.position.z+(rand()-.5)*22;
+   p.pauseTimer=.5+rand()*1.5;
+  }
+  continue;
+ }
  const target=walking?player.position:car?car.g.position:player.position;
  const dx=p.g.position.x-target.x,dz=p.g.position.z-target.z,distance=Math.hypot(dx,dz);
- // Citizens keep a destination, pause occasionally, and give the player room.
- if(distance<5.5){p.mode='avoid';p.angle=Math.atan2(dx,dz);p.destinationX=p.g.position.x+Math.sin(p.angle)*9;p.destinationZ=p.g.position.z+Math.cos(p.angle)*9;p.pauseTimer=0}
- else{
-  if(p.mode==='avoid'&&distance>9){p.mode='commute';p.destinationX=p.originX+(rand()-.5)*26;p.destinationZ=p.originZ+(rand()-.5)*26}
+ if(distance<5.5){
+  p.mode='avoid';p.angle=Math.atan2(dx,dz);
+  p.destinationX=p.g.position.x+Math.sin(p.angle)*9;
+  p.destinationZ=p.g.position.z+Math.cos(p.angle)*9;p.pauseTimer=0;
+ }else{
+  if(p.mode==='avoid'&&distance>9){
+   p.mode='commute';p.destinationX=p.originX+(rand()-.5)*26;p.destinationZ=p.originZ+(rand()-.5)*26;
+  }
   p.pauseTimer=Math.max(0,p.pauseTimer-dt);
+  p.activityTimer=(p.activityTimer??(8+rand()*14))-dt;
+  if(p.activityTimer<=0&&p.mode!=='avoid'){
+   const destination=lxPublicDestinations[Math.floor(rand()*lxPublicDestinations.length)];
+   p.lastDestination=destination;p.destinationX=destination.x+(rand()-.5)*5;
+   p.destinationZ=destination.z+(rand()-.5)*3;p.mode='visiting';p.activityTimer=20+rand()*18;
+  }
   if(p.pauseTimer===0&&Math.hypot(p.destinationX-p.g.position.x,p.destinationZ-p.g.position.z)<1.4){
-   p.pauseTimer=1.2+rand()*3.8;p.destinationX=p.originX+(rand()-.5)*28;p.destinationZ=p.originZ+(rand()-.5)*28;
+   if(p.mode==='visiting'&&p.lastDestination){
+    p.activity='inside';p.activityTimer=4+rand()*7;p.g.visible=false;
+    p.mode='commute';p.activityTimer+=0;
+   }else{
+    p.pauseTimer=1.2+rand()*3.8;
+    p.destinationX=p.originX+(rand()-.5)*28;p.destinationZ=p.originZ+(rand()-.5)*28;
+   }
   }
  }
  const gx=p.destinationX-p.g.position.x,gz=p.destinationZ-p.g.position.z,gd=Math.hypot(gx,gz);
- const moving=p.pauseTimer<=0&&gd>.35;
+ const moving=p.pauseTimer<=0&&gd>.35&&p.activity!=='inside';
  if(moving){
   const pace=p.mode==='avoid'?2.2:p.walkSpeed;
   const nx=p.g.position.x+gx/gd*pace*dt,nz=p.g.position.z+gz/gd*pace*dt;
-  if(Math.abs(nx)<103&&Math.abs(nz)<103&&!lxBlockedByBuilding(nx,nz)){p.g.position.x=nx;p.g.position.z=nz;p.angle=Math.atan2(gx,gz)}
-  else{p.destinationX=p.originX+(rand()-.5)*20;p.destinationZ=p.originZ+(rand()-.5)*20}
+  if(Math.abs(nx)<103&&Math.abs(nz)<103&&!lxBlockedByBuilding(nx,nz)){
+   p.g.position.x=nx;p.g.position.z=nz;p.angle=Math.atan2(gx,gz);
+  }else if(p.mode!=='visiting'){
+   p.destinationX=p.originX+(rand()-.5)*20;p.destinationZ=p.originZ+(rand()-.5)*20;
+  }
  }
  p.g.rotation.y=p.angle;
  const swing=moving?Math.sin(p.step*5)*.42:Math.sin(p.step*1.4)*.025;
