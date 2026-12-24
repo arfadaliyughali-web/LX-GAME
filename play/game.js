@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,100,330);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(1024,1024);document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd8efff,0x506044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-60,100,45);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});const ground= new THREE.Mesh(new THREE.PlaneGeometry(420,420),mat(0x55734e));ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,w,h,d,color,name){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;m.name=name||'City building';scene.add(m);return m}
@@ -642,3 +642,39 @@ function lxUpdateClock(){
 }
 setInterval(lxUpdateClock,1200);
 document.querySelector('#enterCity').addEventListener('click',()=>{lxClockHud.style.display='block';lxUpdateClock()});
+
+
+// LX WORLD VISUAL MILESTONE 15 — mobile-friendly rain and weather controls.
+const lxWeatherButton=document.createElement('button');
+lxWeatherButton.id='lxWeatherButton';lxWeatherButton.textContent='RAIN: OFF';
+const lxButtons=document.querySelector('#gameButtons');
+if(lxButtons)lxButtons.appendChild(lxWeatherButton);
+const lxWeatherCss=document.createElement('style');
+lxWeatherCss.textContent='#lxWeatherButton{width:60px!important;height:38px!important;font-size:8px!important}';
+document.head.appendChild(lxWeatherCss);
+const lxRainCount=480,lxRainPositions=new Float32Array(lxRainCount*3);
+for(let i=0;i<lxRainCount;i++){lxRainPositions[i*3]=(Math.random()-.5)*190;lxRainPositions[i*3+1]=Math.random()*55;lxRainPositions[i*3+2]=(Math.random()-.5)*190}
+const lxRainGeo=new THREE.BufferGeometry();
+lxRainGeo.setAttribute('position',new THREE.BufferAttribute(lxRainPositions,3));
+const lxRain=new THREE.Points(lxRainGeo,new THREE.PointsMaterial({color:0xb8dcff,size:.13,transparent:true,opacity:.7}));
+lxRain.visible=false;scene.add(lxRain);
+let lxRainOn=false;
+lxWeatherButton.addEventListener('click',()=>{
+ lxRainOn=!lxRainOn;lxRain.visible=lxRainOn;
+ lxWeatherButton.textContent=lxRainOn?'RAIN: ON':'RAIN: OFF';
+ scene.fog.near=lxRainOn?55:100;scene.fog.far=lxRainOn?230:330;
+ toast(lxRainOn?'RAIN STARTED • LX CITY':'RAIN STOPPED • CLEAR WEATHER');
+});
+function lxAnimateWeather(dt){
+ if(!lxRainOn)return;
+ const a=lxRainGeo.attributes.position;
+ for(let i=0;i<lxRainCount;i++){
+  let y=a.array[i*3+1]-dt*34;
+  if(y<.5){y=38+Math.random()*20;a.array[i*3]=(Math.random()-.5)*190;a.array[i*3+2]=(Math.random()-.5)*190}
+  a.array[i*3+1]=y;
+ }
+ a.needsUpdate=true;
+}
+const lxWeatherLoop=()=>{requestAnimationFrame(lxWeatherLoop);if(!paused&&document.querySelector('#creator').style.display==='none')lxAnimateWeather(.033)};
+requestAnimationFrame(lxWeatherLoop);
+document.querySelector('#enterCity').addEventListener('click',()=>{lxWeatherButton.style.display='block'});
