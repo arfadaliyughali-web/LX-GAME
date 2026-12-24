@@ -1755,3 +1755,52 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  }
  requestAnimationFrame(driftClouds);
 }
+
+
+// LX GAME MILESTONE 2 — parking, street lighting and richer vehicle ambience.
+// Uses the existing vehicle builder and day/night state; lightweight on mobile.
+{
+ const parkingCars=[];
+ const parkingSlots=[
+  [-88,-17,0x253c56,0],[-88,-11,0xc7cbd0,0],[-88,-5,0x9b3c32,0],
+  [88,17,0x253c56,Math.PI],[88,11,0xc7cbd0,Math.PI],[88,5,0x9b3c32,Math.PI],
+  [-17,88,0xb59a45,Math.PI/2],[ -11,88,0xe1e4e6,Math.PI/2],
+  [17,-88,0x2e5f49,-Math.PI/2],[11,-88,0xd2d5d8,-Math.PI/2]
+ ];
+ parkingSlots.forEach(([x,z,color,rotation],i)=>{
+  const vehicle=buildVehicle(x,z,color,i%3===0?'LX PARKED SUV':'LX PARKED SEDAN');
+  vehicle.g.rotation.y=rotation;
+  vehicle.g.userData.parked=true;
+  parkingCars.push(vehicle.g);
+ });
+ // Distinct street lamps with warm pools of light, activated by the TIME control.
+ const lxLampPosts=[],lxLampLights=[];
+ const postMat=new THREE.MeshStandardMaterial({color:0x263746,metalness:.55,roughness:.5});
+ const lampMat=new THREE.MeshStandardMaterial({color:0xffe4a8,emissive:0xffc76a,emissiveIntensity:.0,roughness:.3});
+ const lampPoints=[[-92,-20],[-92,20],[92,-20],[92,20],[-20,-92],[20,-92],[-20,92],[20,92],[-70,0],[70,0],[0,-70],[0,70]];
+ lampPoints.forEach(([x,z])=>{
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,6.3,8),postMat);
+  pole.position.set(x,3.15,z);scene.add(pole);lxLampPosts.push(pole);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),lampMat.clone());
+  head.position.set(x,6.35,z);scene.add(head);
+  const light=new THREE.PointLight(0xffd99a,0,17,2);
+  light.position.set(x,5.95,z);light.castShadow=false;scene.add(light);lxLampLights.push({light,head});
+ });
+ function lxApplyNightLighting(){
+  const on=!!night;
+  lxLampLights.forEach(({light,head})=>{
+   light.intensity=on?(isSmallDevice?1.05:1.45):0;
+   head.material.emissiveIntensity=on?1.25:0;
+  });
+  parkingCars.forEach(g=>g.traverse(o=>{
+   if(!o.isMesh||!o.material||!o.material.emissive)return;
+   if(o.material.color&&o.material.color.getHex()===0xfff0c6)o.material.emissiveIntensity=on?1.6:.55;
+  }));
+ }
+ // Keep added street lights in sync with the existing day/night button.
+ const lxOriginalDayToggle=document.querySelector('#dayToggle');
+ if(lxOriginalDayToggle){
+  lxOriginalDayToggle.addEventListener('click',()=>setTimeout(lxApplyNightLighting,0));
+ }
+ lxApplyNightLighting();
+}
