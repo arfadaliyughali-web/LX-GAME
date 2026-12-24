@@ -1054,3 +1054,98 @@ document.querySelector('#enterCity').addEventListener('click',()=>{
  lawHud.style.display='block';
  toast('CITY SERVICES ONLINE • POLICE, HOSPITAL & TRAFFIC CONTROL');
 });
+
+
+// LX CITY MILESTONE 19 — enterable civic buildings, shops and player health.
+const lxInteriorOverlay=document.createElement('div');
+lxInteriorOverlay.id='lxInteriorOverlay';
+lxInteriorOverlay.style.cssText='display:none;position:fixed;inset:0;z-index:30;background:#06111bee;color:#fff;font:14px Arial;overflow:auto;padding:22px;box-sizing:border-box';
+document.body.appendChild(lxInteriorOverlay);
+let lxInside=null,lxHealth=100,lxCash=250,lxLastHeal=0;
+function lxInteriorClose(){
+ lxInteriorOverlay.style.display='none';
+ if(lxInside){lxInside.visible=false;lxInside=null}
+ toast('EXITED BUILDING');
+}
+function lxInteriorOpen(kind,title,items){
+ if(lxInside)return;
+ const g=new THREE.Group();g.visible=false;
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(18,.25,14),mat(0x8c969d));floor.position.y=.1;g.add(floor);
+ const wallMat=mat(0xd9e0e4),dark=mat(0x263747),wood=mat(0x805438);
+ for(const [x,y,z,w,h,d] of [[0,2,-7,18,4,.3],[0,2,7,18,4,.3],[-9,2,0,.3,4,14],[9,2,0,.3,4,14]]){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);g.add(m)
+ }
+ const lamp=new THREE.PointLight(0xffe5b5,1.1,24);lamp.position.set(0,3.5,0);g.add(lamp);
+ for(let i=0;i<3;i++){
+  const shelf=new THREE.Mesh(new THREE.BoxGeometry(3,2.2,.55),dark);shelf.position.set(-6+i*6,1.2,-5);g.add(shelf);
+  for(let j=0;j<3;j++){const box=new THREE.Mesh(new THREE.BoxGeometry(.62,.5,.48),mat([0x3c8dba,0xd28b43,0x4a9b68][(i+j)%3]));box.position.set(-7.05+i*6+j*.95,1+j*.02,-4.62);g.add(box)}
+ }
+ for(let i=0;i<4;i++){
+  const table=new THREE.Mesh(new THREE.BoxGeometry(1.8,.18,1.2),wood);table.position.set(-5+(i%2)*10,.9,1+Math.floor(i/2)*3);g.add(table);
+  for(const [dx,dz] of [[-.7,-.45],[.7,-.45],[-.7,.45],[.7,.45]]){
+   const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.85,.12),dark);leg.position.set(table.position.x+dx,.43,table.position.z+dz);g.add(leg)
+  }
+ }
+ g.position.set(player.position.x+20,0,player.position.z+20);scene.add(g);lxInside=g;
+ lxInteriorOverlay.innerHTML='<button id="lxInteriorExit" style="float:right;background:#1683c5;color:white;border:0;border-radius:8px;padding:12px">EXIT BUILDING</button><h1 style="color:#70caff">LX '+title+'</h1><p>Welcome inside. Explore this building and use the services below.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+items.map((it,i)=>'<button data-lx-service="'+i+'" style="background:#15314a;color:white;border:1px solid #4d88aa;border-radius:12px;padding:18px;text-align:left"><b>'+it.name+'</b><p>'+it.desc+'</p></button>').join('')+'</div><p id="lxInteriorMessage" style="color:#8fe0b8"></p>';
+ lxInteriorOverlay.style.display='block';
+ document.querySelector('#lxInteriorExit').onclick=lxInteriorClose;
+ lxInteriorOverlay.querySelectorAll('[data-lx-service]').forEach((b,i)=>b.onclick=()=>items[i].run());
+}
+function lxMessage(t){const el=document.querySelector('#lxInteriorMessage');if(el)el.textContent=t}
+function lxHealthHud(){
+ let el=document.querySelector('#lxHealthHud');
+ if(!el){el=document.createElement('div');el.id='lxHealthHud';el.style.cssText='position:fixed;right:12px;top:12px;z-index:12;background:#071827dd;color:white;border:1px solid #6bbce5;border-radius:10px;padding:10px;font:12px Arial;pointer-events:none';document.body.appendChild(el)}
+ el.innerHTML='❤️ HEALTH '+Math.round(lxHealth)+'%<br>💵 $'+lxCash;
+}
+function lxHeal(){lxHealth=100;lxHealthHud();lxMessage('Medical treatment complete. Health restored to 100%.')}
+function lxOpenShop(){lxInteriorOpen('shop','SUPERMARKET',[
+ {name:'Buy water • $5',desc:'Restore a little health.',run:()=>{if(lxCash<5)return lxMessage('Not enough cash.');lxCash-=5;lxHealth=Math.min(100,lxHealth+8);lxHealthHud();lxMessage('Water purchased. Health +8%.')}},
+ {name:'Buy food • $15',desc:'Restore more health.',run:()=>{if(lxCash<15)return lxMessage('Not enough cash.');lxCash-=15;lxHealth=Math.min(100,lxHealth+25);lxHealthHud();lxMessage('Food purchased. Health +25%.')}},
+ {name:'Checkout',desc:'View your current balance.',run:()=>lxMessage('Available cash: $'+lxCash)}
+])}
+function lxOpenHospital(){lxInteriorOpen('hospital','HOSPITAL',[
+ {name:'Medical treatment • $20',desc:'Restore player health.',run:()=>{if(lxCash<20)return lxMessage('Not enough cash.');lxCash-=20;lxHeal()}},
+ {name:'Emergency desk',desc:'Request an ambulance.',run:()=>{lxAmbulanceCalled=true;lxMessage('Ambulance dispatched to your location.')}},
+ {name:'Health check',desc:'Check your condition.',run:()=>lxMessage('Current health: '+Math.round(lxHealth)+'%.')}
+])}
+function lxOpenPolice(){lxInteriorOpen('police','POLICE STATION',[
+ {name:'Front desk',desc:'Speak to the duty officer.',run:()=>lxMessage('Welcome to LX Police. How can we help?')},
+ {name:'Clear wanted status',desc:'Resolve your current wanted level.',run:()=>{if(lxWantedLevel>0)setWanted(0,'POLICE DESK • CASE CLOSED');lxMessage('Police status checked.')}},
+ {name:'Report assistance',desc:'Request public safety help.',run:()=>lxMessage('Your report has been registered.')}
+])}
+function lxOpenRestaurant(){lxInteriorOpen('restaurant','RESTAURANT',[
+ {name:'Meal • $12',desc:'Restore 20% health.',run:()=>{if(lxCash<12)return lxMessage('Not enough cash.');lxCash-=12;lxHealth=Math.min(100,lxHealth+20);lxHealthHud();lxMessage('Meal served. Health +20%.')}},
+ {name:'Drink • $5',desc:'Restore 8% health.',run:()=>{if(lxCash<5)return lxMessage('Not enough cash.');lxCash-=5;lxHealth=Math.min(100,lxHealth+8);lxHealthHud();lxMessage('Drink served.')}}
+])}
+function lxOpenHouse(){lxInteriorOpen('house','LX HOME',[
+ {name:'Rest',desc:'Recover your health.',run:()=>{lxHeal();lxMessage('You rested at home. Health restored.')}},
+ {name:'Home status',desc:'View your home.',run:()=>lxMessage('Welcome home. This is your LX CITY residence.')}
+])}
+function lxFindBuilding(){
+ const p=player.position;
+ const list=[
+ {x:70,z:0,r:19,open:lxOpenHospital},
+ {x:-70,z:70,r:19,open:lxOpenPolice},
+ {x:40,z:14,r:17,open:()=>lxInteriorOpen('fuel','LX FUEL',[
+  {name:'Refuel vehicle',desc:'Fill your current vehicle.',run:()=>{const v=vehicle||vehicles[0];v.fuel=100;lxUpdateFuelHud();lxMessage(v.model+' refuelled to 100%.')}},
+  {name:'Station desk',desc:'Fuel station services.',run:()=>lxMessage('Welcome to LX FUEL.')}
+ ])},
+ {x:-42,z:0,r:15,open:lxOpenShop},
+ {x:0,z:-42,r:15,open:lxOpenRestaurant},
+ {x:0,z:42,r:15,open:lxOpenHouse}
+ ];
+ let best=null,dist=Infinity;
+ for(const b of list){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<b.r&&d<dist){best=b;dist=d}}
+ return best;
+}
+const lxOldAction=action;
+action=function(){
+ if(lxInteriorOverlay.style.display==='block'){lxInteriorClose();return}
+ if(walking){
+  const b=lxFindBuilding();
+  if(b){b.open();return}
+ }
+ lxOldAction();
+};
+document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
