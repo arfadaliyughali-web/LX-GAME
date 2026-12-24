@@ -58,12 +58,12 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
   box(roadLine-8.1,-.035,0,2.4,.12,220,0x9b9b91,'Concrete pavement');
   box(roadLine+8.1,-.035,0,2.4,.12,220,0x9b9b91,'Concrete pavement');
  }
- function streetLamp(x,z){
+ function streetLampBasic(x,z){
   box(x,0,z,.16,5.4,.16,0x303c43,'Street lamp pole');
   box(x,5.25,z,.85,.12,.18,0x303c43,'Street lamp arm');
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),new THREE.MeshBasicMaterial({color:0xffe2a3}));bulb.position.set(x+.35,5.18,z);scene.add(bulb);
  }
- for(let k=-2;k<=2;k++)for(const v of roads){streetLamp(k*42,v-10);streetLamp(v+10,k*42)}
+ for(let k=-2;k<=2;k++)for(const v of roads){streetLampBasic(k*42,v-10);streetLampBasic(v+10,k*42)}
  function streetBench(x,z,rot=0){
   const b=new THREE.Group();
   const seat=new THREE.Mesh(new THREE.BoxGeometry(2,.14,.55),mat(0x79583c));seat.position.y=.65;b.add(seat);
