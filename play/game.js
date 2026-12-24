@@ -276,7 +276,6 @@ function buildVehicle(x,z,color,model){
   part(new THREE.BoxGeometry(.09,.16,.08),chrome,side*.98,1.08,.45);
  }
  part(new THREE.BoxGeometry(.8,.13,.08),chrome,0,.72,2.18);
- const wheels=[]; 
  g.position.set(x,0,z);g.name=model;scene.add(g);return{g,wheels,speed:0,steer:0,model}
 }const vehicles=[buildVehicle(-14,-19,0xd83b35,'LX SEDAN'),buildVehicle(-20,-24,0x1d76b8,'LX SPORT'),buildVehicle(-25,-19,0xe2e6eb,'LX SUV'),buildVehicle(-30,-24,0x202833,'LX EXECUTIVE')];let vehicle=vehicles[0];
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)setStick(e)});function setStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);nub.style.transform='translate('+Math.cos(a)*len+'px,'+Math.sin(a)*len+'px)';moveX=Math.cos(a)*len/38;moveY=-Math.sin(a)*len/38}function resetStick(){stickId=null;moveX=moveY=0;nub.style.transform=''}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
