@@ -1,5 +1,6 @@
 import * as THREE from './three.module.js';
 import {initLXBusSystem} from './buses.js';
+import {initLXAirportSystem} from './airport.js';
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,100,330);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
@@ -446,7 +447,8 @@ function makePerson(x,z){
 }
 for(let i=0;i<(isSmallDevice?9:18);i++){const x=(rand()-.5)*180,z=(rand()-.5)*180;if(Math.abs(x%70)>10&&Math.abs(z%70)>10)makePerson(x,z)}
 const lxBusSystem=initLXBusSystem({THREE,scene,mat,people,rand,isSmallDevice,toast});
-document.querySelector('#enterCity').addEventListener('click',()=>lxBusSystem.show());
+const lxAirportSystem=initLXAirportSystem({THREE,scene,mat,isSmallDevice,toast});
+document.querySelector('#enterCity').addEventListener('click',()=>{lxBusSystem.show();lxAirportSystem.show()});
 const markers=[];
 for(const m of missionList){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,8,36),new THREE.MeshBasicMaterial({color:0x43c7ff}));ring.rotation.x=Math.PI/2;ring.position.set(m.x,.35,m.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0x43c7ff,transparent:true,opacity:.3}));beam.position.set(m.x,2.8,m.z);scene.add(beam);markers.push({ring,beam})}
 function drawMap(){mctx.clearRect(0,0,180,180);mctx.fillStyle='#142638';mctx.fillRect(0,0,180,180);mctx.strokeStyle='#788b9b';mctx.lineWidth=5;for(const v of [22,90,158]){mctx.beginPath();mctx.moveTo(v,0);mctx.lineTo(v,180);mctx.stroke();mctx.beginPath();mctx.moveTo(0,v);mctx.lineTo(180,v);mctx.stroke()}mctx.fillStyle='#48bfff';for(const s of sites){mctx.fillRect(90+s.x*.68-3,90+s.z*.68-3,6,6)}mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(90+player.position.x*.68,90+player.position.z*.68,4,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#fff';mctx.beginPath();mctx.moveTo(90+player.position.x*.68,90+player.position.z*.68);mctx.lineTo(90+player.position.x*.68+Math.sin(yaw)*10,90+player.position.z*.68-Math.cos(yaw)*10);mctx.stroke()}
@@ -459,7 +461,7 @@ document.querySelector('#restartGame').addEventListener('click',()=>{saveProgres
 document.querySelector('#enterCity').addEventListener('click',()=>{extras.style.display='block';loadProgress();toast('LX City systems online • Follow your first objective')});
 document.querySelector('#interact').addEventListener('pointerdown',()=>{if(!paused&&missionStep<missionList.length){const m=missionList[missionStep];if(Math.hypot(player.position.x-m.x,player.position.z-m.z)<13){coins+=m.reward;missionStep++;setMission();toast('MISSION COMPLETE • +'+m.reward+' LX credits');saveProgress()}}});
 let lastWorld=performance.now();
-function worldSystems(now){requestAnimationFrame(worldSystems);const dt=Math.min((now-lastWorld)/1000,.05);lastWorld=now;if(paused||creator.style.display!=='none')return;worldClock+=dt;lxBusSystem.update(dt);
+function worldSystems(now){requestAnimationFrame(worldSystems);const dt=Math.min((now-lastWorld)/1000,.05);lastWorld=now;if(paused||creator.style.display!=='none')return;worldClock+=dt;lxBusSystem.update(dt);lxAirportSystem.update(dt);
 for(const t of traffic){
  const tx=t.g.position.x,tz=t.g.position.z;
  const target=walking?player.position:car?car.g.position:player.position;
