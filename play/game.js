@@ -1578,12 +1578,15 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
    const dt=Math.min(clock.getDelta(),.05);
    if(paused||document.hidden||creator.style.display!=='none')return;
    const moving=walking&&(Math.abs(moveX)+Math.abs(moveY)>.08||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright);
-   const next=moving?(keys.shift&&heroRun?heroRun:heroWalk):null;
-   if(next!==current){
+   const next=moving?(keys.shift&&heroRun?heroRun:heroWalk):heroWalk;
+   if(next&&next!==current){
     if(current)current.fadeOut(.2);
-    if(next){next.reset().fadeIn(.2).play()}
-    current=next;mode=moving?'walk':'idle';
+    next.reset().fadeIn(.2).play();
+    current=next;
    }
+   if(!moving&&heroWalk){heroWalk.paused=true;heroWalk.time=0}
+   else if(heroWalk)heroWalk.paused=false;
+   if(moving&&current)current.paused=false;
    heroMixer.update(dt);
    mixers.forEach(m=>m.update(dt));
   }
