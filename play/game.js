@@ -634,11 +634,11 @@ function lxUpdateClock(){
  document.querySelector('#lxClockPhase').textContent=night?'NIGHT • LX CITY':evening?'SUNSET • LX CITY':morning?'MORNING • LX CITY':'DAYTIME • LX CITY';
  const sky=night?lxSkyNight:evening?lxSkySunset:lxSkyDay;
  scene.background.copy(sky);scene.fog.color.copy(sky);
- const daylight=night?.18:evening?.65:morning?.9:1;
- sun.intensity=night?.12:evening?1.05:2.2;
- if(lxAmbient)lxAmbient.intensity=night?.48:1.8;
- sun.position.set(-60,night?24:100,45);
- lxWindowLights.forEach(m=>{m.material.emissive=new THREE.Color(night?0x8acfff:0x000000);m.material.emissiveIntensity=night?.75:0});
+ const daylight = night ? 0.18 : evening ? 0.65 : morning ? 0.9 : 1;
+ sun.intensity = night ? 0.12 : evening ? 1.05 : 2.2;
+ if(lxAmbient)lxAmbient.intensity = night ? 0.48 : 1.8;
+ sun.position.set(-60, night ? 24 : 100, 45);
+ lxWindowLights.forEach(m=>{m.material.emissive=new THREE.Color(night?0x8acfff:0x000000);m.material.emissiveIntensity = night ? 0.75 : 0});
 }
 setInterval(lxUpdateClock,1200);
 document.querySelector('#enterCity').addEventListener('click',()=>{lxClockHud.style.display='block';lxUpdateClock()});
