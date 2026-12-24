@@ -1946,6 +1946,7 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  const danceClock=new THREE.Clock();
  function animateLXCityLife(){
   requestAnimationFrame(animateLXCityLife);
+  if(window.lxRealDancersInstalled)return;
   if(document.hidden||document.querySelector('#creator')?.style.display!=='none')return;
   const dt=Math.min(danceClock.getDelta(),.05),t=performance.now()*.001;
   dancers.forEach(({g,arms,legs,index})=>{
@@ -1973,6 +1974,7 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   if(!window.lxHumanModels||!window.lxMakeHuman||!window.lxCityDancers)return false;
   const entries=window.lxHumanModels.filter(m=>/casual|business|runner|doctor/i.test(m.name));
   if(!entries.length)return false;
+  window.lxRealDancersInstalled=true;
   const dancerMixers=[];
   window.lxCityDancers.forEach((d,i)=>{
    const entry=entries[i%entries.length];
