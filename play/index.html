@@ -13,8 +13,10 @@
  const loader=document.getElementById('loading');
  let started=false;
  function showError(title,detail){
-  if(!loader||started)return;
+  if(started)return;
   started=true;
+  if(loader&&!document.body.contains(loader))document.body.appendChild(loader);
+  if(!loader)return;
   loader.innerHTML='<div style="max-width:340px;padding:22px;text-align:center;line-height:1.5"><div style="font-size:24px;margin-bottom:12px">LX GAME</div><b>'+title+'</b><p id="lxLoadDetail" style="font-size:12px;font-weight:400;letter-spacing:0;color:#b9cddd;overflow-wrap:anywhere"></p><button onclick="location.reload()" style="padding:12px 20px;border:1px solid #65bfff;border-radius:9px;background:#123b58;color:white;font-weight:bold">TRY AGAIN</button></div>';
   loader.querySelector('#lxLoadDetail').textContent=detail||'No additional error information was provided.';
  }
@@ -30,4 +32,4 @@
  setTimeout(function(){if(!started)showError('LX GAME DID NOT START','The 3D game script did not finish starting. Check the error above or reload the page.')},25000);
 })();
 </script>
-<script type="module">import("./game.js").then(()=>{if(window.lxGameLoaded)window.lxGameLoaded()}).catch(e=>{const box=document.getElementById("loading");box.innerHTML="";const wrap=document.createElement("div");wrap.style.cssText="max-width:340px;padding:22px;text-align:center;line-height:1.5";const title=document.createElement("b");title.textContent="LX GAME MODULE FAILED";const detail=document.createElement("p");detail.style.cssText="font-size:12px;color:#b9cddd;overflow-wrap:anywhere";detail.textContent=e&&e.message?e.message:String(e);const retry=document.createElement("button");retry.textContent="TRY AGAIN";retry.onclick=()=>location.reload();retry.style.cssText="padding:12px 20px;border:1px solid #65bfff;border-radius:9px;background:#123b58;color:white;font-weight:bold";wrap.append(title,detail,retry);box.appendChild(wrap)});</script></body></html>
+<script type="module">import("./game.js").then(()=>{if(window.lxGameLoaded)window.lxGameLoaded()}).catch(e=>{let box=document.getElementById("loading");if(!box){box=document.createElement("div");box.id="loading";document.body.appendChild(box)}box.innerHTML="";const wrap=document.createElement("div");wrap.style.cssText="max-width:340px;padding:22px;text-align:center;line-height:1.5";const title=document.createElement("b");title.textContent="LX GAME MODULE FAILED";const detail=document.createElement("p");detail.style.cssText="font-size:12px;color:#b9cddd;overflow-wrap:anywhere";detail.textContent=e&&e.message?e.message:String(e);const retry=document.createElement("button");retry.textContent="TRY AGAIN";retry.onclick=()=>location.reload();retry.style.cssText="padding:12px 20px;border:1px solid #65bfff;border-radius:9px;background:#123b58;color:white;font-weight:bold";wrap.append(title,detail,retry);box.appendChild(wrap)});</script></body></html>
