@@ -38,3 +38,15 @@ Use assets you own or are licensed to use. Do not use ripped GTA V files.
 ## Current status and honest limits
 
 This commit adds the Unity project foundation and reusable gameplay scripts; it is **not yet a compiled Windows game**. A Unity Editor machine and real 3D assets are still required to create the scene, import models and produce a tested PC build. The current Android phone can view the GitHub/browser preview, but cannot run the Unity Editor.
+
+
+## New world systems
+
+Two reusable scene components have been added under `Assets/Scripts`:
+
+- `LXWorldAtmosphere.cs`: configurable continuous day/night cycle, sun rotation/intensity, ambient light and fog. Add it to an empty GameObject and assign the scene's Directional Light to **Sun** in the Inspector.
+- `LXPlatformQuality.cs`: applies separate conservative runtime defaults for desktop and mobile frame rate, shadow distance, LOD bias and anti-aliasing. Add it to a bootstrap GameObject in the first scene and tune the serialized values after profiling real devices.
+
+An asset register template is available at `ASSET_REGISTER_TEMPLATE.csv`. Record the source and exact licence for every character, vehicle, building, sound and environment asset before including it in a release.
+
+These systems are source-code additions only. They have not been compiled or profiled in Unity yet. The day/night component requires a configured scene light; it does not create the sky, terrain, buildings, weather or photorealistic assets automatically.
