@@ -82,7 +82,7 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
    const wx=x-w*.38+col*(w*.76/Math.max(1,cols-1)),wy=1.35+floor*3.25;
    if(wy+1.1>h-.55)continue;
    box(wx,wy,front+.31,1.12,1.35,.12,facadeMaterials.frame,'Window frame');
-   const pane=new THREE.Mesh(new THREE.PlaneGeometry(.88,1.08),new THREE.MeshStandardMaterial({color:facadeMaterials.glass,metalness:.48,roughness:.2,transparent:true,opacity:.88}));pane.position.set(wx,wy+.09,front+.39);scene.add(pane);
+   const pane=new THREE.Mesh(new THREE.PlaneGeometry(.88,1.08),new THREE.MeshStandardMaterial({color:facadeMaterials.glass,metalness:.48,roughness:.2,transparent:true,opacity:.88}));pane.position.set(wx,wy+.63,front+.39);scene.add(pane);
    box(wx,wy+.58,front+.42,.9,.07,.05,0xd5e2e8,'Window divider');
    if(floor>0&&style===1){box(wx,wy-.77,front+.56,1.3,.09,.58,trim,'Balcony floor');box(wx,wy-.3,front+.83,1.3,.07,.07,0x263746,'Balcony rail')}
   }
