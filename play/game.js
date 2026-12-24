@@ -57,20 +57,16 @@ const lxBusRoute=[lxBusStops[0],lxBusStops[1],lxBusStops[2],{name:'NORTH TURN',x
 function lxCreateCityBus(){
  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color:0x087db7,roughness:.38,metalness:.3}),glass=new THREE.MeshStandardMaterial({color:0x142d3c,roughness:.2,metalness:.35}),rubber=mat(0x101318),white=mat(0xe8f2f5);
  const part=(geo,ma,x,y,z)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
- part(new THREE.BoxGeometry(2.65,2.55,7.2),paint,0,1.55,0);
- part(new THREE.BoxGeometry(2.68,.22,7.25),white,0,.38,0);
- part(new THREE.BoxGeometry(2.5,.85,6.55),glass,0,2.12,-.02);
- part(new THREE.BoxGeometry(2.72,.22,1.15),paint,0,2.88,0);
+ part(new THREE.BoxGeometry(2.65,2.55,7.2),paint,0,1.55,0);part(new THREE.BoxGeometry(2.68,.22,7.25),white,0,.38,0);part(new THREE.BoxGeometry(2.5,.85,6.55),glass,0,2.12,-.02);part(new THREE.BoxGeometry(2.72,.22,1.15),paint,0,2.88,0);
  for(const z of [-2.55,-1.25,.1,1.45,2.65]){part(new THREE.BoxGeometry(.045,.76,.06),white,-1.34,2.12,z);part(new THREE.BoxGeometry(.045,.76,.06),white,1.34,2.12,z)}
  for(const x of [-1.05,1.05])for(const z of [-2.35,2.35]){const wheel=part(new THREE.CylinderGeometry(.48,.48,.25,12),rubber,x,.55,z);wheel.rotation.z=Math.PI/2}
  for(const x of [-.78,.78])part(new THREE.BoxGeometry(.38,.22,.12),white,x,1.05,3.64);
  const board=document.createElement('canvas');board.width=512;board.height=128;const ctx=board.getContext('2d');ctx.fillStyle='#06243a';ctx.fillRect(0,0,512,128);ctx.fillStyle='#8ee0ff';ctx.font='900 64px Arial';ctx.textAlign='center';ctx.fillText('LX CITY BUS',256,88);
- const tex=new THREE.CanvasTexture(board);tex.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,2.95,3.66);g.add(sign);
+ const tex=new THREE.CanvasTexture(board);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,2.95,3.66);g.add(sign);
  g.position.set(lxBusRoute[0].x,0,lxBusRoute[0].z);scene.add(g);return {g,segment:0,progress:0,stopTimer:3.5,passengers:[],capacity:12};
 }
 const lxCityBuses=isSmallDevice?[lxCreateCityBus()]:[lxCreateCityBus(),lxCreateCityBus()];
-lxCityBuses.forEach((bus,i)=>{if(i){bus.segment=3;const p=lxBusRoute[3];bus.g.position.set(p.x,0,p.z);}});
+lxCityBuses.forEach((bus,i)=>{if(i){bus.segment=3;const p=lxBusRoute[3];bus.g.position.set(p.x,0,p.z)}});
 const lxBusHud=document.createElement('div');lxBusHud.id='lxBusHud';lxBusHud.innerHTML='<b>LX CITY BUS</b><span id="lxBusStatus">CITY LOOP • WAITING</span><small id="lxBusPassengers">PASSENGERS 0/12</small>';document.body.appendChild(lxBusHud);
 const lxBusCss=document.createElement('style');lxBusCss.textContent='#lxBusHud{display:none;position:fixed;z-index:9;left:12px;bottom:76px;max-width:190px;padding:9px 12px;border:1px solid #63c9f088;border-radius:10px;background:#071827df;color:#fff;font:10px Arial;pointer-events:none}#lxBusHud b{display:block;color:#8bdcff;font-size:9px;letter-spacing:1.3px}#lxBusHud span,#lxBusHud small{display:block;margin-top:4px;font-size:9px}';document.head.appendChild(lxBusCss);
 function lxBusUpdate(dt){
@@ -950,20 +946,16 @@ const lxBusRoute=[lxBusStops[0],lxBusStops[1],lxBusStops[2],{name:'NORTH TURN',x
 function lxCreateCityBus(){
  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color:0x087db7,roughness:.38,metalness:.3}),glass=new THREE.MeshStandardMaterial({color:0x142d3c,roughness:.2,metalness:.35}),rubber=mat(0x101318),white=mat(0xe8f2f5);
  const part=(geo,ma,x,y,z)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
- part(new THREE.BoxGeometry(2.65,2.55,7.2),paint,0,1.55,0);
- part(new THREE.BoxGeometry(2.68,.22,7.25),white,0,.38,0);
- part(new THREE.BoxGeometry(2.5,.85,6.55),glass,0,2.12,-.02);
- part(new THREE.BoxGeometry(2.72,.22,1.15),paint,0,2.88,0);
+ part(new THREE.BoxGeometry(2.65,2.55,7.2),paint,0,1.55,0);part(new THREE.BoxGeometry(2.68,.22,7.25),white,0,.38,0);part(new THREE.BoxGeometry(2.5,.85,6.55),glass,0,2.12,-.02);part(new THREE.BoxGeometry(2.72,.22,1.15),paint,0,2.88,0);
  for(const z of [-2.55,-1.25,.1,1.45,2.65]){part(new THREE.BoxGeometry(.045,.76,.06),white,-1.34,2.12,z);part(new THREE.BoxGeometry(.045,.76,.06),white,1.34,2.12,z)}
  for(const x of [-1.05,1.05])for(const z of [-2.35,2.35]){const wheel=part(new THREE.CylinderGeometry(.48,.48,.25,12),rubber,x,.55,z);wheel.rotation.z=Math.PI/2}
  for(const x of [-.78,.78])part(new THREE.BoxGeometry(.38,.22,.12),white,x,1.05,3.64);
  const board=document.createElement('canvas');board.width=512;board.height=128;const ctx=board.getContext('2d');ctx.fillStyle='#06243a';ctx.fillRect(0,0,512,128);ctx.fillStyle='#8ee0ff';ctx.font='900 64px Arial';ctx.textAlign='center';ctx.fillText('LX CITY BUS',256,88);
- const tex=new THREE.CanvasTexture(board);tex.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,2.95,3.66);g.add(sign);
+ const tex=new THREE.CanvasTexture(board);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,2.95,3.66);g.add(sign);
  g.position.set(lxBusRoute[0].x,0,lxBusRoute[0].z);scene.add(g);return {g,segment:0,progress:0,stopTimer:3.5,passengers:[],capacity:12};
 }
 const lxCityBuses=isSmallDevice?[lxCreateCityBus()]:[lxCreateCityBus(),lxCreateCityBus()];
-lxCityBuses.forEach((bus,i)=>{if(i){bus.segment=3;const p=lxBusRoute[3];bus.g.position.set(p.x,0,p.z);}});
+lxCityBuses.forEach((bus,i)=>{if(i){bus.segment=3;const p=lxBusRoute[3];bus.g.position.set(p.x,0,p.z)}});
 const lxBusHud=document.createElement('div');lxBusHud.id='lxBusHud';lxBusHud.innerHTML='<b>LX CITY BUS</b><span id="lxBusStatus">CITY LOOP • WAITING</span><small id="lxBusPassengers">PASSENGERS 0/12</small>';document.body.appendChild(lxBusHud);
 const lxBusCss=document.createElement('style');lxBusCss.textContent='#lxBusHud{display:none;position:fixed;z-index:9;left:12px;bottom:76px;max-width:190px;padding:9px 12px;border:1px solid #63c9f088;border-radius:10px;background:#071827df;color:#fff;font:10px Arial;pointer-events:none}#lxBusHud b{display:block;color:#8bdcff;font-size:9px;letter-spacing:1.3px}#lxBusHud span,#lxBusHud small{display:block;margin-top:4px;font-size:9px}';document.head.appendChild(lxBusCss);
 function lxBusUpdate(dt){
