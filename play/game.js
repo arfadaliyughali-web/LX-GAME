@@ -14,8 +14,6 @@ let seed=9182;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/429
 for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const cx=gx*70,cz=gz*70;if(Math.abs(cx)<1&&Math.abs(cz)<1||cx===-70&&cz===0||cx===0&&cz===-70||cx===70&&cz===0||cx===0&&cz===70)continue;for(let i=0;i<5;i++){const x=cx+(rand()-.5)*38,z=cz+(rand()-.5)*38,w=7+rand()*8,d=7+rand()*8,h=8+rand()*24;box(x,0,z,w,h,d,[0x9cabb3,0xc2ad91,0x718b9c,0xb2b7b1][Math.floor(rand()*4)],'LX City building');for(let f=1;f<Math.floor(h/4);f++)for(let q=-1;q<=1;q++)box(x+q*w*.25,f*4,z-d/2-.06,1.1,1.3,.12,0x5aa3bd,'Window')}}
 for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70)<10||Math.abs(z%70)<10)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,3.6,8),mat(0x60432c));trunk.position.set(x,1.8,z);scene.add(trunk);for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.15-tier*.28,2.5,9),mat([0x28633a,0x347744,0x245d35][tier]));crown.position.set(x,3.4+tier*1.05,z);crown.castShadow=true;scene.add(crown)}}
 
- // LX WORLD VISUAL MILESTONE 11 — original, detailed open-world architecture.
- const facadeMaterials={glass:0x5b91a8,frame:0x263746,trim:0xe0d5bd,door:0x273747,light:0xffd58a};
  // LX WORLD VISUAL MILESTONE 11 — enterable architecture, doors and interior rooms.
  const facadeMaterials={glass:0x5b91a8,frame:0x263746,trim:0xe0d5bd,door:0x273747,light:0xffd58a};
  const lxDoorBlocks=[];
