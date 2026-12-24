@@ -46,7 +46,7 @@ public sealed class LXVehicleInteraction : MonoBehaviour
         foreach (Collider hit in hits)
         {
             LXVehicleController candidate = hit.GetComponentInParent<LXVehicleController>();
-            if (!candidate || !candidate.isActiveAndEnabled) continue;
+            if (!candidate) continue;
             float distance = Vector3.Distance(transform.position, candidate.transform.position);
             if (distance < nearestDistance)
             {
