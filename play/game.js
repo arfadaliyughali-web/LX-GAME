@@ -1835,3 +1835,125 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  document.querySelector('#dayToggle').addEventListener('click',()=>lxVehicleNight());
  lxVehicleNight();
 }
+
+
+// LX CITY MEGA WORLD EXPANSION — flyover, underpass, stadium, hotel life and dancers.
+{
+ const steel=new THREE.MeshStandardMaterial({color:0x526573,metalness:.62,roughness:.38});
+ const concrete=new THREE.MeshStandardMaterial({color:0x9ca5a8,roughness:.9});
+ const roadMat=new THREE.MeshStandardMaterial({color:0x252b31,roughness:.96});
+ const lineMat=new THREE.MeshStandardMaterial({color:0xf0e8d0,roughness:.9});
+ const add=(geo,ma,x,y,z,parent=scene)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);m.castShadow=!isSmallDevice;m.receiveShadow=!isSmallDevice;parent.add(m);return m};
+ // Elevated LX express flyover: deck, supports, safety barriers, lamps and access ramps.
+ const fly=new THREE.Group();fly.name='LX EXPRESS FLYOVER';scene.add(fly);
+ add(new THREE.BoxGeometry(164,.9,12),concrete,0,7.2,34,fly);
+ add(new THREE.BoxGeometry(164,.12,11.5),roadMat,0,7.72,34,fly);
+ for(let x=-76;x<=76;x+=12)add(new THREE.BoxGeometry(.12,.035,8),lineMat,x,7.81,34,fly);
+ for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(164,.85,.35),steel,0,8.2,34+side*5.8,fly);
+  for(let x=-78;x<=78;x+=13)add(new THREE.BoxGeometry(.16,1.05,.16),steel,x,8.55,34+side*5.8,fly);
+  for(const x of [-58,-20,20,58])add(new THREE.BoxGeometry(2,7,2),concrete,x,3.5,34+side*2.5,fly);
+ }
+ // Sloped approach decks connect the elevated road to ground level.
+ for(const side of [-1,1]){
+  const ramp=add(new THREE.BoxGeometry(48,.65,10),concrete,side*106,3.75,34,fly);
+  ramp.rotation.z=side===-1?-.075:.075;
+  const rampRoad=add(new THREE.BoxGeometry(47,.1,9),roadMat,side*106,4.13,34,fly);
+  rampRoad.rotation.z=side===-1?-.075:.075;
+ }
+ for(let x=-70;x<=70;x+=35){
+  const lamp=add(new THREE.CylinderGeometry(.07,.1,4,7),steel,x,9.7,28,fly);
+  add(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:0xffe4a7}),x,11.75,28,fly);
+ }
+ // Underpass on the north-south boulevard with a clear drive-through opening.
+ const tunnel=new THREE.Group();tunnel.name='LX CENTRAL UNDERPASS';scene.add(tunnel);
+ add(new THREE.BoxGeometry(17,1.1,64),concrete,35,7.2,0,tunnel);
+ add(new THREE.BoxGeometry(1.1,7,64),concrete,26.95,3.5,0,tunnel);
+ add(new THREE.BoxGeometry(1.1,7,64),concrete,43.05,3.5,0,tunnel);
+ add(new THREE.BoxGeometry(1.2,1,64),steel,35,7.8,0,tunnel);
+ add(new THREE.BoxGeometry(15,.14,62),roadMat,35,-.12,0,tunnel);
+ for(const z of [-25,-15,-5,5,15,25])add(new THREE.BoxGeometry(.14,.035,4),lineMat,35,-.02,z,tunnel);
+ // Tunnel mouth lighting and visible direction signs.
+ for(const z of [-29,29]){
+  add(new THREE.BoxGeometry(15,1.5,.5),steel,35,6.1,z,tunnel);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');
+  c.fillStyle='#082943';c.fillRect(0,0,512,128);c.fillStyle='#fff';c.font='bold 52px Arial';c.textAlign='center';c.fillText('LX UNDERPASS',256,82);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(13,1.25),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(35,6.1,z+(z>0?-.27:.27));if(z<0)sign.rotation.y=Math.PI;tunnel.add(sign);
+  for(const x of [30,35,40]){const bulb=add(new THREE.SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:0xffe1a3}),x,5.8,z>0?z-1:z+1,tunnel)}
+ }
+ // Stadium upgrade: pitch, running track, floodlight masts and visible grandstands.
+ const stadium=new THREE.Group();stadium.name='LX INTERNATIONAL STADIUM';scene.add(stadium);
+ const pitchMat=new THREE.MeshStandardMaterial({color:0x287b43,roughness:1});
+ add(new THREE.CylinderGeometry(27,27,.25,64),new THREE.MeshStandardMaterial({color:0x8d493d,roughness:1}),0,.12,103,stadium);
+ add(new THREE.CylinderGeometry(22,22,.28,64),pitchMat,0,.28,103,stadium);
+ add(new THREE.BoxGeometry(34,.05,19),new THREE.MeshStandardMaterial({color:0x3b9850}),0,.45,103,stadium);
+ for(const x of [-17,17])add(new THREE.BoxGeometry(.12,.07,19),lineMat,x,.49,103,stadium);
+ add(new THREE.BoxGeometry(34,.07,.12),lineMat,0,.49,93.5,stadium);
+ add(new THREE.BoxGeometry(34,.07,.12),lineMat,0,.49,112.5,stadium);
+ add(new THREE.CircleGeometry(3.2,32),lineMat,0,.5,103,stadium).rotation.x=-Math.PI/2;
+ for(const side of [-1,1]){
+  const stand=add(new THREE.BoxGeometry(46,5,8),concrete,side*31,2.5,103,stadium);
+  for(let row=0;row<5;row++)add(new THREE.BoxGeometry(46,.22,1.25),steel,side*31,.7+row*.85,99+row*1.3,stadium);
+  for(let x=-20;x<=20;x+=8)add(new THREE.BoxGeometry(.18,5.5,.18),steel,side*31+x,2.75,103,stadium);
+  const roof=add(new THREE.BoxGeometry(49,.7,10),steel,side*31,6.2,103,stadium);roof.rotation.z=side*.035;
+ }
+ for(const [x,z] of [[-53,73],[53,73],[-53,133],[53,133]]){
+  add(new THREE.CylinderGeometry(.22,.34,24,8),steel,x,12,z,stadium);
+  const bar=add(new THREE.BoxGeometry(7,.45,.55),steel,x,24,z,stadium);
+  for(let i=-2;i<=2;i++)add(new THREE.SphereGeometry(.34,8,6),new THREE.MeshBasicMaterial({color:0xfff2d0}),x+i*1.2,23.7,z,stadium);
+ }
+ // Hotel frontage: glass entrance canopy, illuminated windows and welcoming porte-cochere.
+ const hotel=new THREE.Group();hotel.name='LX GRAND HOTEL ENTRANCE';scene.add(hotel);
+ add(new THREE.BoxGeometry(25,.35,8),steel,0,.35,-55,hotel);
+ add(new THREE.BoxGeometry(24,.22,7),new THREE.MeshStandardMaterial({color:0x263f50,metalness:.4,roughness:.3}),0,3.7,-55,hotel);
+ for(const x of [-11,11])add(new THREE.CylinderGeometry(.22,.28,3.3,10),steel,x,1.8,-55,hotel);
+ for(let x=-9;x<=9;x+=3){
+  add(new THREE.BoxGeometry(1.8,2.3,.12),new THREE.MeshStandardMaterial({color:0x79b5cc,metalness:.35,roughness:.2,emissive:0x173c50}),x,2,-59,hotel);
+  add(new THREE.BoxGeometry(.12,2.7,.12),steel,x,2,-59.1,hotel);
+ }
+ const hotelSign=document.createElement('canvas');hotelSign.width=768;hotelSign.height=160;const hc=hotelSign.getContext('2d');
+ hc.fillStyle='#09243a';hc.fillRect(0,0,768,160);hc.fillStyle='#f4d59a';hc.font='bold 72px Arial';hc.textAlign='center';hc.fillText('LX GRAND HOTEL',384,105);
+ const htex=new THREE.CanvasTexture(hotelSign);htex.colorSpace=THREE.SRGBColorSpace;
+ const hmesh=new THREE.Mesh(new THREE.PlaneGeometry(17,3.5),new THREE.MeshBasicMaterial({map:htex}));hmesh.position.set(0,5.8,-52);hotel.add(hmesh);
+ // City plaza dancers: articulated people dance continuously beside the hotel and stadium.
+ const dancers=[];
+ const skinTones=[0x8d5a42,0xc18a68,0x6e4938,0xe0b08d,0xa36b50];
+ const outfits=[0x2769a7,0x9d3f52,0x315e48,0xd0a64d,0x4b4b75,0xe1e3e5];
+ function makeDancer(x,z,index){
+  const g=new THREE.Group(),shirt=new THREE.MeshStandardMaterial({color:outfits[index%outfits.length],roughness:.75}),skin=new THREE.MeshStandardMaterial({color:skinTones[index%skinTones.length],roughness:.9}),pants=new THREE.MeshStandardMaterial({color:index%2?0x242c38:0x3c4650,roughness:.9});
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.55,5,9),shirt);torso.position.y=1.28;g.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),skin);head.position.y=1.95;g.add(head);
+  const arms=[],legs=[];
+  for(const side of [-1,1]){
+   const arm=new THREE.Group();arm.position.set(side*.34,1.65,0);g.add(arm);
+   const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.43,4,7),shirt);upper.position.y=-.27;arm.add(upper);
+   const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),skin);hand.position.y=-.55;arm.add(hand);arms.push({arm,side});
+   const leg=new THREE.Group();leg.position.set(side*.14,.95,0);g.add(leg);
+   const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.48,4,7),pants);thigh.position.y=-.28;leg.add(thigh);
+   const shoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.12,.35),steel);shoe.position.set(0,-.56,.08);leg.add(shoe);legs.push({leg,side});
+  }
+  g.position.set(x,0,z);g.userData.dancePhase=index*.83;scene.add(g);dancers.push({g,arms,legs,index});
+ }
+ for(let i=0;i<12;i++)makeDancer(-13+(i%6)*5,-43+Math.floor(i/6)*4,i);
+ for(let i=0;i<8;i++)makeDancer(-13+(i%4)*8,132+Math.floor(i/4)*4,i+12);
+ const danceClock=new THREE.Clock();
+ function animateLXCityLife(){
+  requestAnimationFrame(animateLXCityLife);
+  if(document.hidden||document.querySelector('#creator')?.style.display!=='none')return;
+  const dt=Math.min(danceClock.getDelta(),.05),t=performance.now()*.001;
+  dancers.forEach(({g,arms,legs,index})=>{
+   const p=t*2.4+g.userData.dancePhase;
+   arms.forEach(({arm,side})=>{arm.rotation.z=side*(.65+Math.sin(p*1.3)*.48);arm.rotation.x=Math.sin(p)*.35});
+   legs.forEach(({leg,side})=>{leg.rotation.x=Math.sin(p*1.7+side)*.48});
+   g.rotation.y=Math.sin(p*.5)*.22;g.position.y=Math.abs(Math.sin(p*1.7))*.07;
+  });
+ }
+ requestAnimationFrame(animateLXCityLife);
+ // Doors already belong to every generated home and detailed building; add visible steps.
+ lxDoorBlocks.forEach(block=>{
+  if(!block.door||block.userData?.stepAdded)return;
+  const step=new THREE.Mesh(new THREE.BoxGeometry(3.1,.22,1.15),concrete);
+  step.position.set(block.x,.11,block.z+block.d/2+1.05);step.receiveShadow=!isSmallDevice;scene.add(step);
+ });
+}
