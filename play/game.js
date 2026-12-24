@@ -339,7 +339,38 @@ function action(){
  }
 }
 document.querySelector('#interact').addEventListener('pointerdown',e=>{e.preventDefault();action()});document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(walking){player.position.y+=.65;setTimeout(()=>player.position.y=0,240)}});
-let last=performance.now(),lastDraw=0;function animate(now){requestAnimationFrame(animate);if(document.hidden||document.querySelector('#creator').style.display!=='none')return;const frameGap=isSmallDevice?33:20;if(now-lastDraw<frameGap)return;lastDraw=now;const dt=Math.min((now-last)/1000,.05);last=now;const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+moveY,right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;if(walking){const speed=keys.shift?13:8;const f=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const delta=f.multiplyScalar(forward).add(r.multiplyScalar(right));if(delta.length()>1)delta.normalize();const next=player.position.clone().addScaledVector(delta,speed*dt);if(!lxBlockedByBuilding(next.x,next.z))player.position.copy(next);if(delta.lengthSq()>.01)player.rotation.y=Math.atan2(delta.x,delta.z)}else{const throttle=forward,braking=keys[' ']||keys.b;car.speed+=(throttle*23-car.speed)*(throttle===0?1.25:2.1)*dt;if(braking)car.speed*=Math.max(0,1-4.5*dt);car.speed=THREE.MathUtils.clamp(car.speed,-8,27);car.steer=THREE.MathUtils.damp(car.steer,right,.1,dt);car.g.rotation.y-=car.steer*1.25*dt*Math.min(1,Math.abs(car.speed)/5)*(car.speed<0?-1:1);car.g.position.x+=Math.sin(car.g.rotation.y)*car.speed*dt;car.g.position.z+=Math.cos(car.g.rotation.y)*car.speed*dt;car.g.position.x=THREE.MathUtils.clamp(car.g.position.x,-108,108);car.g.position.z=THREE.MathUtils.clamp(car.g.position.z,-108,108);for(const w of car.wheels){w.pivot.rotation.x-=car.speed*dt*2.4;if(w.end===1)w.pivot.rotation.y=car.steer*.35}vehicle=car.g;player.position.copy(car.g.position);player.rotation.y=car.g.rotation.y}player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);updateCamera();renderer.render(scene,camera)}updateCamera();document.querySelector('#loading').remove();requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+ // LX CITY LIFE UPDATE — moving traffic and walking residents, kept lightweight for phones.
+ let lxTrafficClock=0;
+ function lxUpdateCityLife(dt){
+  lxTrafficClock+=dt;
+  for(const t of traffic){
+   const distance=t.speed*dt*t.dir;
+   if(t.axis==='x'){t.g.position.x+=distance;t.g.position.z=t.base}
+   else{t.g.position.z+=distance;t.g.position.x=t.base}
+   if(t.axis==='x'&&t.g.position.x>112)t.g.position.x=-112;
+   else if(t.axis==='x'&&t.g.position.x< -112)t.g.position.x=112;
+   else if(t.axis==='z'&&t.g.position.z>112)t.g.position.z=-112;
+   else if(t.axis==='z'&&t.g.position.z< -112)t.g.position.z=112;
+   t.phase+=dt*8;
+   if(t.g.children.length>0&&t.phase>1000)t.phase=0;
+  }
+  for(const p of people){
+   p.step+=dt*5;
+   if(p.step>Math.PI*2)p.step-=Math.PI*2;
+   p.angle+=Math.sin(p.step*.35)*dt*.12;
+   const nx=p.g.position.x+Math.cos(p.angle)*dt*.72;
+   const nz=p.g.position.z+Math.sin(p.angle)*dt*.72;
+   if(Math.abs(nx)<106&&Math.abs(nz)<106&&!lxBlockedByBuilding(nx,nz)){
+    p.g.position.x=nx;p.g.position.z=nz;
+   }else p.angle+=Math.PI*.7;
+   p.g.rotation.y=Math.atan2(Math.cos(p.angle),-Math.sin(p.angle));
+   const swing=Math.sin(p.step)*.48;
+   p.legs.forEach((leg,i)=>leg.rotation.x=swing*(i===0?1:-1));
+   p.arms.forEach((arm,i)=>arm.rotation.x=-swing*(i===0?1:-1)*.72);
+  }
+ }
+let last=performance.now(),lastDraw=0;function animate(now){requestAnimationFrame(animate);if(document.hidden||document.querySelector('#creator').style.display!=='none')return;const frameGap=isSmallDevice?33:20;if(now-lastDraw<frameGap)return;lastDraw=now;const dt=Math.min((now-last)/1000,.05);last=now;lxUpdateCityLife(dt);const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+moveY,right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;if(walking){const speed=keys.shift?13:8;const f=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const delta=f.multiplyScalar(forward).add(r.multiplyScalar(right));if(delta.length()>1)delta.normalize();const next=player.position.clone().addScaledVector(delta,speed*dt);if(!lxBlockedByBuilding(next.x,next.z))player.position.copy(next);if(delta.lengthSq()>.01)player.rotation.y=Math.atan2(delta.x,delta.z)}else{const throttle=forward,braking=keys[' ']||keys.b;car.speed+=(throttle*23-car.speed)*(throttle===0?1.25:2.1)*dt;if(braking)car.speed*=Math.max(0,1-4.5*dt);car.speed=THREE.MathUtils.clamp(car.speed,-8,27);car.steer=THREE.MathUtils.damp(car.steer,right,.1,dt);car.g.rotation.y-=car.steer*1.25*dt*Math.min(1,Math.abs(car.speed)/5)*(car.speed<0?-1:1);car.g.position.x+=Math.sin(car.g.rotation.y)*car.speed*dt;car.g.position.z+=Math.cos(car.g.rotation.y)*car.speed*dt;car.g.position.x=THREE.MathUtils.clamp(car.g.position.x,-108,108);car.g.position.z=THREE.MathUtils.clamp(car.g.position.z,-108,108);for(const w of car.wheels){w.pivot.rotation.x-=car.speed*dt*2.4;if(w.end===1)w.pivot.rotation.y=car.steer*.35}vehicle=car.g;player.position.copy(car.g.position);player.rotation.y=car.g.rotation.y}player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);updateCamera();renderer.render(scene,camera)}updateCamera();document.querySelector('#loading').remove();requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
 const creator=document.querySelector('#creator'),avatarScene=new THREE.Scene();avatarScene.background=new THREE.Color(0x172d43);avatarScene.add(new THREE.HemisphereLight(0xdceeff,0x39465a,2.2));const key=new THREE.DirectionalLight(0xffe0c0,2.8);key.position.set(-3,7,5);avatarScene.add(key);const fill=new THREE.DirectionalLight(0x55baff,1.5);fill.position.set(4,3,-4);avatarScene.add(fill);
 const avatarCamera=new THREE.PerspectiveCamera(34,1,.1,30);avatarCamera.position.set(0,2.35,7.2);avatarCamera.lookAt(0,1.25,0);const previewRenderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});previewRenderer.setPixelRatio(Math.min(devicePixelRatio,isSmallDevice?0.85:1));document.querySelector('.avatar-stage').appendChild(previewRenderer.domElement);const avatar=new THREE.Group();avatarScene.add(avatar);
@@ -375,11 +406,23 @@ function saveProgress(){try{localStorage.setItem('lxgame.progress',JSON.stringif
 function loadProgress(){try{const p=JSON.parse(localStorage.getItem('lxgame.progress')||'null');if(p){missionStep=Math.min(p.missionStep||0,missionList.length);coins=p.coins||0;if(p.player){player.position.x=p.player.x||-19;player.position.z=p.player.z||-19}night=!!p.night}}catch(e){}setMission()}
 loadProgress();
 const traffic=[];
-function makeCar(x,z,color,axis,dir){const model=buildVehicle(x,z,color,'LX CITY TRAFFIC');const g=model.g;traffic.push({g,axis,dir,speed:5+rand()*4,base:axis==='x'?z:x})}
+function makeCar(x,z,color,axis,dir){const model=buildVehicle(x,z,color,'LX CITY TRAFFIC');const g=model.g;g.rotation.y=axis==='x'?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?Math.PI:0);traffic.push({g,axis,dir,speed:5+rand()*4,base:axis==='x'?z:x,phase:rand()*6.28})}
 for(let i=0;i<(isSmallDevice?6:10);i++){const lane=i%2?3.7:-3.7;makeCar(-100+rand()*200,Math.floor(i/2)*70+lane,[0x2474b9,0xd9dfe5,0xb63c32,0x252a31,0xc69b38][i%5],'x',i%2?1:-1)}
 for(let i=0;i<(isSmallDevice?4:8);i++){const lane=i%2?3.7:-3.7;makeCar(Math.floor(i/2)*70+lane,-100+rand()*200,[0x2474b9,0xd9dfe5,0xb63c32,0x252a31][i%4],'z',i%2?1:-1)}
 const people=[];
-function makePerson(x,z){const g=new THREE.Group();const tone=[0x9b6244,0xe0ad83,0x6d4435,0xf0c6a0][Math.floor(rand()*4)];const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.55,4,7),mat([0x2463a5,0x9b4938,0x4b7455,0x333b4c][Math.floor(rand()*4)]));torso.position.y=1.05;g.add(torso);const hd=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat(tone));hd.position.y=1.65;g.add(hd);g.position.set(x,0,z);scene.add(g);people.push({g,angle:rand()*6.28,step:rand()*4})}
+function makePerson(x,z){
+ const g=new THREE.Group(),tone=[0x9b6244,0xe0ad83,0x6d4435,0xf0c6a0][Math.floor(rand()*4)],skin=mat(tone),cloth=mat([0x2463a5,0x9b4938,0x4b7455,0x333b4c][Math.floor(rand()*4)]),pants=mat(0x263342);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.55,4,7),cloth);torso.position.y=1.05;g.add(torso);
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),skin);hd.position.y=1.65;g.add(hd);
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.25,1.3,0);
+  const armMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,3,6),cloth);armMesh.position.y=-.25;arm.add(armMesh);g.add(arm);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.12,.72,0);
+  const legMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,3,6),pants);legMesh.position.y=-.25;leg.add(legMesh);g.add(leg);legs.push(leg);
+ }
+ g.position.set(x,0,z);scene.add(g);people.push({g,angle:rand()*6.28,step:rand()*4,arms,legs,originX:x,originZ:z});
+}
 for(let i=0;i<(isSmallDevice?9:18);i++){const x=(rand()-.5)*180,z=(rand()-.5)*180;if(Math.abs(x%70)>10&&Math.abs(z%70)>10)makePerson(x,z)}
 const markers=[];
 for(const m of missionList){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,8,36),new THREE.MeshBasicMaterial({color:0x43c7ff}));ring.rotation.x=Math.PI/2;ring.position.set(m.x,.35,m.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0x43c7ff,transparent:true,opacity:.3}));beam.position.set(m.x,2.8,m.z);scene.add(beam);markers.push({ring,beam})}
