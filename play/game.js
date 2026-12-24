@@ -1411,3 +1411,66 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  }
  wayfinding(-82,-82,0,'CITY CENTRE  →');wayfinding(82,82,Math.PI,'AIRPORT  →');
 }
+
+
+// LX GAME CHARACTER MILESTONE — articulated lead character with detailed clothing and face.
+{
+ body.visible=false;head.visible=false;
+ const rig=new THREE.Group();rig.name='LX HERO • ARTICULATED CHARACTER';player.add(rig);
+ const material=(c,rough=.78,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+ const skin=material(0x986344),skinLight=material(0xb47a55),shirt=material(0x1769a8),shirtTrim=material(0xe1bd73),trousers=material(0x202c3a),shoe=material(0x15191d,.5),hair=material(0x171311),white=material(0xf2eee5),iris=material(0x24180f,.3);
+ function mesh(parent,geo,ma,x,y,z){const o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=!isSmallDevice;o.receiveShadow=!isSmallDevice;parent.add(o);return o}
+ // Shoes, articulated legs and tailored trousers.
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.23,.9,0);rig.add(leg);legs.push(leg);
+  mesh(leg,new THREE.CapsuleGeometry(.145,.62,5,9),trousers,0,-.34,0);
+  mesh(leg,new THREE.BoxGeometry(.29,.12,.48),shoe,0,-.72,.12);
+  mesh(leg,new THREE.BoxGeometry(.3,.045,.5),material(0x68717a),0,-.785,.12);
+ }
+ // Tunic-inspired modern streetwear top, seam details and collar.
+ mesh(rig,new THREE.CapsuleGeometry(.34,.62,6,12),shirt,0,1.45,0);
+ mesh(rig,new THREE.BoxGeometry(.34,.16,.12),shirtTrim,0,1.98,.29);
+ mesh(rig,new THREE.BoxGeometry(.055,.62,.035),shirtTrim,-.13,1.46,.335);
+ mesh(rig,new THREE.BoxGeometry(.055,.62,.035),shirtTrim,.13,1.46,.335);
+ mesh(rig,new THREE.BoxGeometry(.42,.08,.08),shirtTrim,0,1.13,.32);
+ // Shoulder joints and long sleeves; the arms swing independently while walking.
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.39,1.78,0);rig.add(arm);arms.push(arm);
+  mesh(arm,new THREE.CapsuleGeometry(.105,.48,5,8),shirt,0,-.28,0);
+  mesh(arm,new THREE.SphereGeometry(.115,10,8),skin,0,-.61,.015);
+  mesh(arm,new THREE.BoxGeometry(.22,.075,.17),shirtTrim,0,-.08,0);
+ }
+ // Neck, head, ears, nose, brows and eyes.
+ mesh(rig,new THREE.CylinderGeometry(.12,.14,.2,10),skin,0,2.03,0);
+ const face=new THREE.Group();face.position.set(0,2.38,.015);rig.add(face);
+ mesh(face,new THREE.SphereGeometry(.285,16,14),skin,0,0,0);
+ mesh(face,new THREE.SphereGeometry(.105,10,8),skinLight,0,-.11,.255);
+ for(const side of [-1,1]){
+  mesh(face,new THREE.SphereGeometry(.065,9,8),skin,side*.29,.005,0);
+  mesh(face,new THREE.SphereGeometry(.035,8,7),white,side*.105,.045,.245);
+  mesh(face,new THREE.SphereGeometry(.019,8,7),iris,side*.105,.045,.276);
+  mesh(face,new THREE.BoxGeometry(.095,.025,.035),hair,side*.105,.105,.24);
+ }
+ mesh(face,new THREE.CapsuleGeometry(.027,.09,3,6),skinLight,0,-.005,.29);
+ mesh(face,new THREE.BoxGeometry(.13,.025,.035),hair,0,-.17,.255);
+ // Short textured hairstyle and a subtle Hausa-inspired embroidered cap.
+ mesh(face,new THREE.SphereGeometry(.285,14,8,0,Math.PI*2,0,Math.PI*.52),hair,0,.11,-.005);
+ const cap=mesh(face,new THREE.CylinderGeometry(.235,.25,.105,16),material(0x183d57,.7),0,.245,0);
+ mesh(face,new THREE.TorusGeometry(.235,.018,6,18),shirtTrim,0,.245,0);
+ // Tiny fabric stitching and a wristwatch complete the silhouette.
+ for(let i=0;i<3;i++)mesh(rig,new THREE.BoxGeometry(.12,.025,.025),shirtTrim,0,1.65-i*.09,.345);
+ mesh(arms[0],new THREE.TorusGeometry(.105,.025,6,12),material(0xc8a65e,.25,.8),0,-.49,0);
+ const oldUpdateCamera=updateCamera;
+ updateCamera=function(){
+  const moving=walking&&((keys.w||keys.arrowup||keys.s||keys.arrowdown||keys.a||keys.d||keys.arrowleft||keys.arrowright||Math.abs(moveX)+Math.abs(moveY)>.08));
+  const t=performance.now()*.009;
+  const swing=moving?Math.sin(t)*.48:0;
+  legs[0].rotation.x=swing;legs[1].rotation.x=-swing;
+  arms[0].rotation.x=-swing*.72;arms[1].rotation.x=swing*.72;
+  rig.position.y=moving?Math.abs(Math.sin(t*2))*.035:0;
+  rig.rotation.y=0;
+  oldUpdateCamera();
+ };
+}
