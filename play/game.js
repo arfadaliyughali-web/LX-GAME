@@ -2,8 +2,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,100,330);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(1024,1024);document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd8efff,0x506044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-60,100,45);sun.castShadow=true;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd8efff,0x506044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-60,100,45);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});const ground= new THREE.Mesh(new THREE.PlaneGeometry(420,420),mat(0x55734e));ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,w,h,d,color,name){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;m.name=name||'City building';scene.add(m);return m}
 const roads=[-70,0,70];for(const v of roads){box(0,-.16,v,220,.18,13,0x252d35,'Road');box(v,-.15,0,13,.18,220,0x252d35,'Road');for(let p=-105;p<110;p+=12){box(p,-.055,v,5,.04,.18,0xe8dfb8,'Road marking');box(v,-.05,p,.18,.04,5,0xe8dfb8,'Road marking')}}
