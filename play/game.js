@@ -1579,7 +1579,12 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   let current=null;
   if(heroIdle){current=heroMixer.clipAction(heroIdle);current.play()}
   else if(heroWalk){current=heroMixer.clipAction(heroWalk);current.play();current.paused=true}
-  const realisticCrowdLimit=isSmallDevice?4:Math.min(12,people.length);
+  // Replace every pedestrian with a textured, rigged human model; keep the full
+  // existing pedestrian count on phones and desktop (9 mobile / 18 desktop).
+  const realisticCrowdLimit=people.length;
+  window.lxHumanModels=models;
+  window.lxMakeHuman=makeHuman;
+  window.lxFindHumanClip=getClip;
   const crowdModels=models.filter(m=>m.name!=='soldier.glb');
   const mixers=[];
   people.forEach((p,n)=>{
@@ -1596,7 +1601,7 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
     const idleAction=mixer.clipAction(idle),walkAction=mixer.clipAction(walk);
     idleAction.play();walkAction.play();walkAction.weight=0;resident.userData.lxActions={idleAction,walkAction};
    }else if(walk)mixer.clipAction(walk).play();
-   mixers.push({mixer,resident});
+   mixers.push({mixer,resident,p});
   });
   // Persistent credit required by the model's Creative Commons Attribution licence.
   const credit=document.createElement('a');
@@ -1620,10 +1625,10 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
    }
    if(current)current.paused=false;
    heroMixer.update(dt);
-   mixers.forEach(({mixer,resident})=>{
+   mixers.forEach(({mixer,resident,p})=>{
     const actions=resident.userData.lxActions;
     if(actions){
-     const movingNpc=true;
+     const movingNpc=!!p && p.g.visible && p.activity!=='inside' && (p.pauseTimer<=0 || p.mode==='avoid');
      actions.walkAction.weight=movingNpc?1:0;
      actions.idleAction.weight=movingNpc?0:1;
     }
@@ -1937,6 +1942,7 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  }
  for(let i=0;i<12;i++)makeDancer(-13+(i%6)*5,-43+Math.floor(i/6)*4,i);
  for(let i=0;i<8;i++)makeDancer(-13+(i%4)*8,132+Math.floor(i/4)*4,i+12);
+ window.lxCityDancers=dancers;
  const danceClock=new THREE.Clock();
  function animateLXCityLife(){
   requestAnimationFrame(animateLXCityLife);
@@ -1956,4 +1962,51 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   const step=new THREE.Mesh(new THREE.BoxGeometry(3.1,.22,1.15),concrete);
   step.position.set(block.x,.11,block.z+block.d/2+1.05);step.receiveShadow=!isSmallDevice;scene.add(step);
  });
+}
+
+
+// LX REAL HUMAN CITY POPULATION — use the same textured, rigged human assets
+// for the plaza dancers as for the player and pedestrians. The model pack
+// contains genuine skinned humanoid meshes with face, hair, clothing and clips.
+{
+ const installRealDancers=()=>{
+  if(!window.lxHumanModels||!window.lxMakeHuman||!window.lxCityDancers)return false;
+  const entries=window.lxHumanModels.filter(m=>/casual|business|runner|doctor/i.test(m.name));
+  if(!entries.length)return false;
+  const dancerMixers=[];
+  window.lxCityDancers.forEach((d,i)=>{
+   const entry=entries[i%entries.length];
+   const human=window.lxMakeHuman(entry,.96+(i%3)*.025);
+   human.name='LX REAL DANCER • '+entry.name;
+   d.g.clear();
+   d.g.add(human);
+   const mixer=new THREE.AnimationMixer(human);
+   const dance=entry.clips.find(c=>/walk|run/i.test(c.name))||entry.clips[0];
+   if(dance)mixer.clipAction(dance).play();
+   dancerMixers.push({mixer,g:d.g,phase:i*.71});
+  });
+  const clock=new THREE.Clock();
+  function updateRealDancers(){
+   requestAnimationFrame(updateRealDancers);
+   if(document.hidden||document.querySelector('#creator')?.style.display!=='none')return;
+   const dt=Math.min(clock.getDelta(),.05),t=performance.now()*.001;
+   dancerMixers.forEach(({mixer,g,phase})=>{
+    mixer.update(dt);
+    // A rhythmic sway and bounce layers over the rigged human dance-step motion.
+    const beat=t*2.8+phase;
+    g.rotation.y=Math.sin(beat*.7)*.3;
+    g.position.y=Math.abs(Math.sin(beat*1.5))*.12;
+   });
+  }
+  requestAnimationFrame(updateRealDancers);
+  const badge=document.createElement('div');
+  badge.textContent='REAL HUMAN CROWD • LX CITY';
+  badge.style.cssText='position:fixed;top:108px;left:50%;transform:translateX(-50%);z-index:18;padding:7px 12px;border-radius:18px;background:#071b2ddd;color:#eaf7ff;border:1px solid #70cfff66;font:700 10px Arial;letter-spacing:1px;pointer-events:none';
+  document.body.appendChild(badge);setTimeout(()=>badge.remove(),3500);
+  return true;
+ };
+ if(!installRealDancers()){
+  const wait=setInterval(()=>{if(installRealDancers())clearInterval(wait)},500);
+  setTimeout(()=>clearInterval(wait),30000);
+ }
 }
