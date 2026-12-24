@@ -438,7 +438,7 @@ let previewLast=0;function preview(now=0){if(creator.style.display==='none'||doc
 const extras=document.querySelector('#gameExtras'),pauseScreen=document.querySelector('#pauseScreen');
 const missionTitle=document.querySelector('#missionTitle'),missionText=document.querySelector('#missionText'),missionBar=document.querySelector('#missionBar');
 const mini=document.querySelector('#minimap'),mctx=mini.getContext('2d');
-let paused=false,night=false,mapVisible=true,missionStep=0,coins=0,worldClock=0;
+let paused=false,night=false,mapVisible=false,missionStep=0,coins=0,worldClock=0;
 const missionList=[
  {title:'FIRST STEPS',text:'Visit the LXPHERE Headquarters in the city centre.',x:0,z:0,reward:100},
  {title:'CITY DISCOVERY',text:'Find the LX Mall and explore the business district.',x:-70,z:0,reward:150},
@@ -506,7 +506,7 @@ function drawWorldMap(){
  const me=lxMapPoint(player.position.x,player.position.z);c.fillStyle='#4bffb1';c.beginPath();c.arc(me.x,me.y,7,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
 }
 function renderMapPlaces(query=''){mapList.innerHTML='';lxMapPlaces.filter(p=>(p.name+' '+p.type).toLowerCase().includes(query.toLowerCase())).forEach(p=>{const b=document.createElement('button');b.className='map-place'+(lxWaypoint===p?' active':'');const title=document.createElement('span');title.textContent=p.name;const sub=document.createElement('small');sub.textContent=p.type;title.appendChild(sub);const dist=Math.round(Math.hypot(player.position.x-p.x,player.position.z-p.z));const d=document.createElement('small');d.textContent=dist+' m';b.append(title,d);b.addEventListener('click',()=>{lxWaypoint=p;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='DESTINATION: '+p.name+' • '+dist+' m away';toast('WAYPOINT SET • '+p.name)});mapList.appendChild(b)})}
-document.querySelector('#mapToggle').addEventListener('click',()=>{mapVisible=!mapVisible;mini.style.display=mapVisible?'block':'none';if(mapPanel){mapPanel.classList.toggle('open',mapVisible);if(mapVisible){drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value)}}});
+document.querySelector('#mapToggle').addEventListener('click',()=>{mapVisible=!mapVisible;if(mapPanel){mapPanel.classList.toggle('open',mapVisible);mini.style.display=mapVisible?'none':'block';if(mapVisible){drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);requestAnimationFrame(drawWorldMap)}}});
 document.querySelector('#closeWorldMap').addEventListener('click',()=>{mapVisible=false;mapPanel.classList.remove('open');mini.style.display='block'});
 document.querySelector('#mapSearch').addEventListener('input',e=>renderMapPlaces(e.target.value));
 document.querySelector('#clearMapRoute').addEventListener('click',()=>{lxWaypoint=null;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='Select a place to set your destination.'});
