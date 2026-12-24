@@ -492,7 +492,7 @@ const lxMapPlaces=[
  {name:'EAST INDUSTRIAL DISTRICT',type:'Neighbourhood',x:140,z:0},
  {name:'WEST MARKET DISTRICT',type:'Neighbourhood',x:-140,z:0}
 ];
-let lxWaypoint=null;
+let lxWaypoint=null,lxWaypointReached=false;
 const mapPanel=document.querySelector('#worldMapPanel'),mapCanvas=document.querySelector('#worldMapCanvas'),mapCtx=mapCanvas.getContext('2d'),mapList=document.querySelector('#mapPlaceList');
 function lxMapPoint(x,z){return {x:260+x*1.12,y:260+z*1.12}}
 function drawWorldMap(){
@@ -505,11 +505,11 @@ function drawWorldMap(){
  if(lxWaypoint){const q=lxMapPoint(lxWaypoint.x,lxWaypoint.z);c.fillStyle='#ffca55';c.beginPath();c.moveTo(q.x,q.y-11);c.lineTo(q.x+9,q.y);c.lineTo(q.x,q.y+11);c.lineTo(q.x-9,q.y);c.closePath();c.fill()}
  const me=lxMapPoint(player.position.x,player.position.z);c.fillStyle='#4bffb1';c.beginPath();c.arc(me.x,me.y,7,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
 }
-function renderMapPlaces(query=''){mapList.innerHTML='';lxMapPlaces.filter(p=>(p.name+' '+p.type).toLowerCase().includes(query.toLowerCase())).forEach(p=>{const b=document.createElement('button');b.className='map-place'+(lxWaypoint===p?' active':'');const title=document.createElement('span');title.textContent=p.name;const sub=document.createElement('small');sub.textContent=p.type;title.appendChild(sub);const dist=Math.round(Math.hypot(player.position.x-p.x,player.position.z-p.z));const d=document.createElement('small');d.textContent=dist+' m';b.append(title,d);b.addEventListener('click',()=>{lxWaypoint=p;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='DESTINATION: '+p.name+' • '+dist+' m away';toast('WAYPOINT SET • '+p.name)});mapList.appendChild(b)})}
+function renderMapPlaces(query=''){mapList.innerHTML='';lxMapPlaces.filter(p=>(p.name+' '+p.type).toLowerCase().includes(query.toLowerCase())).forEach(p=>{const b=document.createElement('button');b.className='map-place'+(lxWaypoint===p?' active':'');const title=document.createElement('span');title.textContent=p.name;const sub=document.createElement('small');sub.textContent=p.type;title.appendChild(sub);const dist=Math.round(Math.hypot(player.position.x-p.x,player.position.z-p.z));const d=document.createElement('small');d.textContent=dist+' m';b.append(title,d);b.addEventListener('click',()=>{lxWaypoint=p;lxWaypointReached=false;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='DESTINATION: '+p.name+' • '+dist+' m away';toast('WAYPOINT SET • '+p.name)});mapList.appendChild(b)})}
 document.querySelector('#mapToggle').addEventListener('click',()=>{mapVisible=!mapVisible;if(mapPanel){mapPanel.classList.toggle('open',mapVisible);mini.style.display=mapVisible?'none':'block';if(mapVisible){drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);requestAnimationFrame(drawWorldMap)}}});
 document.querySelector('#closeWorldMap').addEventListener('click',()=>{mapVisible=false;mapPanel.classList.remove('open');mini.style.display='block'});
 document.querySelector('#mapSearch').addEventListener('input',e=>renderMapPlaces(e.target.value));
-document.querySelector('#clearMapRoute').addEventListener('click',()=>{lxWaypoint=null;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='Select a place to set your destination.'});
+document.querySelector('#clearMapRoute').addEventListener('click',()=>{lxWaypoint=null;lxWaypointReached=false;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='Select a place to set your destination.'});
 
 document.querySelector('#dayToggle').addEventListener('click',()=>{night=!night;scene.background=new THREE.Color(night?0x101c35:0x91b6c9);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2.2;sun.color.set(night?0x789bdc:0xffedcf);if(typeof streetLights!=='undefined')streetLights.forEach(light=>light.intensity=night?1.35:0);toast(night?'Night mode enabled':'Daylight restored')});
 document.querySelector('#pauseGame').addEventListener('click',()=>{paused=true;pauseScreen.style.display='block'});
@@ -598,7 +598,10 @@ for(const p of people){
  p.arms.forEach((arm,i)=>arm.rotation.x=-swing*(i===0?1:-1)*.72);
 }
 for(let i=0;i<markers.length;i++){markers[i].ring.rotation.z=worldClock*.7;markers[i].beam.material.opacity=.18+Math.sin(worldClock*2+i)*.12;markers[i].ring.visible=i===missionStep}
-drawMap()}
+drawMap();
+if(lxWaypoint){const dx=lxWaypoint.x-player.position.x,dz=lxWaypoint.z-player.position.z,dist=Math.round(Math.hypot(dx,dz));const routeInfo=document.querySelector('#mapRouteInfo');if(routeInfo)routeInfo.textContent=dist<=7?'ARRIVED • '+lxWaypoint.name:'DESTINATION: '+lxWaypoint.name+' • '+dist+' m away';const px=90+player.position.x*.68,py=90+player.position.z*.68,tx=90+lxWaypoint.x*.68,ty=90+lxWaypoint.z*.68;mctx.save();mctx.strokeStyle='#ffc65c';mctx.lineWidth=2;mctx.setLineDash([4,3]);mctx.beginPath();mctx.moveTo(px,py);mctx.lineTo(tx,ty);mctx.stroke();mctx.setLineDash([]);mctx.fillStyle='#ffc65c';mctx.beginPath();mctx.arc(tx,ty,5,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#fff';mctx.lineWidth=1.5;mctx.stroke();mctx.restore();if(dist<=7&&!lxWaypointReached){lxWaypointReached=true;toast('DESTINATION REACHED • '+lxWaypoint.name)}else if(dist>7)lxWaypointReached=false;
+}
+}
 requestAnimationFrame(worldSystems);
 
 
