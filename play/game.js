@@ -1804,3 +1804,34 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  }
  lxApplyNightLighting();
 }
+
+/* LX VEHICLE PRESENTATION: visible headlamps and tail lamps on all road vehicles. */
+{
+ const head=new THREE.MeshStandardMaterial({color:0xfff2ce,emissive:0xffd98a,emissiveIntensity:.12,roughness:.25});
+ const tail=new THREE.MeshStandardMaterial({color:0xb51e27,emissive:0xff1d28,emissiveIntensity:.2,roughness:.3});
+ function lamps(group){
+  for(const side of [-1,1]){
+   const a=new THREE.Mesh(new THREE.BoxGeometry(.38,.18,.07),head);
+   a.position.set(side*.69,.92,2.18);group.add(a);
+   const b=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.07),tail);
+   b.position.set(side*.69,.91,-2.18);group.add(b);
+  }
+ }
+ vehicles.forEach(v=>lamps(v.g));
+ traffic.forEach(t=>lamps(t.g));
+ const parkedSlots=[
+  [-88,-17,0x253c56,0],[-88,-11,0xc7cbd0,0],[-88,-5,0x9b3c32,0],
+  [88,17,0x253c56,Math.PI],[88,11,0xc7cbd0,Math.PI],[88,5,0x9b3c32,Math.PI],
+  [-17,88,0xb59a45,Math.PI/2],[17,-88,0x2e5f49,-Math.PI/2]
+ ];
+ parkedSlots.forEach(([x,z,color,rotation],i)=>{
+  const parked=buildVehicle(x,z,color,i%3===0?'LX PARKED SUV':'LX PARKED SEDAN');
+  parked.g.rotation.y=rotation;parked.g.name='LX PARKED CITY VEHICLE';lamps(parked.g);
+ });
+ function lxVehicleNight(){
+  head.emissiveIntensity=night?1.7:.12;
+  tail.emissiveIntensity=night?.85:.2;
+ }
+ document.querySelector('#dayToggle').addEventListener('click',()=>lxVehicleNight());
+ lxVehicleNight();
+}
