@@ -178,3 +178,11 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Added emissive window lighting at night for selected distant skyline windows.
 - The clock advances in short game-time increments and appears after entering the city.
 - This is an early atmosphere prototype. It does not yet include a real-time weather system, moving clouds, rain, wet-road reflections, or independently switched street lamps.
+
+
+## World visual milestone 15 — rain and mobile startup recovery
+- Added an optional rain effect that can be switched on or off from the in-game controls.
+- Rain particles fall over the city and the fog becomes denser while rain is enabled.
+- Reduced the renderer's maximum pixel ratio to improve performance on Android devices and set a defined shadow-map size.
+- Added a startup timeout and error recovery message with a reload button so a stalled load does not remain silently on "BUILDING YOUR WORLD…".
+- This is a prototype weather effect: it does not yet include physically based wet-road reflections, puddles, thunder, wind or a full weather simulation.
