@@ -285,7 +285,7 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
 
 // Player and follow camera
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x1769ff));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xd7a47e));head.position.y=2.25;player.add(head);player.position.set(-19,0,-19);scene.add(player);
-let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;const camOffset=new THREE.Vector3(0,5,-9);
+let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;
 function updateCamera(){const target=player.position.clone().add(new THREE.Vector3(0,2,0));const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.position.copy(target).addScaledVector(dir,-9);camera.position.y+=2;camera.lookAt(target)}
 function buildVehicle(x,z,color,model){
  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.48}),glass=new THREE.MeshPhysicalMaterial({color:0x183044,roughness:.16,metalness:.25,transparent:true,opacity:.9}),rubber=mat(0x101318),rim=new THREE.MeshStandardMaterial({color:0xb9c6cf,metalness:.86,roughness:.2}),chrome=new THREE.MeshStandardMaterial({color:0x8797a1,metalness:.88,roughness:.2}),black=mat(0x101820);
@@ -331,8 +331,8 @@ function buildVehicle(x,z,color,model){
  for(let k=-2;k<=2;k++)part(new THREE.BoxGeometry(.045,.16,.055),chrome,k*.17,.82,2.235);
  part(new THREE.BoxGeometry(.66,.075,.055),chrome,0,.68,2.22);
  for(const side of [-1,1]){
-  const headlamp=part(new THREE.BoxGeometry(.48,.2,.075),lampWhite,side*.69,.96,2.205);
-  const rearLamp=part(new THREE.BoxGeometry(.48,.19,.075),tailRed,side*.69,.96,-2.205);
+  part(new THREE.BoxGeometry(.48,.2,.075),lampWhite,side*.69,.96,2.205);
+  part(new THREE.BoxGeometry(.48,.19,.075),tailRed,side*.69,.96,-2.205);
   part(new THREE.BoxGeometry(.36,.12,.035),plateMat,side*.69,.69,-2.24);
   part(new THREE.BoxGeometry(.36,.12,.035),plateMat,side*.69,.69,2.24);
   part(new THREE.BoxGeometry(.16,.09,.12),chrome,side*1.06,1.55,.25);
@@ -1083,7 +1083,6 @@ function lxUpdateClock(){
  document.querySelector('#lxClockPhase').textContent=night?'NIGHT • LX CITY':evening?'SUNSET • LX CITY':morning?'MORNING • LX CITY':'DAYTIME • LX CITY';
  const sky=night?lxSkyNight:evening?lxSkySunset:lxSkyDay;
  scene.background.copy(sky);scene.fog.color.copy(sky);
- const daylight = night ? 0.18 : evening ? 0.65 : morning ? 0.9 : 1;
  sun.intensity = night ? 0.12 : evening ? 1.05 : 2.2;
  if(lxAmbient)lxAmbient.intensity = night ? 0.48 : 1.8;
  sun.position.set(-60, night ? 24 : 100, 45);
@@ -1348,8 +1347,8 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   add(new THREE.CylinderGeometry(.09,.15,5.8,10),poleMat,0,2.9,0);
   const arm=add(new THREE.CylinderGeometry(.055,.075,2.15,8),poleMat,.85,5.55,0);arm.rotation.z=-Math.PI/2.8;
   const head=add(new THREE.BoxGeometry(.82,.16,.42),poleMat,1.55,5.9,0);
-  const glow=add(new THREE.BoxGeometry(.62,.045,.28),lampMat,1.55,5.79,0);
-  const cap=add(new THREE.SphereGeometry(.13,8,6),poleMat,0,5.82,0);
+  add(new THREE.BoxGeometry(.62,.045,.28),lampMat,1.55,5.79,0);
+  add(new THREE.SphereGeometry(.13,8,6),poleMat,0,5.82,0);
   g.position.set(x,0,z);g.rotation.y=rotation;sidewalkGroup.add(g);
  }
  for(const road of roads){
