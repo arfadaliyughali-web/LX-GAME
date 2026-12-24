@@ -322,6 +322,35 @@ function buildVehicle(x,z,color,model){
   part(new THREE.BoxGeometry(.42,.18,.07),new THREE.MeshStandardMaterial({color:0xd62c27,emissive:0x320606}),side*.69,.91,-2.19);
   part(new THREE.BoxGeometry(.1,.14,.1),chrome,side*1.04,1.08,.46);
  }
+ // Premium exterior detailing: grille, glass lamps, plate, handles and roof trim.
+ const grilleMat=new THREE.MeshStandardMaterial({color:0x18232b,metalness:.72,roughness:.28});
+ const lampWhite=new THREE.MeshStandardMaterial({color:0xfff3d2,emissive:0xffd98a,emissiveIntensity:.55,roughness:.22});
+ const tailRed=new THREE.MeshStandardMaterial({color:0xff3029,emissive:0x8d0804,emissiveIntensity:.65,roughness:.25});
+ const plateMat=new THREE.MeshStandardMaterial({color:0xf2eee1,roughness:.65});
+ part(new THREE.BoxGeometry(.92,.2,.045),grilleMat,0,.82,2.205);
+ for(let k=-2;k<=2;k++)part(new THREE.BoxGeometry(.045,.16,.055),chrome,k*.17,.82,2.235);
+ part(new THREE.BoxGeometry(.66,.075,.055),chrome,0,.68,2.22);
+ for(const side of [-1,1]){
+  const headlamp=part(new THREE.BoxGeometry(.48,.2,.075),lampWhite,side*.69,.96,2.205);
+  const rearLamp=part(new THREE.BoxGeometry(.48,.19,.075),tailRed,side*.69,.96,-2.205);
+  part(new THREE.BoxGeometry(.36,.12,.035),plateMat,side*.69,.69,-2.24);
+  part(new THREE.BoxGeometry(.36,.12,.035),plateMat,side*.69,.69,2.24);
+  part(new THREE.BoxGeometry(.16,.09,.12),chrome,side*1.06,1.55,.25);
+  part(new THREE.BoxGeometry(.11,.06,.1),black,side*1.06,1.5,.25);
+  // Door handles and lower sill accent.
+  part(new THREE.BoxGeometry(.22,.055,.035),chrome,side*1.02,1.13,-.52);
+  part(new THREE.BoxGeometry(.055,.07,2.1),chrome,side*1.025,.62,-.12);
+ }
+ // Front and rear registration plates.
+ part(new THREE.BoxGeometry(.72,.22,.045),plateMat,0,.63,2.24);
+ part(new THREE.BoxGeometry(.72,.22,.045),plateMat,0,.63,-2.24);
+ // Subtle roof rails make the SUV and executive models read more distinctly.
+ if(/SUV|EXECUTIVE/.test(model)){
+  for(const side of [-1,1]){
+   part(new THREE.BoxGeometry(.07,.09,1.55),chrome,side*.62,1.82,-.18);
+   part(new THREE.BoxGeometry(.07,.07,1.55),black,side*.62,1.88,-.18);
+  }
+ }
  g.position.set(x,0,z);g.name=model;scene.add(g);return{g,wheels,speed:0,steer:0,model}
 }function buildMotorcycle(x,z,color,model){
  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.32}),rubber=mat(0x101318),metal=new THREE.MeshStandardMaterial({color:0xaab8c1,metalness:.86,roughness:.22}),glass=mat(0x172d3d);
