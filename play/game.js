@@ -382,20 +382,9 @@ document.querySelector('#interact').addEventListener('pointerdown',e=>{e.prevent
  // LX CITY LIFE UPDATE — moving traffic and walking residents, kept lightweight for phones.
  let lxTrafficClock=0;
  function lxUpdateCityLife(dt){
-  lxTrafficClock+=dt;
-  for(const t of traffic){
-   const distance=t.speed*dt*t.dir;
-   if(t.axis==='x'){t.g.position.x+=distance;t.g.position.z=t.base}
-   else{t.g.position.z+=distance;t.g.position.x=t.base}
-   if(t.axis==='x'&&t.g.position.x>112)t.g.position.x=-112;
-   else if(t.axis==='x'&&t.g.position.x< -112)t.g.position.x=112;
-   else if(t.axis==='z'&&t.g.position.z>112)t.g.position.z=-112;
-   else if(t.axis==='z'&&t.g.position.z< -112)t.g.position.z=112;
-   t.phase+=dt*8;
-   if(t.g.children.length>0&&t.phase>1000)t.phase=0;
-  }
-  // Pedestrian schedules and animation are handled once in worldSystems().
- }
+  // Traffic and pedestrian simulation is owned by worldSystems() below.
+  // Keep this hook intentionally empty to prevent vehicles moving twice per frame.
+}
 let last=performance.now(),lastDraw=0;function animate(now){requestAnimationFrame(animate);if(document.hidden||document.querySelector('#creator').style.display!=='none')return;const frameGap=isSmallDevice?33:20;if(now-lastDraw<frameGap)return;lastDraw=now;const dt=Math.min((now-last)/1000,.05);last=now;lxUpdateCityLife(dt);interiors.forEach(item=>{if(!item.staff||!item.g.visible)return;item.staff.forEach(staff=>lxUpdateStaff(staff,item,dt))});const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+moveY,right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;if(walking){const speed=keys.shift?13:8;const f=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const delta=f.multiplyScalar(forward).add(r.multiplyScalar(right));if(delta.length()>1)delta.normalize();const next=player.position.clone().addScaledVector(delta,speed*dt);if(lxActiveBlock){next.x=THREE.MathUtils.clamp(next.x,lxActiveBlock.x-lxActiveBlock.w/2+1,lxActiveBlock.x+lxActiveBlock.w/2-1);next.z=THREE.MathUtils.clamp(next.z,lxActiveBlock.z-lxActiveBlock.d/2+1,lxActiveBlock.z+lxActiveBlock.d/2-1);player.position.copy(next)}else if(activeInterior){const site=activeInterior.data.site;next.x=THREE.MathUtils.clamp(next.x,site.x-7.7,site.x+7.7);next.z=THREE.MathUtils.clamp(next.z,site.z-6.7,site.z+6.7);player.position.copy(next)}else if(!lxBlockedByBuilding(next.x,next.z))player.position.copy(next);if(delta.lengthSq()>.01)player.rotation.y=Math.atan2(delta.x,delta.z)}else{const throttle=forward,braking=keys[' ']||keys.b;if(car.fuel<=0)car.speed*=Math.max(0,1-5*dt);else if(Math.abs(car.speed)>1)car.fuel=Math.max(0,car.fuel-dt*.22);car.speed+=(car.fuel<=0?0:throttle*23-car.speed)*(throttle===0?1.25:2.1)*dt;if(braking)car.speed*=Math.max(0,1-4.5*dt);car.speed=THREE.MathUtils.clamp(car.speed,-8,27);car.steer=THREE.MathUtils.damp(car.steer,right,.1,dt);car.g.rotation.y-=car.steer*1.25*dt*Math.min(1,Math.abs(car.speed)/5)*(car.speed<0?-1:1);car.g.position.x+=Math.sin(car.g.rotation.y)*car.speed*dt;car.g.position.z+=Math.cos(car.g.rotation.y)*car.speed*dt;car.g.position.x=THREE.MathUtils.clamp(car.g.position.x,-108,108);car.g.position.z=THREE.MathUtils.clamp(car.g.position.z,-108,108);for(const w of car.wheels){w.pivot.rotation.x-=car.speed*dt*2.4;if(w.end===1)w.pivot.rotation.y=car.steer*.35}player.position.copy(car.g.position);player.rotation.y=car.g.rotation.y;vehicle=car;lxUpdateFuelHud()}player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);updateCamera();renderer.render(scene,camera)}updateCamera();document.querySelector('#loading').remove();requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
 const titleScreen=document.querySelector('#lxTitleScreen');document.querySelector('#startLXGame').addEventListener('click',()=>{titleScreen.style.display='none';creator.style.display='block';preview()});
