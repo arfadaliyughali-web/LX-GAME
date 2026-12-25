@@ -47,6 +47,7 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
         [Tooltip("Ordered route points. Use a closed loop for continuous traffic.")]
         public Transform[] points;
         public GameObject vehiclePrefab;
+        public Material surfaceMaterial;
         [Min(0.1f)] public float speed = 18f;
         public bool loop = true;
     }
@@ -67,12 +68,20 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
     [Header("Road traffic — assign road-lane routes and vehicle prefabs")]
     [SerializeField] private TransportRoute[] trafficRoutes;
 
-    [Header("Airport — runway and taxiway routes")]
+    [Header("Airport buildings and routes")]
+    [SerializeField] private GameObject airportTerminalPrefab;
+    [SerializeField] private Transform airportTerminalPlacement;
+    [SerializeField] private GameObject airportControlTowerPrefab;
+    [SerializeField] private Transform airportControlTowerPlacement;
     [SerializeField] private TransportRoute[] airportRunways;
     [SerializeField] private TransportRoute[] airportTaxiways;
     [SerializeField] private TransportRoute[] aircraftRoutes;
 
-    [Header("Sea transport — boat routes")]
+    [Header("Port buildings, docks and boat routes")]
+    [SerializeField] private GameObject portTerminalPrefab;
+    [SerializeField] private Transform portTerminalPlacement;
+    [SerializeField] private GameObject dockPrefab;
+    [SerializeField] private Transform[] dockPlacements;
     [SerializeField] private TransportRoute[] boatRoutes;
 
     [Header("Build")]
@@ -303,6 +312,8 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
 
     private void BuildAirport(Transform root)
     {
+        SpawnAt(airportTerminalPrefab, airportTerminalPlacement, "LX Airport Terminal", root);
+        SpawnAt(airportControlTowerPrefab, airportControlTowerPlacement, "LX Airport Control Tower", root);
         BuildTransportSurfaces(airportRunways, "Airport Runway", root, 34f, true);
         BuildTransportSurfaces(airportTaxiways, "Airport Taxiway", root, 13f, true);
         SpawnRoutes(aircraftRoutes, root, "LX Aircraft");
@@ -310,7 +321,18 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
 
     private void BuildWaterTransport(Transform root)
     {
+        SpawnAt(portTerminalPrefab, portTerminalPlacement, "LX Port Passenger Terminal", root);
+        if (dockPrefab && dockPlacements != null)
+            foreach (Transform placement in dockPlacements)
+                if (placement) Instantiate(dockPrefab, placement.position, placement.rotation, root);
         SpawnRoutes(boatRoutes, root, "LX Boat");
+    }
+
+    private void SpawnAt(GameObject prefab, Transform placement, string objectName, Transform root)
+    {
+        if (!prefab || !placement) return;
+        GameObject instance = Instantiate(prefab, placement.position, placement.rotation, root);
+        instance.name = objectName;
     }
 
     private void BuildTransportSurfaces(TransportRoute[] routes, string prefix,
@@ -378,7 +400,7 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
             Vector3 tangent = i == 0 ? path[1] - path[0] :
                 (i == path.Count - 1 ? path[i] - path[i - 1] : path[i + 1] - path[i - 1]);
             Vector3 side = Vector3.Cross(Vector3.up, tangent.normalized).normalized;
-            left.Add(path[i] + side * offset + Vector3.up * height);
+            left.Add(path[i] + side * offset);
         }
         CreateStrip(name, left, width, material, root, collider, height);
     }
