@@ -71,23 +71,53 @@ public class LXCityGenerator : MonoBehaviour
 
     private void BuildNeighbourhood(Vector3 centre)
     {
-        int count = Range(3, 6);
-        for (int b = 0; b < count; b++)
+        // Fixed, separated plots replace random placement: buildings cannot overlap
+        // one another, sidewalks, or the road reserve at the edge of the block.
+        float[] plotOffsets = { -6.4f, 6.4f };
+        foreach (float px in plotOffsets)
+        foreach (float pz in plotOffsets)
         {
-            float w = Range(5f, 8.5f);
-            float d = Range(5f, 8.5f);
+            float w = Range(5.4f, 6.4f);
+            float d = Range(5.4f, 6.4f);
             float h = Range(7f, 23f);
-            float px = Range(-blockSize * 0.29f, blockSize * 0.29f);
-            float pz = Range(-blockSize * 0.29f, blockSize * 0.29f);
             Color tint = Color.Lerp(new Color(0.48f, 0.55f, 0.61f),
                 new Color(0.76f, 0.68f, 0.54f), (float)rng.NextDouble());
             Vector3 position = centre + new Vector3(px, h * 0.5f + 0.05f, pz);
-            CreateCube("LX City - Building", position, new Vector3(w, h, d), tint);
+            CreateCube("LX City - Residential Building", position, new Vector3(w, h, d), tint);
             CreateCube("Building Roof Trim", position + Vector3.up * (h * 0.5f + 0.12f),
                 new Vector3(w + 0.25f, 0.24f, d + 0.25f), new Color(0.23f, 0.28f, 0.33f));
             AddWindowRows(position, w, h, d);
+            CreatePlotDriveway(centre, new Vector3(px, 0f, pz), w, d);
         }
-        if (rng.NextDouble() > 0.35) AddTree(centre + new Vector3(Range(-10f, 10f), 0f, Range(-10f, 10f)));
+    }
+
+    private void CreatePlotDriveway(Vector3 blockCentre, Vector3 plotOffset, float width, float depth)
+    {
+        float halfBlock = blockSize * 0.5f;
+        float xGap = halfBlock - Mathf.Abs(plotOffset.x) - width * 0.5f;
+        float zGap = halfBlock - Mathf.Abs(plotOffset.z) - depth * 0.5f;
+        bool useXSide = xGap <= zGap;
+        float gap = Mathf.Max(0.5f, useXSide ? xGap : zGap);
+        float sign = useXSide ? Mathf.Sign(plotOffset.x) : Mathf.Sign(plotOffset.z);
+        Vector3 local = plotOffset;
+        Vector3 position;
+        Vector3 scale;
+
+        if (useXSide)
+        {
+            local.x += sign * (width * 0.5f + gap * 0.5f);
+            position = blockCentre + local + Vector3.up * 0.045f;
+            scale = new Vector3(gap + 0.15f, 0.08f, 3.1f);
+        }
+        else
+        {
+            local.z += sign * (depth * 0.5f + gap * 0.5f);
+            position = blockCentre + local + Vector3.up * 0.045f;
+            scale = new Vector3(3.1f, 0.08f, gap + 0.15f);
+        }
+
+        CreateCube("Residential Plot - Road Access Driveway", position,
+            scale, new Color(0.48f, 0.49f, 0.48f));
     }
 
     private void AddWindowRows(Vector3 p, float width, float height, float depth)
@@ -123,7 +153,7 @@ public class LXCityGenerator : MonoBehaviour
         float c = blockSize * 0.5f - 2.1f;
         AddStreetLamp(p + new Vector3(-c, 0f, -c));
         AddStreetLamp(p + new Vector3(c, 0f, c));
-        if (rng.NextDouble() > 0.5) AddTree(p + new Vector3(Range(-9f, 9f), 0f, Range(-9f, 9f)));
+        // Keep trees on designated public space, never randomly inside building plots.
     }
 
     private void AddStreetLamp(Vector3 p)
@@ -232,6 +262,18 @@ public class LXCityGenerator : MonoBehaviour
             AddCrosswalk(new Vector3(0f, 0.07f, lane));
             AddCrosswalk(new Vector3(lane, 0.07f, 0f));
         }
+
+        // A continuous perimeter distributor joins the ends of every grid road.
+        // Each interior road meets this ring, so there are no dead-end road stubs.
+        float outer = roadLength * 0.5f;
+        CreateCube("Road - Perimeter North", new Vector3(0f, -0.02f, outer),
+            new Vector3(roadLength, 0.12f, roadWidth), RoadColor);
+        CreateCube("Road - Perimeter South", new Vector3(0f, -0.02f, -outer),
+            new Vector3(roadLength, 0.12f, roadWidth), RoadColor);
+        CreateCube("Road - Perimeter East", new Vector3(outer, -0.02f, 0f),
+            new Vector3(roadWidth, 0.12f, roadLength), RoadColor);
+        CreateCube("Road - Perimeter West", new Vector3(-outer, -0.02f, 0f),
+            new Vector3(roadWidth, 0.12f, roadLength), RoadColor);
     }
 
     private void AddCrosswalk(Vector3 p)
