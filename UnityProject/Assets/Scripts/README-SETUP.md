@@ -48,3 +48,10 @@ These scripts are a gameplay foundation. They require a Unity Editor scene, corr
 
 ## Unity 2022 LTS compatibility
 The vehicle controller uses Rigidbody.velocity, which is supported by the project's pinned Unity 2022.3 LTS editor. Do not replace it with Rigidbody.linearVelocity unless the project is upgraded to a Unity version that supports that API.
+
+
+## Streetlights and vehicle exterior lights
+- Add LXStreetLightController to a city lighting manager or district object. Assign LXWorldAtmosphere and the Light components used by street lamps. Optionally assign lamp-head Renderers that use an emissive material with an _EmissionColor property. Streetlights switch on automatically as daylight falls below the configured threshold and switch off after sunrise.
+- For mobile performance, bake static building/street illumination where possible. Use a small number of realtime lights with short ranges, avoid overlapping many realtime shadows, and test on the target Android phone.
+- On each player vehicle, assign front headlights, rear brake lights, left/right indicator lights, reverse lights and hazard lights to LXVehicleController. Keyboard: L headlights, Z left indicator, X right indicator, H hazards, Space brake. Indicator lamps blink automatically. Reverse lamps illuminate while reversing slowly.
+- These scripts control assigned Light components; they do not create physical lamp meshes or add realistic beam optics. Import or model the lamp fixtures and position/aim each light in the Unity Editor.
