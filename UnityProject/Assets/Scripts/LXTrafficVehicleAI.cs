@@ -16,7 +16,7 @@ public sealed class LXTrafficVehicleAI : MonoBehaviour
 
     [Header("Junction control")]
     [SerializeField] LXTrafficSignal trafficSignal;
-    [SerializeField] Transform stopLine;
+    [SerializeField] Transform stopLine;\n    [SerializeField] LXPedestrianCrossingSignal[] pedestrianCrossings;
     [SerializeField, Min(1f)] float stopLineDistance = 7f;
 
     [Header("Safe following")]
@@ -52,7 +52,7 @@ public sealed class LXTrafficVehicleAI : MonoBehaviour
     {
         if (route == null || route.Length == 0 || !agent.isOnNavMesh) return;
 
-        bool mustStop = IsRedAtStopLine() || HasVehicleTooClose();
+        bool mustStop = IsRedAtStopLine() || HasVehicleTooClose() || MustYieldToCrossingPedestrians();
         if (mustStop)
         {
             agent.isStopped = true;
@@ -97,7 +97,7 @@ public sealed class LXTrafficVehicleAI : MonoBehaviour
         return Vector3.Distance(transform.position, stopLine.position) <= stopLineDistance;
     }
 
-    bool HasVehicleTooClose()
+    bool MustYieldToCrossingPedestrians()\n    {\n        if (pedestrianCrossings == null) return false;\n        foreach (LXPedestrianCrossingSignal crossing in pedestrianCrossings)\n        {\n            if (!crossing || !crossing.CanPedestriansCross) continue;\n            if (Vector3.Distance(transform.position, crossing.transform.position) <= stopLineDistance + 5f)\n                return true;\n        }\n        return false;\n    }\n\n    bool HasVehicleTooClose()
     {
         Vector3 origin = sensorOrigin.position + transform.forward * 1.2f;
         if (!Physics.Raycast(origin, transform.forward, out RaycastHit hit, detectionDistance, vehicleLayers,
