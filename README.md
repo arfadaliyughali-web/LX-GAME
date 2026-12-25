@@ -35,6 +35,7 @@ A GitHub commit is source-code progress; it does not mean an APK has been built 
 
 ## Documentation
 - Documentation/A_TO_Z_ROADMAP.md — complete target feature scope and milestones
+- Documentation/REALISTIC_WORLD_AND_TRAFFIC_SPEC.md — realistic world regions, street construction, traffic laws, collision prevention, vehicles, lighting, buildings, simulation and Android performance
 - Documentation/UNITY_PROJECT_SETUP.md — Unity and Android setup
 - Documentation/VEHICLE_ENTRY_AND_DRIVING.md — vehicle prototype setup
 - Documentation/ANDROID_CONTROLS.md — touch-control notes
