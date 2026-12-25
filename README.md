@@ -187,3 +187,13 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Reduced the renderer's maximum pixel ratio to improve performance on Android devices and set a defined shadow-map size.
 - Added a startup timeout and error recovery message with a reload button so a stalled load does not remain silently on "BUILDING YOUR WORLD…".
 - This is a prototype weather effect: it does not yet include physically based wet-road reflections, puddles, thunder, wind or a full weather simulation.
+
+
+## Development milestone 16 — connected world roads, safe plots and transport foundations
+- Added `LXConnectedWorldBuilder.cs` to build roads from shared junction nodes and road links, with a graph connectivity validator that reports disconnected road components.
+- Added road mesh colliders, junction pads, optional sidewalks and dashed centre markings. Bridges and flyovers are authored as road links with elevated bend points and ground-connected ramps.
+- Added building-plot validation: buildings that overlap road reserves are rejected, and homes configured with driveways are skipped if they have no nearby road access or an unreasonable driveway length.
+- Added airport runway/taxiway surface generation and waypoint route hooks for aircraft.
+- Added waypoint route hooks for boats over authored river/ocean navigation paths.
+- Added `LXWaypointMover.cs` and `Documentation/CONNECTED_WORLD_AIRPORT_AND_SAFE_PLOTS.md`.
+- This milestone provides connected-world construction tools, not a finished assembled map. Junction transforms, road links, building prefabs, materials, airport routes, aircraft/boat prefabs and water assets still need to be authored in the Unity scene. No Unity compile, scene playtest or Android build has been run yet.
