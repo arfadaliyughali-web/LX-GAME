@@ -63,3 +63,10 @@ The vehicle controller uses Rigidbody.velocity, which is supported by the projec
 - Add the crossing signal reference to each pedestrian's LXPedestrianAI. Place one waypoint at the waiting edge of the crossing and ensure the waypoint is within crossingWaitRadius. The pedestrian waits there until WALK is active.
 - Add the same crossing signal reference to the LXTrafficVehicleAI pedestrianCrossings list for every vehicle route that approaches that crosswalk. Vehicles stop within the configured yielding area while WALK is active.
 - This is an early single-crosswalk prototype, not a complete legally coordinated junction. Before production, coordinate all vehicle approaches and pedestrian phases through one junction controller, add tactile/audible signals and test for deadlocks and unsafe conflicting green phases.
+
+
+## Road markings and zebra crossings
+- Add LXRoadMarkingBuilder to an empty GameObject positioned a few millimetres above the road surface. Assign a road-paint material.
+- Choose ZebraCrossing for white crossing stripes, StopBar for a solid stop line, or DashedLaneLine for dashed lane markings.
+- For a zebra crossing, set roadWidth to the full road width and adjust stripeWidth, stripeGap and stripeCount. Rotate the GameObject so its local X/Z axes align with the road.
+- The generated mesh is visual only and has no collider. Keep pedestrian navigation and traffic stop-line objects separate and correctly placed.
