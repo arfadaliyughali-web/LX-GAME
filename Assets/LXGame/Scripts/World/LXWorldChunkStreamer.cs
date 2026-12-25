@@ -111,6 +111,10 @@ public sealed class LXWorldChunkStreamer : MonoBehaviour
             {
                 Vector2Int key = pending.Dequeue();
                 queued.Remove(key);
+                if (!player) continue;
+                Vector2Int current = WorldToChunk(player.position);
+                if (Mathf.Abs(key.x - current.x) > loadRadius || Mathf.Abs(key.y - current.y) > loadRadius)
+                    continue;
                 if (!loaded.ContainsKey(key))
                     loaded[key] = BuildChunk(key);
             }
@@ -154,9 +158,10 @@ public sealed class LXWorldChunkStreamer : MonoBehaviour
             float wx = key.x * chunkSize + (float)x / cells * chunkSize;
             float wz = key.y * chunkSize + (float)z / cells * chunkSize;
             float noise = Mathf.PerlinNoise((wx + worldSeed) * 0.0018f, (wz - worldSeed) * 0.0018f);
-            float height = (noise - 0.5f) * terrainRelief;
-            if (region == RegionType.Forest || region == RegionType.Rural) height *= 1.7f;
-            if (region == RegionType.Coast) height *= 0.45f;
+            // Height depends only on world coordinates, never on chunk/biome,
+            // so adjacent chunks share exactly the same border elevations.
+            float detail = Mathf.PerlinNoise((wx - worldSeed) * 0.006f, (wz + worldSeed) * 0.006f);
+            float height = ((noise - 0.5f) + (detail - 0.5f) * 0.18f) * terrainRelief;
             int index = z * (cells + 1) + x;
             vertices[index] = new Vector3((float)x / cells * chunkSize, height, (float)z / cells * chunkSize);
             uv[index] = new Vector2((float)x / cells, (float)z / cells);
