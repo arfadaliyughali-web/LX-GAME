@@ -58,3 +58,17 @@ Two reusable scene components have been added under `Assets/Scripts`:
 An asset register template is available at `ASSET_REGISTER_TEMPLATE.csv`. Record the source and exact licence for every character, vehicle, building, sound and environment asset before including it in a release.
 
 These systems are source-code additions only. They have not been compiled or profiled in Unity yet. The day/night component requires a configured scene light; it does not create the sky, terrain, buildings, weather or photorealistic assets automatically.
+
+
+## Selected realistic character source assets
+
+The first production character pair is selected from Grab3D's CC0 library:
+
+- **Male base:** https://grab3d.com/models/characters/man-base-character/
+- **Female base:** https://grab3d.com/models/characters/woman-base-character/
+
+Both pages provide a rigged variant with walk/run animation options, PBR textures and CC0 1.0 terms. The full-detail versions are roughly 262k–306k triangles with 4K textures; use the light 1K variant for the initial mobile test, then profile. Select **Rigged (Walk · Run)** and **Light** before downloading the FBX. Keep each model's included licence/manifest in the asset folder.
+
+Import the FBX into `Assets/Characters/Source/Male/` and `Assets/Characters/Source/Female/`. In Unity's Rig tab choose **Humanoid**, create the Avatar from the model, then verify the Avatar is valid and the walk/run clips animate correctly. Create prefabs only after checking materials, scale, feet alignment and animation. Do not use the static download for pedestrian prefabs.
+
+**Asset integration status:** these are selected source assets, not yet copied into this repository. The FBX downloads, textures, prefabs and scene wiring still need to be imported through Unity Editor before the game contains these real humans.
