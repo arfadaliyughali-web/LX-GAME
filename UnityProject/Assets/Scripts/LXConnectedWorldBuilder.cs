@@ -21,7 +21,7 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
     {
         public string name = "Road";
         [Min(4f)] public int fromJunction;
-        [Min(0f)] public int toJunction = 1;
+        public int toJunction = 1;
         [Min(3f)] public float width = 10f;
         [Tooltip("Optional ordered points between junctions. First/last junctions are always used as exact endpoints.")]
         public Transform[] bends;
@@ -189,6 +189,7 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
         if (road == null || road.fromJunction < 0 || road.toJunction < 0 ||
             junctions == null || road.fromJunction >= junctions.Length ||
             road.toJunction >= junctions.Length ||
+            junctions[road.fromJunction] == null || junctions[road.toJunction] == null ||
             !junctions[road.fromJunction].point || !junctions[road.toJunction].point)
         {
             Debug.LogWarning("LX GAME: A road has a missing endpoint junction and was skipped.", this);
