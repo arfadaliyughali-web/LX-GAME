@@ -38,3 +38,13 @@ These scripts are a gameplay foundation. They require a Unity Editor scene, corr
 - Add LXTrafficSignal to a signal object and assign its red, amber and green Light components. This script cycles the visual lights; it does not yet make cars stop at junctions. Junction priority and collision avoidance need a dedicated traffic manager and scene testing.
 - NavMesh baking and agent tuning must be done inside the Unity Editor. These scripts do not create a finished city or supply 3D character/car assets.
 
+## Road traffic: junctions and safe spacing
+1. Bake a NavMesh that covers the road lanes. Put route waypoint objects down the centre of each lane in the correct driving direction.
+2. Each AI car needs a NavMeshAgent and LXTrafficVehicleAI. Assign its waypoint array in route order. Tune agent speed, acceleration, angular speed, radius and height for the car model.
+3. Put a traffic signal at each junction. Add LXTrafficSignal and assign the three Light components. The signal cycles green, amber and red visually.
+4. For each approach, assign the relevant LXTrafficSignal and a stopLine Transform to the car's LXTrafficVehicleAI. Place the stopLine just before the painted stop line. Cars stop when the signal is not green and they are within stopLineDistance.
+5. Create a dedicated Vehicle physics layer. Put traffic vehicle colliders on it and set each AI's vehicleLayers mask to that layer. The forward sensor then slows/stops behind another LX traffic AI vehicle.
+6. Test a single straight road and one junction first. Check that cars stop before the line, resume on green, and keep a safe gap. This is a first-pass prototype: it does not yet implement multi-lane lane changes, pedestrian crossings, emergency priority, full right-of-way rules or production-grade collision avoidance.
+
+## Unity 2022 LTS compatibility
+The vehicle controller uses Rigidbody.velocity, which is supported by the project's pinned Unity 2022.3 LTS editor. Do not replace it with Rigidbody.linearVelocity unless the project is upgraded to a Unity version that supports that API.
