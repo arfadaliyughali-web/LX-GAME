@@ -72,3 +72,7 @@ Both pages provide a rigged variant with walk/run animation options, PBR texture
 Import the FBX into `Assets/Characters/Source/Male/` and `Assets/Characters/Source/Female/`. In Unity's Rig tab choose **Humanoid**, create the Avatar from the model, then verify the Avatar is valid and the walk/run clips animate correctly. Create prefabs only after checking materials, scale, feet alignment and animation. Do not use the static download for pedestrian prefabs.
 
 **Asset integration status:** these are selected source assets, not yet copied into this repository. The FBX downloads, textures, prefabs and scene wiring still need to be imported through Unity Editor before the game contains these real humans.
+
+## Real human character asset integration
+
+Follow [REAL_HUMAN_CHARACTER_INTEGRATION.md](../Documentation/REAL_HUMAN_CHARACTER_INTEGRATION.md) for the exact Grab3D rigged FBX downloads, Humanoid import settings, prefab setup, NavMesh baking, animation parameters and Android crowd limits. Use the **Rigged Walk · Run** and **Light 1K** variants for pedestrians. The repository has the spawner and integration guide; provider FBX downloads and Unity scene wiring remain required before these models appear in-game.
