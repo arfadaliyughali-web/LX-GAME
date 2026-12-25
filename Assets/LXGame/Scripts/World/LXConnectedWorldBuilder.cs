@@ -346,7 +346,8 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
             foreach (Transform point in route.points) if (point) path.Add(point.position);
             if (path.Count >= 2)
                 CreateStrip(prefix + " — " + route.name, path, width,
-                    defaultRoadMaterial, root, collider, 0.02f);
+                    route.surfaceMaterial ? route.surfaceMaterial : defaultRoadMaterial,
+                    root, collider, 0.02f);
         }
     }
 
