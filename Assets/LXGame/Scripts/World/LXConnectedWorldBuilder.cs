@@ -36,6 +36,8 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
         public Transform placement;
         public Transform entrance;
         public GameObject buildingPrefab;
+        [Tooltip("Approximate ground footprint in metres. Used to keep the entire building clear of road reserves.")]
+        public Vector2 footprintSize = new Vector2(12f, 12f);
         public bool createDriveway = true;
     }
 
@@ -219,33 +221,37 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
         foreach (BuildingPlot plot in buildingPlots)
         {
             if (plot == null || !plot.placement || !plot.buildingPrefab) continue;
+            float footprintRadius = 0.5f * Mathf.Sqrt(
+                plot.footprintSize.x * plot.footprintSize.x +
+                plot.footprintSize.y * plot.footprintSize.y);
             if (DistanceToRoad(plot.placement.position, out float roadWidth) <
-                roadWidth * 0.5f + buildingRoadClearance)
+                roadWidth * 0.5f + buildingRoadClearance + footprintRadius)
             {
                 Debug.LogWarning("LX GAME: Plot '" + plot.name +
-                    "' rejected — the building would overlap a road reserve. Move the plot away from the road.", this);
+                    "' rejected — its building footprint would enter the road clearance zone. Move the whole plot farther from the road.", this);
+                continue;
+            }
+
+            if (!plot.entrance || !TryFindRoadPoint(plot.entrance.position,
+                out Vector3 roadPoint, out float roadHalfWidth))
+            {
+                Debug.LogWarning("LX GAME: Plot '" + plot.name +
+                    "' has no nearby road connection. Building skipped; every occupied plot must have road access.", this);
+                continue;
+            }
+
+            Vector3 towardEntrance = plot.entrance.position - roadPoint;
+            if (towardEntrance.magnitude > maxDrivewayLength ||
+                towardEntrance.magnitude < roadHalfWidth)
+            {
+                Debug.LogWarning("LX GAME: Plot '" + plot.name +
+                    "' access route is too long or too short to connect safely. Building skipped.", this);
                 continue;
             }
 
             if (plot.createDriveway)
             {
-                if (!plot.entrance || !TryFindRoadPoint(plot.entrance.position,
-                    out Vector3 roadPoint, out float roadHalfWidth))
-                {
-                    Debug.LogWarning("LX GAME: Plot '" + plot.name +
-                        "' has no valid driveway connection. Building skipped to prevent a landlocked house.", this);
-                    continue;
-                }
-                Vector3 drivewayStart = roadPoint;
-                Vector3 towardEntrance = plot.entrance.position - roadPoint;
-                if (towardEntrance.magnitude > maxDrivewayLength ||
-                    towardEntrance.magnitude < roadHalfWidth)
-                {
-                    Debug.LogWarning("LX GAME: Plot '" + plot.name +
-                        "' driveway is too long or too short to connect safely. Building skipped.", this);
-                    continue;
-                }
-                drivewayStart += towardEntrance.normalized * roadHalfWidth;
+                Vector3 drivewayStart = roadPoint + towardEntrance.normalized * roadHalfWidth;
                 CreateStrip(plot.name + " Access Driveway",
                     new List<Vector3> { drivewayStart, plot.entrance.position },
                     Mathf.Clamp(roadHalfWidth * 1.25f, 3f, 6f), defaultRoadMaterial,
