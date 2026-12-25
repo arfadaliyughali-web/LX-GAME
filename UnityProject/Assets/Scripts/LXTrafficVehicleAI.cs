@@ -2,9 +2,8 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// Waypoint traffic with basic red-light stopping and front-obstacle spacing.
-/// Bake a road NavMesh, assign route points in driving order, and assign the
-/// junction signal plus a stop-line transform for this approach.
+/// Waypoint traffic with red-light stopping, pedestrian yielding and front-vehicle spacing.
+/// Requires a baked road NavMesh and correctly assigned stop-line/crosswalk references.
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public sealed class LXTrafficVehicleAI : MonoBehaviour
@@ -16,7 +15,8 @@ public sealed class LXTrafficVehicleAI : MonoBehaviour
 
     [Header("Junction control")]
     [SerializeField] LXTrafficSignal trafficSignal;
-    [SerializeField] Transform stopLine;\n    [SerializeField] LXPedestrianCrossingSignal[] pedestrianCrossings;
+    [SerializeField] Transform stopLine;
+    [SerializeField] LXPedestrianCrossingSignal[] pedestrianCrossings;
     [SerializeField, Min(1f)] float stopLineDistance = 7f;
 
     [Header("Safe following")]
@@ -54,13 +54,9 @@ public sealed class LXTrafficVehicleAI : MonoBehaviour
 
         bool mustStop = IsRedAtStopLine() || HasVehicleTooClose() || MustYieldToCrossingPedestrians();
         if (mustStop)
-        {
             agent.isStopped = true;
-        }
         else if (!waitingAtWaypoint)
-        {
             agent.isStopped = false;
-        }
 
         if (!waitingAtWaypoint && !agent.pathPending &&
             agent.remainingDistance <= Mathf.Max(reachDistance, agent.stoppingDistance))
@@ -97,14 +93,25 @@ public sealed class LXTrafficVehicleAI : MonoBehaviour
         return Vector3.Distance(transform.position, stopLine.position) <= stopLineDistance;
     }
 
-    bool MustYieldToCrossingPedestrians()\n    {\n        if (pedestrianCrossings == null) return false;\n        foreach (LXPedestrianCrossingSignal crossing in pedestrianCrossings)\n        {\n            if (!crossing || !crossing.CanPedestriansCross) continue;\n            if (Vector3.Distance(transform.position, crossing.transform.position) <= stopLineDistance + 5f)\n                return true;\n        }\n        return false;\n    }\n\n    bool HasVehicleTooClose()
+    bool MustYieldToCrossingPedestrians()
+    {
+        if (pedestrianCrossings == null) return false;
+        foreach (LXPedestrianCrossingSignal crossing in pedestrianCrossings)
+        {
+            if (!crossing || !crossing.CanPedestriansCross) continue;
+            if (Vector3.Distance(transform.position, crossing.transform.position) <= stopLineDistance + 5f)
+                return true;
+        }
+        return false;
+    }
+
+    bool HasVehicleTooClose()
     {
         Vector3 origin = sensorOrigin.position + transform.forward * 1.2f;
-        if (!Physics.Raycast(origin, transform.forward, out RaycastHit hit, detectionDistance, vehicleLayers,
-            QueryTriggerInteraction.Ignore)) return false;
+        if (!Physics.Raycast(origin, transform.forward, out RaycastHit hit, detectionDistance,
+            vehicleLayers, QueryTriggerInteraction.Ignore)) return false;
         if (hit.transform == transform || hit.transform.IsChildOf(transform)) return false;
 
-        // Only stop for another vehicle ahead, not for roadside props.
         LXTrafficVehicleAI other = hit.collider.GetComponentInParent<LXTrafficVehicleAI>();
         if (!other) return false;
         float safeDistance = Mathf.Max(minimumGap, agent.speed * 0.8f);
