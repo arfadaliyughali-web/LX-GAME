@@ -70,3 +70,12 @@ The vehicle controller uses Rigidbody.velocity, which is supported by the projec
 - Choose ZebraCrossing for white crossing stripes, StopBar for a solid stop line, or DashedLaneLine for dashed lane markings.
 - For a zebra crossing, set roadWidth to the full road width and adjust stripeWidth, stripeGap and stripeCount. Rotate the GameObject so its local X/Z axes align with the road.
 - The generated mesh is visual only and has no collider. Keep pedestrian navigation and traffic stop-line objects separate and correctly placed.
+
+
+## Enterable buildings and interiors
+- Use real, licensed house/shop/filling-station prefabs with modeled doors, walls, floors, roofs, furniture and interior lighting. This script does not generate architectural art assets.
+- Add LXBuildingEntry to the building root. Create an ExteriorEntryPoint transform just outside the door and an InteriorExitPoint transform just inside the interior door. Assign both.
+- Put all interior geometry, furniture and interior lights under an InteriorRoot object and assign it. The interior root is disabled outside, then enabled when the player enters.
+- Ensure the Player object uses the Player tag and has a CharacterController. Walk within interactionDistance of the exterior door and press E to enter; press E near the interior exit point to leave.
+- Keep the interior exit point clear of colliders and place it on a walkable floor. For large buildings with multiple rooms, keep the entire interior under InteriorRoot and add normal colliders/navigation as needed.
+- For shops and filling stations, add separate gameplay scripts for buying items, fuel and services only after their inventory/economy systems are implemented.
