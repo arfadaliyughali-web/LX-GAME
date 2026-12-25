@@ -1,10 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>
-/// Lightweight pedestrian brain for licensed humanoid NPC prefabs.
-/// Requires a baked NavMesh and an Animator with the optional parameters listed below.
-/// </summary>
+/// <summary>Waypoint pedestrian AI with an optional controlled crosswalk stop.</summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public sealed class LXPedestrianAI : MonoBehaviour
 {
@@ -14,7 +11,10 @@ public sealed class LXPedestrianAI : MonoBehaviour
     [SerializeField] float waitAtPoint = 1.5f;
     [Header("Animation")]
     [SerializeField] Animator animator;
-    [SerializeField] string speedParameter = "MoveSpeed";\n    [Header("Optional crosswalk control")]\n    [SerializeField] LXPedestrianCrossingSignal crossingSignal;\n    [SerializeField, Min(1f)] float crossingWaitRadius = 2.5f;
+    [SerializeField] string speedParameter = "MoveSpeed";
+    [Header("Optional crosswalk control")]
+    [SerializeField] LXPedestrianCrossingSignal crossingSignal;
+    [SerializeField, Min(1f)] float crossingWaitRadius = 2.5f;
 
     NavMeshAgent agent;
     int destinationIndex;
@@ -29,8 +29,7 @@ public sealed class LXPedestrianAI : MonoBehaviour
 
     void Start()
     {
-        if (waypoints != null && waypoints.Length > 0)
-            SetDestination();
+        if (waypoints != null && waypoints.Length > 0) SetDestination();
     }
 
     void Update()
@@ -41,7 +40,16 @@ public sealed class LXPedestrianAI : MonoBehaviour
             return;
         }
 
-        if (waiting)
+        bool atCrossing = crossingSignal && waypoints[destinationIndex] &&
+            Vector3.Distance(transform.position, waypoints[destinationIndex].position) <= crossingWaitRadius;
+
+        if (atCrossing && !crossingSignal.CanPedestriansCross)
+        {
+            waiting = true;
+            waitTimer = 0f;
+            agent.isStopped = true;
+        }
+        else if (waiting)
         {
             waitTimer -= Time.deltaTime;
             if (waitTimer <= 0f)
@@ -52,7 +60,7 @@ public sealed class LXPedestrianAI : MonoBehaviour
             }
         }
         else if (!agent.pathPending &&
-                 (agent.remainingDistance <= Mathf.Max(arrivalDistance, agent.stoppingDistance)))
+                 agent.remainingDistance <= Mathf.Max(arrivalDistance, agent.stoppingDistance))
         {
             waiting = true;
             waitTimer = waitAtPoint;
@@ -65,8 +73,7 @@ public sealed class LXPedestrianAI : MonoBehaviour
 
     void SetDestination()
     {
-        if (waypoints[destinationIndex])
-            agent.SetDestination(waypoints[destinationIndex].position);
+        if (waypoints[destinationIndex]) agent.SetDestination(waypoints[destinationIndex].position);
     }
 
     void SetAnimationSpeed(float speed)
