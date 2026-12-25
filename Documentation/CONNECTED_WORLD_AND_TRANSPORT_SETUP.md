@@ -16,7 +16,9 @@
   - Builds optional sidewalks, road markings and junction surfaces.
   - Rejects buildings whose declared footprint enters the road reserve.
   - Rejects every building plot without a nearby road connection and entrance point; optional driveways are generated from the road edge to the entrance.
-  - Can spawn assigned traffic, aircraft and boat prefabs along authored waypoint routes.
+  - Can spawn assigned road-traffic, aircraft and boat prefabs along authored waypoint routes.
+  - Supports airport terminal and control-tower prefabs, port passenger terminal and dock prefabs.
+  - Runway and taxiway routes can use their own assigned surface materials.
 - `Assets/LXGame/Scripts/World/LXWaypointMover.cs`
   - Simple route-following movement for ambient vehicles, boats and aircraft.
 - `Assets/LXGame/Scripts/World/LXCityEnvironmentBuilder.cs`
@@ -85,7 +87,7 @@ In `LXConnectedWorldBuilder`, author:
 Connect the airport access road to the expressway graph and provide a vehicle drop-off, parking and cargo access. The current waypoint mover is a visual route prototype, not aircraft flight physics, take-off/landing simulation, air-traffic control or airport scheduling.
 
 ### 7. Port and boats
-Assign boat prefabs and waypoint routes fully over navigable water. Connect the port to the city's road graph with truck access, passenger access and a perimeter road. Add docks, piers, breakwaters, container yards and safe passenger barriers as production prefabs. The waypoint mover is not realistic ship physics.
+Assign boat prefabs and waypoint routes fully over navigable water. Assign a passenger terminal prefab and dock prefab placements. Connect the port to the city's road graph with truck access, passenger access and a perimeter road. Add docks, piers, breakwaters, container yards and safe passenger barriers as production prefabs. The waypoint mover is not realistic ship physics.
 
 ### 8. Traffic and vehicles
 Assign ambient traffic prefabs to road routes with points placed on the correct lane centreline and direction. Use looped routes only when the last-to-first connection is physically continuous. Do not use the player-controlled vehicle prefab as ambient traffic unless it is configured for kinematic route movement. The existing player vehicle controller remains the manual driving system.
