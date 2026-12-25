@@ -55,3 +55,11 @@ The vehicle controller uses Rigidbody.velocity, which is supported by the projec
 - For mobile performance, bake static building/street illumination where possible. Use a small number of realtime lights with short ranges, avoid overlapping many realtime shadows, and test on the target Android phone.
 - On each player vehicle, assign front headlights, rear brake lights, left/right indicator lights, reverse lights and hazard lights to LXVehicleController. Keyboard: L headlights, Z left indicator, X right indicator, H hazards, Space brake. Indicator lamps blink automatically. Reverse lamps illuminate while reversing slowly.
 - These scripts control assigned Light components; they do not create physical lamp meshes or add realistic beam optics. Import or model the lamp fixtures and position/aim each light in the Unity Editor.
+
+
+## Pedestrian crossings (prototype)
+- Create a crosswalk with visible road markings and safe sidewalk approach/exit points.
+- Add LXPedestrianCrossingSignal to a crossing signal object. Assign its WALK and DON'T WALK Light components and set the phase durations.
+- Add the crossing signal reference to each pedestrian's LXPedestrianAI. Place one waypoint at the waiting edge of the crossing and ensure the waypoint is within crossingWaitRadius. The pedestrian waits there until WALK is active.
+- Add the same crossing signal reference to the LXTrafficVehicleAI pedestrianCrossings list for every vehicle route that approaches that crosswalk. Vehicles stop within the configured yielding area while WALK is active.
+- This is an early single-crosswalk prototype, not a complete legally coordinated junction. Before production, coordinate all vehicle approaches and pedestrian phases through one junction controller, add tactile/audible signals and test for deadlocks and unsafe conflicting green phases.
