@@ -533,10 +533,10 @@ function drawWorldMap(){
  for(const v of [-140,-70,0,70,140]){let a=p(v,-240),b=p(v,240);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();a=p(-240,v);b=p(240,v);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}c.setLineDash([]);
  // River corridor and greenbelt are geographic guides, not claims of completed 3D assets.
  c.strokeStyle='#4c9fc0';c.lineWidth=Math.max(2,5*lxMapZoom);c.beginPath();let river=p(-205,-235);c.moveTo(river.x,river.y);for(let i=0;i<=24;i++){const t=i/24,wx=-205+t*455,wz=-235+t*390+Math.sin(t*13)*18,q=p(wx,wz);c.lineTo(q.x,q.y)}c.stroke();
- c.font='bold '+Math.max(8,10*lxMapZoom)+'px Arial';c.fillStyle='#b9d6c2';c.fillText('FOREST RESERVE',p(235,-205).x-36*lxMapZoom,p(235,-205).y);
- c.fillStyle='#d4c79d';c.fillText('RURAL OUTSKIRTS',p(-245,115).x-38*lxMapZoom,p(-245,115).y);
- c.fillStyle='#e3bd8d';c.fillText('INDUSTRIAL ZONE',p(225,5).x-38*lxMapZoom,p(225,5).y);
- c.fillStyle='#9bd9ef';c.fillText('RIVER CORRIDOR',p(-70,-115).x,p(-70,-115).y-8);
+ c.font='bold '+Math.max(8,10*lxMapZoom)+'px Arial';c.fillStyle='#b9d6c2';c.fillText('PLANNED FOREST BELT',p(235,-205).x-36*lxMapZoom,p(235,-205).y);
+ c.fillStyle='#d4c79d';c.fillText('PLANNED RURAL AREA',p(-245,115).x-38*lxMapZoom,p(-245,115).y);
+ c.fillStyle='#e3bd8d';c.fillText('PLANNED INDUSTRIAL AREA',p(225,5).x-38*lxMapZoom,p(225,5).y);
+ c.fillStyle='#9bd9ef';c.fillText('PLANNED RIVER ROUTE',p(-70,-115).x,p(-70,-115).y-8);
  c.fillStyle='#86d4ee';c.fillText('N',252,17);
  for(const place of lxMapPlaces){const q=p(place.x,place.z);if(q.x<-35||q.x>555||q.y<-25||q.y>545)continue;
   const color=place.type==='Airport'?'#f5b84a':place.type==='Rail transport'?'#65d8ff':place.type==='Industry'?'#f0a36a':'#d7edfa';
