@@ -285,7 +285,7 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
  lxShopfront(105,-8,'LX ELECTRONICS',0x345d91);lxShopfront(105,8,'LX CAFE',0x93633c);
 
 // Player and follow camera
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x1769ff));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xd7a47e));head.position.y=2.25;player.add(head);player.position.set(-19,0,-19);scene.add(player);
+const player=new THREE.Group();const playerHuman=makeLXHuman({skin:0x9b6244,shirt:0x1769ff,trousers:0x263342,shoes:0x111820,bodyType:'male',hairType:'fade'});player.add(playerHuman);player.position.set(-19,0,-19);scene.add(player);
 let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;
 function updateCamera(){const target=player.position.clone().add(new THREE.Vector3(0,2,0));const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.position.copy(target).addScaledVector(dir,-9);camera.position.y+=2;camera.lookAt(target)}
 function buildVehicle(x,z,color,model){
@@ -421,14 +421,58 @@ const titleScreen=document.querySelector('#lxTitleScreen');document.querySelecto
 const creator=document.querySelector('#creator'),avatarScene=new THREE.Scene();avatarScene.background=new THREE.Color(0x172d43);avatarScene.add(new THREE.HemisphereLight(0xdceeff,0x39465a,2.2));const key=new THREE.DirectionalLight(0xffe0c0,2.8);key.position.set(-3,7,5);avatarScene.add(key);const fill=new THREE.DirectionalLight(0x55baff,1.5);fill.position.set(4,3,-4);avatarScene.add(fill);
 const avatarCamera=new THREE.PerspectiveCamera(34,1,.1,30);avatarCamera.position.set(0,2.35,7.2);avatarCamera.lookAt(0,1.25,0);const previewRenderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});previewRenderer.setPixelRatio(Math.min(devicePixelRatio,isSmallDevice?0.85:1));document.querySelector('.avatar-stage').appendChild(previewRenderer.domElement);const avatar=new THREE.Group();avatarScene.add(avatar);
 let skinColor='#9b6244',shirtColor='#1769ff',bodyType='male',hairType='fade';
-function ap(g,c,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.75}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;avatar.add(m)}
-function buildAvatar(){while(avatar.children.length)avatar.remove(avatar.children[0]);const skin=skinColor,shirt=shirtColor;
-for(const s of [-1,1]){ap(new THREE.CapsuleGeometry(.105,.62,5,9),0x263342,s*.19,.48,0);ap(new THREE.BoxGeometry(.25,.13,.42),0x101923,s*.19,.12,.08);ap(new THREE.CapsuleGeometry(.13,.53,5,9),shirt,s*.19,1.08,0);ap(new THREE.SphereGeometry(.15,12,10),skin,s*.39,1.68,0,1,1.15,1);ap(new THREE.SphereGeometry(.105,12,10),skin,s*.48,1.02,.015)}
-ap(new THREE.CapsuleGeometry(bodyType==='female'?.32:.34,.58,7,12),shirt,0,1.62,0,bodyType==='female'?1.12:1.05,1.05,.72);if(bodyType==='female')ap(new THREE.SphereGeometry(.29,16,12),shirt,0,1.12,0,1.05,.72,.78);ap(new THREE.CylinderGeometry(.12,.13,.18,12),skin,0,2.04,0);ap(new THREE.SphereGeometry(.255,24,20),skin,0,2.31,0,.9,1.18,.92);
-for(const s of [-1,1]){ap(new THREE.SphereGeometry(.055,10,8),skin,s*.245,2.3,0);ap(new THREE.SphereGeometry(.027,10,8),0x211914,s*.092,2.34,.22);ap(new THREE.SphereGeometry(.018,8,8),0xffffff,s*.084,2.35,.237);ap(new THREE.BoxGeometry(.07,.018,.025),0x281c18,s*.09,2.405,.215)}
-ap(new THREE.ConeGeometry(.045,.12,8),skin,0,2.27,.245);ap(new THREE.BoxGeometry(.095,.018,.018),0x4d2520,0,2.19,.225);ap(new THREE.SphereGeometry(.26,20,12),0x17191e,0,2.49,-.005,1,.48,1);
-if(hairType==='curly'){for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ap(new THREE.SphereGeometry(.09,10,8),0x17191e,Math.cos(a)*.19,2.52,Math.sin(a)*.16)}}else if(hairType==='short')ap(new THREE.SphereGeometry(.24,16,10),0x17191e,0,2.51,0,1,.25,1);else ap(new THREE.BoxGeometry(.48,.07,.4),0x17191e,0,2.48,-.06);
-ap(new THREE.TorusGeometry(.12,.025,8,16),0xd4e6f4,0,1.99,.02,1,1,.65);ap(new THREE.BoxGeometry(.055,.22,.025),0xd5e6f2,0,1.65,.25)}
+function humanPart(group,geometry,color,x,y,z,sx=1,sy=1,sz=1,roughness=.78){
+ const material=new THREE.MeshStandardMaterial({color,roughness});
+ const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+}
+function makeLXHuman(options={}){
+ const g=new THREE.Group(),skin=options.skin||0x9b6244,shirt=options.shirt||0x1769ff,
+ trousers=options.trousers||0x263342,shoes=options.shoes||0x111820,
+ hair=options.hair||0x17191e,female=options.bodyType==='female';
+ const capsule=(r,len)=>new THREE.CapsuleGeometry(r,len,6,12);
+ // Natural body proportions, layered clothing and articulated-looking limbs.
+ humanPart(g,new THREE.CylinderGeometry(.105,.12,.18,16),skin,0,1.48,0);
+ humanPart(g,new THREE.CapsuleGeometry(female?.235:.255,.43,8,16),shirt,0,1.22,0,female?1.12:1,.98,.78);
+ humanPart(g,new THREE.CylinderGeometry(.22,.27,.12,16),shirt,0,.98,0,1,.8,1);
+ for(const side of [-1,1]){
+  humanPart(g,capsule(.105,.66),trousers,side*.115,.52,0,1,.98,1);
+  humanPart(g,new THREE.BoxGeometry(.22,.12,.38),shoes,side*.115,.105,.065);
+  humanPart(g,capsule(.075,.49),skin,side*.34,1.18,0,1,1,1);
+  humanPart(g,capsule(.09,.43),shirt,side*.32,1.23,0,1,1,1);
+  humanPart(g,new THREE.SphereGeometry(.095,14,12),skin,side*.34,.89,.015,1,1.12,.9);
+  humanPart(g,new THREE.SphereGeometry(.105,16,12),skin,side*.115,.17,.035,1,1,1.2);
+  humanPart(g,new THREE.SphereGeometry(.09,14,12),skin,side*.265,1.69,0,1,1.1,.8);
+ }
+ humanPart(g,new THREE.SphereGeometry(.205,24,20),skin,0,1.83,0,.9,1.12,.88);
+ // Ears, eyes, brows, nose and mouth give the face readable human features.
+ for(const side of [-1,1]){
+  humanPart(g,new THREE.SphereGeometry(.038,12,10),skin,side*.188,1.83,0,1,1.35,.8);
+  humanPart(g,new THREE.SphereGeometry(.023,12,10),0xf4eee5,side*.078,1.86,.174,1,1,.5);
+  humanPart(g,new THREE.SphereGeometry(.012,10,8),0x241b17,side*.078,1.86,.191);
+  humanPart(g,new THREE.BoxGeometry(.065,.014,.018),hair,side*.078,1.91,.177);
+ }
+ humanPart(g,new THREE.ConeGeometry(.035,.09,10),skin,0,1.81,.19,1,1,.8);
+ humanPart(g,new THREE.BoxGeometry(.065,.012,.012),0x673b36,0,1.755,.176);
+ // Hair cap and selectable silhouette.
+ humanPart(g,new THREE.SphereGeometry(.211,20,14),hair,0,1.96,-.005,1,.53,1);
+ if(options.hairType==='curly'){
+  for(let i=0;i<13;i++){const a=i/13*Math.PI*2;humanPart(g,new THREE.SphereGeometry(.055,10,8),hair,Math.cos(a)*.16,2.035,Math.sin(a)*.14,1,1,1)}
+ }else if(options.hairType==='short'){
+  humanPart(g,new THREE.SphereGeometry(.205,16,10),hair,0,1.98,0,1,.22,1);
+ }else{
+  humanPart(g,new THREE.BoxGeometry(.39,.055,.29),hair,0,1.99,-.045);
+ }
+ // Clothing details: collar, seams, belt and pocket.
+ humanPart(g,new THREE.TorusGeometry(.105,.018,8,18),0xd8e2e8,0,1.48,0,1,1,.8);
+ humanPart(g,new THREE.BoxGeometry(.055,.22,.018),0xd8e2e8,0,1.24,.197);
+ humanPart(g,new THREE.BoxGeometry(.13,.09,.018),0x263d4b,.105,1.18,.198);
+ return g;
+}
+function buildAvatar(){
+ while(avatar.children.length)avatar.remove(avatar.children[0]);
+ const model=makeLXHuman({skin:skinColor,shirt:shirtColor,bodyType,hairType});
+ avatar.add(model);
+}
 buildAvatar();
 function choose(sel,fn){document.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(sel).forEach(x=>x.classList.remove('selected'));b.classList.add('selected');fn(b.dataset.color||b.dataset.body||b.dataset.hair)}))}
 choose('#skinSwatches .swatch',v=>{skinColor=v;buildAvatar()});choose('#outfitSwatches .swatch',v=>{shirtColor=v;buildAvatar()});choose('.choice[data-body]',v=>{bodyType=v;buildAvatar()});choose('.choice[data-hair]',v=>{hairType=v;buildAvatar()});
