@@ -24,6 +24,7 @@ public sealed class LXWorldChunkStreamer : MonoBehaviour
     [Header("World layout")]
     [SerializeField, Min(128f)] private float roadGridSpacing = 512f;
     [SerializeField, Min(5f)] private float arterialRoadWidth = 14f;
+    [SerializeField, Min(4f)] private float localStreetWidth = 8f;
     [SerializeField, Min(0f)] private float terrainRelief = 5f;
     [SerializeField] private Material terrainMaterial;
     [SerializeField] private Material roadMaterial;
@@ -198,6 +199,10 @@ public sealed class LXWorldChunkStreamer : MonoBehaviour
     // only the segment whose origin belongs to it, so roads continue across seams.
     private void BuildRoadSegments(Transform parent, Vector2Int key)
     {
+        // Each chunk creates aligned local streets on its west and south borders.
+        CreateRoad(parent, new Vector3(0f, 0.07f, chunkSize * 0.5f), new Vector3(localStreetWidth, 0.14f, chunkSize + 0.5f), "Local North-South Street");
+        CreateRoad(parent, new Vector3(chunkSize * 0.5f, 0.075f, 0f), new Vector3(chunkSize + 0.5f, 0.15f, localStreetWidth), "Local East-West Street");
+
         int firstX = Mathf.CeilToInt(key.x * chunkSize / roadGridSpacing);
         int lastX = Mathf.FloorToInt((key.x + 1) * chunkSize / roadGridSpacing);
         for (int n = firstX; n <= lastX; n++)
@@ -247,19 +252,24 @@ public sealed class LXWorldChunkStreamer : MonoBehaviour
         }
         else
         {
-            int count = region == RegionType.Industrial ? buildingsPerChunk :
-                region == RegionType.Rural ? Mathf.Max(1, buildingsPerChunk - 2) :
-                Mathf.Max(1, buildingsPerChunk - 1);
+            Vector2[] lots = {
+                new Vector2(chunkSize * 0.28f, chunkSize * 0.28f),
+                new Vector2(chunkSize * 0.72f, chunkSize * 0.28f),
+                new Vector2(chunkSize * 0.28f, chunkSize * 0.72f),
+                new Vector2(chunkSize * 0.72f, chunkSize * 0.72f)
+            };
+            int count = region == RegionType.Industrial ? Mathf.Min(4, buildingsPerChunk) :
+                region == RegionType.Rural ? Mathf.Min(2, buildingsPerChunk) : Mathf.Min(3, buildingsPerChunk);
             for (int i = 0; i < count; i++)
             {
-                Vector3 p = RandomLandPosition(random, key, 24f);
+                Vector3 p = new Vector3(key.x * chunkSize + lots[i].x + (float)(random.NextDouble() - 0.5) * 5f,
+                    0f, key.y * chunkSize + lots[i].y + (float)(random.NextDouble() - 0.5) * 5f);
                 if (IsRoadReserve(p)) continue;
-                GameObject prefab = region == RegionType.Industrial
-                    ? Pick(industrialBuildingPrefabs, random)
-                    : region == RegionType.Rural ? Pick(ruralBuildingPrefabs, random)
-                    : Pick(cityBuildingPrefabs, random);
+                GameObject prefab = region == RegionType.Industrial ? Pick(industrialBuildingPrefabs, random) :
+                    region == RegionType.Rural ? Pick(ruralBuildingPrefabs, random) : Pick(cityBuildingPrefabs, random);
                 if (prefab) Instantiate(prefab, p, Quaternion.Euler(0f, random.Next(0, 4) * 90f, 0f), parent);
                 else CreateFallbackBuilding(parent, p, region, random);
+                CreateDriveway(parent, p, key);
             }
         }
 
@@ -271,16 +281,25 @@ public sealed class LXWorldChunkStreamer : MonoBehaviour
             if (lightPrefab) Instantiate(lightPrefab, p, Quaternion.identity, parent);
         }
 
-        for (int i = 0; i < trafficVehiclesPerChunk; i++)
-        {
-            // Traffic is deliberately not spawned as moving objects until lane routes
-            // and vehicle AI are assigned; these are static staging prefabs only.
-            GameObject vehicle = Pick(roadVehiclePrefabs, random);
-            if (!vehicle) continue;
-            Vector3 p = RandomLandPosition(random, key, 16f);
-            if (!IsRoadReserve(p)) continue;
-            Instantiate(vehicle, p, Quaternion.identity, parent);
-        }
+        // Moving vehicles are not spawned until lane routes and collision-aware AI exist.
+    }
+
+    private void CreateDriveway(Transform parent, Vector3 buildingPosition, Vector2Int key)
+    {
+        float localX = buildingPosition.x - key.x * chunkSize;
+        float localZ = buildingPosition.z - key.y * chunkSize;
+        bool useX = Mathf.Min(localX, chunkSize - localX) < Mathf.Min(localZ, chunkSize - localZ);
+        Vector3 roadPoint = useX
+            ? new Vector3(buildingPosition.x + (localX < chunkSize * 0.5f ? -localX : chunkSize - localX), 0.12f, buildingPosition.z)
+            : new Vector3(buildingPosition.x, 0.12f, buildingPosition.z + (localZ < chunkSize * 0.5f ? -localZ : chunkSize - localZ));
+        Vector3 delta = roadPoint - buildingPosition;
+        GameObject drive = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        drive.name = "Plot Access Driveway";
+        drive.transform.SetParent(parent, true);
+        drive.transform.position = (buildingPosition + roadPoint) * 0.5f + Vector3.up * 0.08f;
+        drive.transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
+        drive.transform.localScale = new Vector3(3f, 0.12f, Mathf.Max(3f, delta.magnitude));
+        if (roadMaterial) drive.GetComponent<Renderer>().sharedMaterial = roadMaterial;
     }
 
     private void CreateFallbackTree(Transform parent, Vector3 p, System.Random random)
@@ -319,9 +338,13 @@ public sealed class LXWorldChunkStreamer : MonoBehaviour
 
     private bool IsRoadReserve(Vector3 worldPosition)
     {
-        float dx = Mathf.Abs(worldPosition.x - Mathf.Round(worldPosition.x / roadGridSpacing) * roadGridSpacing);
-        float dz = Mathf.Abs(worldPosition.z - Mathf.Round(worldPosition.z / roadGridSpacing) * roadGridSpacing);
-        return dx < arterialRoadWidth * 0.5f + 10f || dz < arterialRoadWidth * 0.5f + 10f;
+        float arterialX = Mathf.Abs(worldPosition.x - Mathf.Round(worldPosition.x / roadGridSpacing) * roadGridSpacing);
+        float arterialZ = Mathf.Abs(worldPosition.z - Mathf.Round(worldPosition.z / roadGridSpacing) * roadGridSpacing);
+        float localX = Mathf.Abs(worldPosition.x - Mathf.Round(worldPosition.x / chunkSize) * chunkSize);
+        float localZ = Mathf.Abs(worldPosition.z - Mathf.Round(worldPosition.z / chunkSize) * chunkSize);
+        float clearance = localStreetWidth * 0.5f + 6f;
+        return arterialX < arterialRoadWidth * 0.5f + 10f || arterialZ < arterialRoadWidth * 0.5f + 10f ||
+               localX < clearance || localZ < clearance;
     }
 
     private GameObject Pick(GameObject[] prefabs, System.Random random)
