@@ -62,6 +62,9 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
     [Header("Buildings — plots must be outside road reserves")]
     [SerializeField] private BuildingPlot[] buildingPlots;
 
+    [Header("Road traffic — assign road-lane routes and vehicle prefabs")]
+    [SerializeField] private TransportRoute[] trafficRoutes;
+
     [Header("Airport — runway and taxiway routes")]
     [SerializeField] private TransportRoute[] airportRunways;
     [SerializeField] private TransportRoute[] airportTaxiways;
@@ -96,6 +99,7 @@ public sealed class LXConnectedWorldBuilder : MonoBehaviour
         ValidateRoadGraph();
         BuildRoadNetwork(root);
         BuildBuildings(root);
+        SpawnRoutes(trafficRoutes, root, "LX Road Traffic");
         BuildAirport(root);
         BuildWaterTransport(root);
     }
