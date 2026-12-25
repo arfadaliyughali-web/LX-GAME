@@ -2,6 +2,14 @@
 
 This is the start of the PC-quality 3D engine track for LX GAME. The existing browser build in `play/` is preserved and remains the currently playable preview.
 
+## Real human characters and pedestrians
+
+See [REAL_HUMAN_CHARACTERS.md](../Documentation/REAL_HUMAN_CHARACTERS.md) for the licensed character pipeline, Ara 3D Gen export settings, Unity Humanoid import, animation setup, NavMesh baking and quality gates.
+
+- `LXRealPedestrianSpawner.cs` spawns only imported, valid Humanoid character prefabs.
+- Pedestrian prefabs must include an Animator, NavMeshAgent and configured LXPedestrianAI.
+- AI Navigation 2.0.9 is included in the Unity package manifest for Unity 6 NavMesh authoring.
+- The actual character FBX files and scene prefab assignments are not bundled yet; they must be exported/imported and verified in Unity Editor.
 ## Target
 
 - Engine: Unity 6 (6000.0.32f1)
