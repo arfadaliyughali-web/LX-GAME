@@ -255,10 +255,11 @@ public sealed class LXCityEnvironmentBuilder : MonoBehaviour
 
     private static Vector3[] ReadPoints(Transform[] transforms)
     {
-        Vector3[] points = new Vector3[transforms.Length];
+        if (transforms == null) return new Vector3[0];
+        var points = new System.Collections.Generic.List<Vector3>();
         for (int i = 0; i < transforms.Length; i++)
-            points[i] = transforms[i] != null ? transforms[i].position : Vector3.zero;
-        return points;
+            if (transforms[i] != null) points.Add(transforms[i].position);
+        return points.ToArray();
     }
 
     private static GameObject CreateStrip(string objectName, Vector3[] points, float width,
