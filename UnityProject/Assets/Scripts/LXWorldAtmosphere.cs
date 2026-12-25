@@ -24,7 +24,9 @@ public sealed class LXWorldAtmosphere : MonoBehaviour
     [SerializeField, Min(0f)] private float dayFogDensity = 0.0015f;
     [SerializeField, Min(0f)] private float nightFogDensity = 0.004f;
 
-    public float TimeOfDay => timeOfDay;\n    public float DaylightFactor => Mathf.Clamp01(Mathf.Sin(timeOfDay * Mathf.PI * 2f) * 0.5f + 0.5f);\n    public bool IsNight => DaylightFactor < 0.28f;
+    public float TimeOfDay => timeOfDay;
+    public float DaylightFactor => Mathf.Clamp01(Mathf.Sin(timeOfDay * Mathf.PI * 2f) * 0.5f + 0.5f);
+    public bool IsNight => DaylightFactor < 0.28f;
 
     private void Awake()
     {
