@@ -52,7 +52,7 @@ public sealed class LXVehicleController : MonoBehaviour
 
     void FixedUpdate()
     {
-        float speed = body.linearVelocity.magnitude * 3.6f;
+        float speed = body.velocity.magnitude * 3.6f;
         float torque = speed < maxSpeedKmh ? throttle * motorTorque : 0;
         if (rearLeft) rearLeft.motorTorque = torque;
         if (rearRight) rearRight.motorTorque = torque;
