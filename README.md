@@ -197,3 +197,18 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Added waypoint route hooks for boats over authored river/ocean navigation paths.
 - Added `LXWaypointMover.cs` and `Documentation/CONNECTED_WORLD_AIRPORT_AND_SAFE_PLOTS.md`.
 - This milestone provides connected-world construction tools, not a finished assembled map. Junction transforms, road links, building prefabs, materials, airport routes, aircraft/boat prefabs and water assets still need to be authored in the Unity scene. No Unity compile, scene playtest or Android build has been run yet.
+
+
+## Development milestone — connected Unity open-world infrastructure
+Main Unity project target: **Unity 2022.3.62f2 LTS at the repository root**.
+
+- Added a connected perimeter road loop to the procedural LX City grid.
+- Replaced random residential placement with separated plots and generated driveway access, preventing residential buildings from randomly overlapping one another or public road edges.
+- Added a junction/road graph builder with a connectivity validator, bridge/flyover road links, building footprint clearance, and required road access for every generated building plot.
+- Added a waypoint mover and route slots for ambient road vehicles, aircraft and boats.
+- Added a river/ocean/coastline builder with configurable riverbanks and shoreline protection prefabs.
+- Added the complete setup and validation guide at `Documentation/CONNECTED_WORLD_AND_TRANSPORT_SETUP.md`.
+
+**Important:** these are construction systems, not a completed assembled open world. The Unity scene still needs authored junctions, road bends, building plots, river/coast markers, airport and boat routes, water materials and licensed 3D assets. The repository has not been compiled or playtested in Unity for this milestone. Do not describe the game as complete or merge this milestone as production-ready until Unity compilation and scene playtests pass.
+
+The separate `UnityProject/` folder is a Unity 6 development track; the main playable Unity project documented above remains at the repository root and is pinned to Unity 2022.3.62f2.
