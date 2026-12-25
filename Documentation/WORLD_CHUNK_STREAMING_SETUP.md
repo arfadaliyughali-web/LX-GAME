@@ -31,3 +31,9 @@ Target project: Unity 2022.3.62f2 at repository root. This is the main game proj
 ## Important limitations
 
 This is a foundation for an effectively unbounded streamed landscape, not a completed seamless open world. The first pass generates deterministic biome regions, roads, placeholder buildings and forest props. It does not yet generate realistic rivers, coastlines, a complete airport/port, flyover ramps, railways, traffic AI, pedestrian systems, interiors, missions, or polished production assets. Those must be integrated and tested as separate systems. The current GitHub connector cannot run Unity Editor or Android builds, so Unity compilation, scene assembly, Play Mode testing and device profiling remain required before the system can be called playable.
+
+## Authored river, coastline and flyover geometry
+
+`LXCityEnvironmentBuilder` remains the authored geography tool for large features. For each flyover, assign at least two centreline points along the elevated deck. The builder now adds an entry ramp before the first point and an exit ramp after the last point. The ramp top edges meet the deck endpoints; set `rampRunLength` long enough for a safe slope and set `approachRoadHeight` to the actual approach-road height. Keep the first and last centreline points aligned with the approach roads in the scene. Ramp colliders can be controlled independently from the deck collider.
+
+Rivers and coastlines still require authored centreline/shoreline transforms and assigned water/bank materials or prefabs. They are not automatically routed through the streamed chunks yet, so do not treat the current biome label "Coast" as a generated ocean or river.
