@@ -507,21 +507,60 @@ const lxMapPlaces=[
 ];
 let lxWaypoint=null,lxWaypointReached=false;
 const mapPanel=document.querySelector('#worldMapPanel'),mapCanvas=document.querySelector('#worldMapCanvas'),mapCtx=mapCanvas.getContext('2d'),mapList=document.querySelector('#mapPlaceList');
-function lxMapPoint(x,z){return {x:260+x*1.12,y:260+z*1.12}}
-function drawWorldMap(){
- const c=mapCtx;c.clearRect(0,0,520,520);c.fillStyle='#10283a';c.fillRect(0,0,520,520);
- c.strokeStyle='#253f50';c.lineWidth=1;for(let p=28;p<520;p+=28){c.beginPath();c.moveTo(p,0);c.lineTo(p,520);c.stroke();c.beginPath();c.moveTo(0,p);c.lineTo(520,p);c.stroke()}
- c.fillStyle='#405767';for(const v of [-140,-70,0,70,140]){let a=lxMapPoint(v,0),b=lxMapPoint(0,v);c.fillRect(a.x-4,0,8,520);c.fillRect(0,b.y-4,520,8)}
- c.strokeStyle='#e5d5a3';c.lineWidth=2;c.setLineDash([7,7]);for(const v of [-140,-70,0,70,140]){let p=lxMapPoint(v,0);c.beginPath();c.moveTo(p.x,0);c.lineTo(p.x,520);c.stroke();p=lxMapPoint(0,v);c.beginPath();c.moveTo(0,p.y);c.lineTo(520,p.y);c.stroke()}c.setLineDash([]);
- c.font='bold 10px Arial';c.fillStyle='#86a9bd';c.fillText('N',252,16);c.fillText('WEST',8,258);c.fillText('EAST',475,258);
- for(const p of lxMapPlaces){const q=lxMapPoint(p.x,p.z);c.fillStyle=p.type==='Airport'?'#f5b84a':p.type==='Rail transport'?'#65d8ff':'#b8d9eb';c.beginPath();c.arc(q.x,q.y,5,0,Math.PI*2);c.fill();c.fillStyle='#e8f5ff';c.font='bold 9px Arial';c.fillText(p.name.length>23?p.name.slice(0,22)+'…':p.name,q.x+8,q.y-7)}
- if(lxWaypoint){const q=lxMapPoint(lxWaypoint.x,lxWaypoint.z);c.fillStyle='#ffca55';c.beginPath();c.moveTo(q.x,q.y-11);c.lineTo(q.x+9,q.y);c.lineTo(q.x,q.y+11);c.lineTo(q.x-9,q.y);c.closePath();c.fill()}
- const me=lxMapPoint(player.position.x,player.position.z);c.fillStyle='#4bffb1';c.beginPath();c.arc(me.x,me.y,7,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+let lxMapZoom=1,lxMapCenter={x:0,z:0},lxMapDragging=false,lxMapDragStart=null,lxMapMoved=false,lxMapPointers=new Map(),lxMapPinchStart=0,lxMapPinchZoom=1;
+function lxMapPoint(x,z){return {x:260+(x-lxMapCenter.x)*1.12*lxMapZoom,y:260+(z-lxMapCenter.z)*1.12*lxMapZoom}}
+function lxMapWorldPoint(px,py){return {x:lxMapCenter.x+(px-260)/(1.12*lxMapZoom),z:lxMapCenter.z+(py-260)/(1.12*lxMapZoom)}}
+function lxMapZoomAt(nextZoom,px=260,py=260){
+ const before=lxMapWorldPoint(px,py);lxMapZoom=THREE.MathUtils.clamp(nextZoom,.42,4.8);
+ lxMapCenter.x=before.x-(px-260)/(1.12*lxMapZoom);lxMapCenter.z=before.z-(py-260)/(1.12*lxMapZoom);drawWorldMap();
 }
-function renderMapPlaces(query=''){mapList.innerHTML='';lxMapPlaces.filter(p=>(p.name+' '+p.type).toLowerCase().includes(query.toLowerCase())).forEach(p=>{const b=document.createElement('button');b.className='map-place'+(lxWaypoint===p?' active':'');const title=document.createElement('span');title.textContent=p.name;const sub=document.createElement('small');sub.textContent=p.type;title.appendChild(sub);const dist=Math.round(Math.hypot(player.position.x-p.x,player.position.z-p.z));const d=document.createElement('small');d.textContent=dist+' m';b.append(title,d);b.addEventListener('click',()=>{lxWaypoint=p;lxWaypointReached=false;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='DESTINATION: '+p.name+' • '+dist+' m away';toast('WAYPOINT SET • '+p.name)});mapList.appendChild(b)})}
+function lxMapFocus(x,z,zoom=2.1){lxMapCenter={x,z};lxMapZoom=zoom;drawWorldMap()}
+function drawWorldMap(){
+ const c=mapCtx;c.clearRect(0,0,520,520);c.fillStyle='#132c36';c.fillRect(0,0,520,520);
+ const p=(x,z)=>lxMapPoint(x,z);
+ // A cartographic base: land zones, green belts and a soft coastward water band.
+ c.fillStyle='#294b3c';let forest=p(235,-205);c.beginPath();c.ellipse(forest.x,forest.y,150*lxMapZoom,92*lxMapZoom,-.35,0,Math.PI*2);c.fill();
+ c.fillStyle='#36513b';let rural=p(-245,115);c.beginPath();c.ellipse(rural.x,rural.y,155*lxMapZoom,120*lxMapZoom,.25,0,Math.PI*2);c.fill();
+ c.fillStyle='#394b46';let industrial=p(225,5);c.beginPath();c.ellipse(industrial.x,industrial.y,105*lxMapZoom,115*lxMapZoom,0,0,Math.PI*2);c.fill();
+ c.fillStyle='#244b63';c.beginPath();c.moveTo(0,485);c.quadraticCurveTo(155,440,260,468);c.quadraticCurveTo(390,500,520,455);c.lineTo(520,520);c.lineTo(0,520);c.closePath();c.fill();
+ // Grid remains continuous beyond the currently developed districts: no map-edge frame.
+ c.strokeStyle='#ffffff12';c.lineWidth=1;const step=Math.max(14,28*lxMapZoom);
+ for(let v=-520;v<=1040;v+=step){c.beginPath();c.moveTo(v,0);c.lineTo(v,520);c.stroke();c.beginPath();c.moveTo(0,v);c.lineTo(520,v);c.stroke()}
+ // City arterial network, drawn in world coordinates so zooming stays aligned.
+ c.lineCap='round';c.strokeStyle='#89999a';c.lineWidth=Math.max(2,7*lxMapZoom);
+ for(const v of [-140,-70,0,70,140]){let a=p(v,-240),b=p(v,240);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();a=p(-240,v);b=p(240,v);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}
+ c.strokeStyle='#e5d5a3';c.lineWidth=Math.max(1,1.6*lxMapZoom);c.setLineDash([6*lxMapZoom,6*lxMapZoom]);
+ for(const v of [-140,-70,0,70,140]){let a=p(v,-240),b=p(v,240);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();a=p(-240,v);b=p(240,v);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}c.setLineDash([]);
+ // River corridor and greenbelt are geographic guides, not claims of completed 3D assets.
+ c.strokeStyle='#4c9fc0';c.lineWidth=Math.max(2,5*lxMapZoom);c.beginPath();let river=p(-205,-235);c.moveTo(river.x,river.y);for(let i=0;i<=24;i++){const t=i/24,wx=-205+t*455,wz=-235+t*390+Math.sin(t*13)*18,q=p(wx,wz);c.lineTo(q.x,q.y)}c.stroke();
+ c.font='bold '+Math.max(8,10*lxMapZoom)+'px Arial';c.fillStyle='#b9d6c2';c.fillText('PLANNED FOREST BELT',p(235,-205).x-36*lxMapZoom,p(235,-205).y);
+ c.fillStyle='#d4c79d';c.fillText('PLANNED RURAL AREA',p(-245,115).x-38*lxMapZoom,p(-245,115).y);
+ c.fillStyle='#e3bd8d';c.fillText('PLANNED INDUSTRIAL AREA',p(225,5).x-38*lxMapZoom,p(225,5).y);
+ c.fillStyle='#9bd9ef';c.fillText('PLANNED RIVER ROUTE',p(-70,-115).x,p(-70,-115).y-8);
+ c.fillStyle='#86d4ee';c.fillText('N',252,17);
+ for(const place of lxMapPlaces){const q=p(place.x,place.z);if(q.x<-35||q.x>555||q.y<-25||q.y>545)continue;
+  const color=place.type==='Airport'?'#f5b84a':place.type==='Rail transport'?'#65d8ff':place.type==='Industry'?'#f0a36a':'#d7edfa';
+  c.fillStyle=color;c.beginPath();c.arc(q.x,q.y,Math.max(3,4.5*lxMapZoom),0,Math.PI*2);c.fill();
+  if(lxMapZoom>=1.25){c.fillStyle='#f3f9ff';c.font='bold '+Math.max(8,9*lxMapZoom)+'px Arial';c.fillText(place.name.length>25?place.name.slice(0,24)+'…':place.name,q.x+7,q.y-7)}
+ }
+ if(lxWaypoint){const q=p(lxWaypoint.x,lxWaypoint.z);c.fillStyle='#ffca55';c.beginPath();c.moveTo(q.x,q.y-11);c.lineTo(q.x+9,q.y);c.lineTo(q.x,q.y+11);c.lineTo(q.x-9,q.y);c.closePath();c.fill()}
+ const me=p(player.position.x,player.position.z);c.fillStyle='#4bffb1';c.beginPath();c.arc(me.x,me.y,7,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+ const zoomLabel=document.querySelector('#mapZoomLevel');if(zoomLabel)zoomLabel.textContent=Math.round(lxMapZoom*100)+'%';
+}
+function renderMapPlaces(query=''){mapList.innerHTML='';lxMapPlaces.filter(p=>(p.name+' '+p.type).toLowerCase().includes(query.toLowerCase())).forEach(p=>{const b=document.createElement('button');b.className='map-place'+(lxWaypoint===p?' active':'');const title=document.createElement('span');title.textContent=p.name;const sub=document.createElement('small');sub.textContent=p.type;title.appendChild(sub);const dist=Math.round(Math.hypot(player.position.x-p.x,player.position.z-p.z));const d=document.createElement('small');d.textContent=dist+' m';b.append(title,d);b.addEventListener('click',()=>{lxWaypoint=p;lxWaypointReached=false;lxMapFocus(p.x,p.z,2.15);renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='DESTINATION: '+p.name+' • '+dist+' m away';toast('WAYPOINT SET • '+p.name)});mapList.appendChild(b)})}
 document.querySelector('#mapToggle').addEventListener('click',()=>{mapVisible=!mapVisible;if(mapPanel){mapPanel.classList.toggle('open',mapVisible);mini.style.display=mapVisible?'none':'block';if(mapVisible){drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);requestAnimationFrame(drawWorldMap)}}});
 document.querySelector('#closeWorldMap').addEventListener('click',()=>{mapVisible=false;mapPanel.classList.remove('open');mini.style.display='block'});
 document.querySelector('#mapSearch').addEventListener('input',e=>renderMapPlaces(e.target.value));
+document.querySelector('#mapZoomIn').addEventListener('click',()=>lxMapZoomAt(lxMapZoom*1.35));
+document.querySelector('#mapZoomOut').addEventListener('click',()=>lxMapZoomAt(lxMapZoom/1.35));
+document.querySelector('#mapZoomReset').addEventListener('click',()=>{lxMapCenter={x:0,z:0};lxMapZoom=.78;drawWorldMap()});
+mapCanvas.addEventListener('wheel',e=>{e.preventDefault();const r=mapCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*520/r.width,y=(e.clientY-r.top)*520/r.height;lxMapZoomAt(lxMapZoom*(e.deltaY<0?1.18:.85),x,y)},{passive:false});
+mapCanvas.addEventListener('pointerdown',e=>{mapCanvas.setPointerCapture(e.pointerId);lxMapPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(lxMapPointers.size===1){lxMapDragging=true;lxMapMoved=false;lxMapDragStart={x:e.clientX,y:e.clientY,center:{...lxMapCenter}}}else if(lxMapPointers.size===2){const pts=[...lxMapPointers.values()];lxMapPinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);lxMapPinchZoom=lxMapZoom}});
+mapCanvas.addEventListener('pointermove',e=>{if(!lxMapPointers.has(e.pointerId))return;lxMapPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(lxMapPointers.size===2){const pts=[...lxMapPointers.values()],dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(lxMapPinchStart>0)lxMapZoomAt(lxMapPinchZoom*dist/lxMapPinchStart);return}if(lxMapDragging&&lxMapDragStart){const r=mapCanvas.getBoundingClientRect(),dx=(e.clientX-lxMapDragStart.x)*520/r.width,dz=(e.clientY-lxMapDragStart.y)*520/r.height;if(Math.abs(dx)+Math.abs(dz)>4)lxMapMoved=true;lxMapCenter.x=lxMapDragStart.center.x-dx/(1.12*lxMapZoom);lxMapCenter.z=lxMapDragStart.center.z-dz/(1.12*lxMapZoom);drawWorldMap()}});
+function lxEndMapPointer(e){lxMapPointers.delete(e.pointerId);if(lxMapPointers.size===0){lxMapDragging=false;lxMapDragStart=null;lxMapPinchStart=0}}
+mapCanvas.addEventListener('pointerup',lxEndMapPointer);mapCanvas.addEventListener('pointercancel',lxEndMapPointer);
+mapCanvas.addEventListener('click',e=>{if(lxMapMoved){lxMapMoved=false;return}const r=mapCanvas.getBoundingClientRect(),px=(e.clientX-r.left)*520/r.width,py=(e.clientY-r.top)*520/r.height,w=lxMapWorldPoint(px,py);let nearest=null,dist=Infinity;for(const place of lxMapPlaces){const d=Math.hypot(place.x-w.x,place.z-w.z);if(d<dist){dist=d;nearest=place}}if(nearest&&dist<Math.max(13,24/lxMapZoom)){lxWaypoint=nearest;lxWaypointReached=false;lxMapFocus(nearest.x,nearest.z,Math.max(1.8,lxMapZoom));renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='DESTINATION: '+nearest.name;toast('WAYPOINT SET • '+nearest.name)}});
+
 document.querySelector('#clearMapRoute').addEventListener('click',()=>{lxWaypoint=null;lxWaypointReached=false;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='Select a place to set your destination.'});
 
 document.querySelector('#dayToggle').addEventListener('click',()=>{night=!night;scene.background=new THREE.Color(night?0x101c35:0x91b6c9);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2.2;sun.color.set(night?0x789bdc:0xffedcf);if(typeof streetLights!=='undefined')streetLights.forEach(light=>light.intensity=night?1.35:0);toast(night?'Night mode enabled':'Daylight restored')});

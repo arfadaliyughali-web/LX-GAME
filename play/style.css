@@ -30,3 +30,12 @@
 #worldMapPanel .map-places{min-width:0}
 #worldMapPanel #mapPlaceList{overscroll-behavior:contain}
 @media(max-width:650px){#worldMapPanel{inset:8px;padding:12px;max-height:calc(100dvh - 16px)}#worldMapPanel .map-layout{grid-template-columns:minmax(0,1fr);overflow:auto}#worldMapPanel .map-canvas-wrap{min-height:0}#worldMapCanvas{width:min(100%,38vh);height:auto;margin:0 auto}#worldMapPanel .map-places{max-height:30vh}#worldMapPanel #mapPlaceList{max-height:20vh}}
+
+/* World-map navigation: mouse wheel, drag, pinch and on-screen zoom. */
+.map-canvas-wrap canvas{touch-action:none;cursor:grab;user-select:none}
+.map-canvas-wrap canvas:active{cursor:grabbing}
+.map-zoom-controls{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 0 2px}
+.map-zoom-controls button{min-width:36px;height:34px;border:1px solid #4b91bb;background:#12334b;color:#fff;border-radius:8px;font-weight:900}
+.map-zoom-controls button:last-of-type{padding:0 12px;font-size:9px;letter-spacing:1px}
+.map-zoom-controls span{min-width:42px;text-align:right;color:#9ec8df;font-size:9px;font-weight:800}
+@media(max-width:650px){.map-layout{grid-template-columns:1fr}.map-canvas-wrap canvas{max-height:45vh}.map-places{max-height:22vh}#mapPlaceList{max-height:16vh}.map-foot{font-size:9px}}
