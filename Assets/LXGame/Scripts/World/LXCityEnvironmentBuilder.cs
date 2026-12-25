@@ -48,6 +48,20 @@ public sealed class LXCityEnvironmentBuilder : MonoBehaviour
     [SerializeField] private Material oceanMaterial;
     [SerializeField] private float oceanHeight = 0f;
 
+    [System.Serializable]
+    public class Coastline
+    {
+        public string name = "Ocean Shore";
+        [Tooltip("Ordered points following the land-water boundary.")]
+        public Transform[] shoreline;
+        public GameObject shorePrefab;
+        [Min(2f)] public float spacing = 18f;
+        [Min(0f)] public float offset = 2f;
+    }
+
+    [Header("Coastline protection and beach edge")]
+    [SerializeField] private Coastline[] coastlines;
+
     [Header("Elevated roads / flyovers")]
     [SerializeField] private Flyover[] flyovers;
 
@@ -92,6 +106,10 @@ public sealed class LXCityEnvironmentBuilder : MonoBehaviour
                 if (river != null) BuildRiver(river, root);
 
         BuildOcean(root);
+
+        if (coastlines != null)
+            foreach (Coastline coast in coastlines)
+                if (coast != null) BuildCoastline(coast, root);
 
         if (flyovers != null)
             foreach (Flyover flyover in flyovers)
@@ -160,6 +178,37 @@ public sealed class LXCityEnvironmentBuilder : MonoBehaviour
         var renderer = sea.AddComponent<MeshRenderer>();
         if (oceanMaterial != null) renderer.sharedMaterial = oceanMaterial;
         else Debug.LogWarning("LX GAME: Assign a water material to the ocean surface.", this);
+    }
+
+    private void BuildCoastline(Coastline coast, Transform root)
+    {
+        if (coast.shorePrefab == null || coast.shoreline == null || coast.shoreline.Length < 2)
+        {
+            Debug.LogWarning("LX GAME: Coastline '" + coast.name +
+                "' needs a shore prefab and at least two shoreline points.", this);
+            return;
+        }
+
+        float spacing = Mathf.Max(2f, coast.spacing);
+        for (int i = 0; i < coast.shoreline.Length - 1; i++)
+        {
+            Transform a = coast.shoreline[i];
+            Transform b = coast.shoreline[i + 1];
+            if (!a || !b) continue;
+            Vector3 delta = b.position - a.position;
+            float length = delta.magnitude;
+            if (length < 0.1f) continue;
+            Vector3 forward = delta.normalized;
+            Vector3 landSide = Vector3.Cross(forward, Vector3.up).normalized;
+            int count = Mathf.Max(1, Mathf.CeilToInt(length / spacing));
+            for (int n = 0; n <= count; n++)
+            {
+                Vector3 point = Vector3.Lerp(a.position, b.position, n / (float)count);
+                Vector3 position = point + landSide * coast.offset;
+                Instantiate(coast.shorePrefab, position,
+                    Quaternion.LookRotation(forward, Vector3.up), root);
+            }
+        }
     }
 
     private void BuildFlyover(Flyover flyover, Transform root)
