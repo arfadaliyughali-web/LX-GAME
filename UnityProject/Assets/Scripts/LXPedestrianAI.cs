@@ -14,7 +14,7 @@ public sealed class LXPedestrianAI : MonoBehaviour
     [SerializeField] float waitAtPoint = 1.5f;
     [Header("Animation")]
     [SerializeField] Animator animator;
-    [SerializeField] string speedParameter = "MoveSpeed";
+    [SerializeField] string speedParameter = "MoveSpeed";\n    [Header("Optional crosswalk control")]\n    [SerializeField] LXPedestrianCrossingSignal crossingSignal;\n    [SerializeField, Min(1f)] float crossingWaitRadius = 2.5f;
 
     NavMeshAgent agent;
     int destinationIndex;
