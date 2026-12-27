@@ -4,10 +4,10 @@ import {initLXAirportSystem} from './airport.js';
 import {initLXRailwaySystem} from './railway.js';
 import {initLXPlacesSystem} from './places.js';
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,180,1700);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,2400);
-const isSmallDevice=matchMedia('(max-width: 700px)').matches||navigator.hardwareConcurrency<=4;const renderer=new THREE.WebGLRenderer({antialias:!isSmallDevice,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isSmallDevice?0.9:1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=!isSmallDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd8efff,0x506044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.6);sun.position.set(-60,100,45);sun.castShadow=!isSmallDevice;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-150;sun.shadow.camera.right=150;sun.shadow.camera.top=150;sun.shadow.camera.bottom=-150;sun.shadow.camera.near=1;sun.shadow.camera.far=320;sun.shadow.bias=-0.00025;scene.add(sun);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,900,5200);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,6000);
+const isSmallDevice=matchMedia('(max-width: 700px)').matches||navigator.hardwareConcurrency<=4;const renderer=new THREE.WebGLRenderer({antialias:!isSmallDevice,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isSmallDevice?0.9:1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd8efff,0x506044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.6);sun.position.set(-60,100,45);sun.castShadow=true;sun.shadow.mapSize.set(isSmallDevice?1024:2048,isSmallDevice?1024:2048);sun.shadow.camera.left=-700;sun.shadow.camera.right=700;sun.shadow.camera.top=700;sun.shadow.camera.bottom=-700;sun.shadow.camera.near=1;sun.shadow.camera.far=2200;sun.shadow.bias=-0.00025;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
 function lxSurfaceTexture(base,seedValue,grit=0.12){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);let q=seedValue>>>0;for(let i=0;i<5200;i++){q=(q*1664525+1013904223)>>>0;const px=q%256;q=(q*1664525+1013904223)>>>0;const py=q%256;const a=((q>>>8)%1000)/1000*grit;x.fillStyle='rgba(255,255,255,'+a.toFixed(3)+')';x.fillRect(px,py,1+(q%2),1+(q%2));}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
 const grassTexture=lxSurfaceTexture('#526d45',771,.13);grassTexture.repeat.set(150,150);const asphaltTexture=lxSurfaceTexture('#252c32',441,.09);asphaltTexture.repeat.set(8,2);
@@ -287,7 +287,7 @@ for(let i=0;i<45;i++){const x=(rand()-.5)*190,z=(rand()-.5)*190;if(Math.abs(x%70
 // Player and follow camera
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x1769ff));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xd7a47e));head.position.y=2.25;player.add(head);player.position.set(-19,0,-19);scene.add(player);
 let yaw=0,pitch=.22,moveX=0,moveY=0,walking=true,car=null,velocity=0;
-function updateCamera(){const target=player.position.clone().add(new THREE.Vector3(0,2,0));const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.position.copy(target).addScaledVector(dir,-9);camera.position.y+=2;camera.lookAt(target)}
+const lxCameraTarget=new THREE.Vector3(),lxCameraDesired=new THREE.Vector3();let lxCameraReady=false;function updateCamera(){lxCameraTarget.copy(player.position).add(new THREE.Vector3(0,2.15,0));const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));lxCameraDesired.copy(lxCameraTarget).addScaledVector(dir,-10.5);lxCameraDesired.y+=2.2;if(!lxCameraReady){camera.position.copy(lxCameraDesired);lxCameraReady=true}else camera.position.lerp(lxCameraDesired,.2);camera.lookAt(lxCameraTarget)}
 function buildVehicle(x,z,color,model){
  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.48}),glass=new THREE.MeshPhysicalMaterial({color:0x183044,roughness:.16,metalness:.25,transparent:true,opacity:.9}),rubber=mat(0x101318),rim=new THREE.MeshStandardMaterial({color:0xb9c6cf,metalness:.86,roughness:.2}),chrome=new THREE.MeshStandardMaterial({color:0x8797a1,metalness:.88,roughness:.2}),black=mat(0x101820);
  const wheels=[];
@@ -2008,9 +2008,9 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   }
   requestAnimationFrame(updateRealDancers);
   const badge=document.createElement('div');
-  badge.textContent='REAL HUMAN CROWD • LX CITY';
+  badge.textContent='';
   badge.style.cssText='position:fixed;top:108px;left:50%;transform:translateX(-50%);z-index:18;padding:7px 12px;border-radius:18px;background:#071b2ddd;color:#eaf7ff;border:1px solid #70cfff66;font:700 10px Arial;letter-spacing:1px;pointer-events:none';
-  document.body.appendChild(badge);setTimeout(()=>badge.remove(),3500);
+  badge.remove();
   return true;
  };
  if(!installRealDancers()){
