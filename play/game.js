@@ -4,14 +4,14 @@ import {initLXAirportSystem} from './airport.js';
 import {initLXRailwaySystem} from './railway.js';
 import {initLXPlacesSystem} from './places.js';
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,100,330);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c9);scene.fog=new THREE.Fog(0x91b6c9,180,1700);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,2400);
 const isSmallDevice=matchMedia('(max-width: 700px)').matches||navigator.hardwareConcurrency<=4;const renderer=new THREE.WebGLRenderer({antialias:!isSmallDevice,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isSmallDevice?0.9:1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=!isSmallDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd8efff,0x506044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.6);sun.position.set(-60,100,45);sun.castShadow=!isSmallDevice;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-150;sun.shadow.camera.right=150;sun.shadow.camera.top=150;sun.shadow.camera.bottom=-150;sun.shadow.camera.near=1;sun.shadow.camera.far=320;sun.shadow.bias=-0.00025;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
 function lxSurfaceTexture(base,seedValue,grit=0.12){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);let q=seedValue>>>0;for(let i=0;i<5200;i++){q=(q*1664525+1013904223)>>>0;const px=q%256;q=(q*1664525+1013904223)>>>0;const py=q%256;const a=((q>>>8)%1000)/1000*grit;x.fillStyle='rgba(255,255,255,'+a.toFixed(3)+')';x.fillRect(px,py,1+(q%2),1+(q%2));}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
-const grassTexture=lxSurfaceTexture('#526d45',771,.13);grassTexture.repeat.set(34,34);const asphaltTexture=lxSurfaceTexture('#252c32',441,.09);asphaltTexture.repeat.set(8,2);
-const groundMaterial=new THREE.MeshStandardMaterial({color:0x8b9b78,map:grassTexture,roughness:1});const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,520),groundMaterial);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=!isSmallDevice;scene.add(ground);
+const grassTexture=lxSurfaceTexture('#526d45',771,.13);grassTexture.repeat.set(150,150);const asphaltTexture=lxSurfaceTexture('#252c32',441,.09);asphaltTexture.repeat.set(8,2);
+const groundMaterial=new THREE.MeshStandardMaterial({color:0x8b9b78,map:grassTexture,roughness:1});const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),groundMaterial);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=!isSmallDevice;scene.add(ground);
 function box(x,y,z,w,h,d,color,name){const material=name==='Road'?new THREE.MeshStandardMaterial({color:0x85898b,map:asphaltTexture,roughness:.96}):mat(color);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y+h/2,z);m.castShadow=!isSmallDevice;m.receiveShadow=!isSmallDevice;m.name=name||'City building';scene.add(m);return m}
 const roads=[-70,0,70];for(const v of roads){box(0,-.16,v,220,.18,13,0x252d35,'Road');box(v,-.15,0,13,.18,220,0x252d35,'Road');for(let p=-105;p<110;p+=12){box(p,-.055,v,5,.04,.18,0xe8dfb8,'Road marking');box(v,-.05,p,.18,.04,5,0xe8dfb8,'Road marking')}}
 for(let x=-70;x<=70;x+=70)for(let z=-70;z<=70;z+=70){for(let i=-2;i<=2;i++){box(x+i*1.25,.01,z-6, .7,.06,1,0xffffff,'Crosswalk');box(x-6,.01,z+i*1.25,1,.06,.7,0xffffff,'Crosswalk')}}
@@ -2092,4 +2092,185 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   p.needsUpdate=true;
  }
  requestAnimationFrame(animateLXWeather);
+}
+
+
+/* LX WORLD EXPANSION 14 — a fictional Gulf-inspired megacity.
+   Inspired by public urban-mobility patterns, not a copy of Dubai.
+   All additions are procedural and use the existing Three.js scene. */
+{
+ const world=new THREE.Group();world.name='LX MEGACITY EXPANSION';scene.add(world);
+ const M=(c,r=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
+ const asphalt=M(0x242b32,.98),concrete2=M(0x9ba5a8),sidewalk=M(0xb9b9ae),sand=M(0xc6ad82),glass=M(0x47758b,.24,.55),steel2=M(0x354956,.42,.65),roadLine=M(0xe9e3d1),green=M(0x426f43);
+ const add=(geo,ma,x,y,z,parent=world)=>{const o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=!isSmallDevice;o.receiveShadow=!isSmallDevice;parent.add(o);return o};
+ const road=(x,z,w,d,rotation=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;world.add(g);add(new THREE.BoxGeometry(w,.18,d),asphalt,0,-.12,0,g);add(new THREE.BoxGeometry(w,.12,.22),roadLine,0,-.015,-d*.36,g);add(new THREE.BoxGeometry(w,.12,.22),roadLine,0,-.015,d*.36,g);for(let p=-w/2+5;p<w/2;p+=12)add(new THREE.BoxGeometry(5,.035,.16),roadLine,p,-.015,0,g);return g};
+ const sidewalkStrip=(x,z,w,d)=>add(new THREE.BoxGeometry(w,.24,d),sidewalk,x,-.08,z);
+ // Expand the playable terrain far beyond the starter downtown.
+ add(new THREE.PlaneGeometry(2400,2400),sand,0,-.43,0).rotation.x=-Math.PI/2;
+ // Outer arterial grid with service roads, landscaped medians and wide sidewalks.
+ const arterial=[-560,-420,-280,280,420,560];
+ arterial.forEach(v=>{road(0,v,1180,24);road(v,0,24,1180);sidewalkStrip(0,v+17,1180,5);sidewalkStrip(0,v-17,1180,5);sidewalkStrip(v+17,0,5,1180);sidewalkStrip(v-17,0,5,1180)});
+ // Main ring road with four broad curved sections and a central planted median.
+ const ring=new THREE.Group();ring.name='LX OUTER RING EXPRESSWAY';world.add(ring);
+ const ringR=470,ringW=28;
+ for(let i=0;i<96;i++){const a=i/96*Math.PI*2,b=(i+1)/96*Math.PI*2,mid=(a+b)/2,len=ringR*2*Math.sin((b-a)/2);const seg=add(new THREE.BoxGeometry(len,.22,ringW),asphalt,ringR*Math.cos(mid),.04,ringR*Math.sin(mid),ring);seg.rotation.y=-mid;}
+ for(let i=0;i<96;i++){const a=i/96*Math.PI*2;add(new THREE.BoxGeometry(3,.08,1.1),roadLine,ringR*Math.cos(a),.2,ringR*Math.sin(a),ring).rotation.y=-a;}
+ // Signature elevated highway interchange: ramps, piers, barriers and lit gantries.
+ const interchange=new THREE.Group();interchange.name='LX MULTI-LEVEL INTERCHANGE';world.add(interchange);
+ for(let lane=0;lane<2;lane++){
+  const z=-185+lane*18;
+  add(new THREE.BoxGeometry(520,.9,9),concrete2,0,8+lane*3,z,interchange);
+  add(new THREE.BoxGeometry(520,.16,8.5),asphalt,0,8.52+lane*3,z,interchange);
+  for(let x=-245;x<=245;x+=18)add(new THREE.BoxGeometry(7,.04,.16),roadLine,x,8.64+lane*3,z,interchange);
+  for(const side of [-1,1])add(new THREE.BoxGeometry(520,.85,.28),steel2,0,9+lane*3,z+side*4.5,interchange);
+  for(let x=-220;x<=220;x+=55)add(new THREE.BoxGeometry(2,8+lane*3,2),concrete2,x,4+lane*1.5,z,interchange);
+ }
+ for(const side of [-1,1]){const ramp=add(new THREE.BoxGeometry(160,.7,9),concrete2,side*260,5,-145,interchange);ramp.rotation.z=side*.09;const deck=add(new THREE.BoxGeometry(158,.13,8.5),asphalt,side*260,5.4,-145,interchange);deck.rotation.z=side*.09;}
+ // Canal and marina basin with quays, promenades, bridges and berths.
+ const waterMat=new THREE.MeshStandardMaterial({color:0x247e9b,roughness:.2,metalness:.24,transparent:true,opacity:.94});
+ add(new THREE.BoxGeometry(700,.5,100),waterMat,260,-.18,280);
+ for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(710,.55,13),concrete2,260,.08,280+side*58);
+  add(new THREE.BoxGeometry(700,.15,7),sidewalk,260,.4,280+side*69);
+  for(let x=-70;x<=590;x+=28){
+   add(new THREE.BoxGeometry(2.8,.45,3.5),steel2,x,.7,280+side*53);
+   add(new THREE.CylinderGeometry(.16,.22,5,8),steel2,x,.4,280+side*47);
+  }
+ }
+ for(const x of [80,250,420]){add(new THREE.BoxGeometry(16,1.2,125),concrete2,x,3.2,280);for(const side of [-1,1])add(new THREE.BoxGeometry(1,2,125),steel2,x+side*8,4,280)}
+ // A second beachfront district and artificial island crescent.
+ add(new THREE.BoxGeometry(760,.3,150),waterMat,-420,-.22,-360);
+ for(let i=0;i<9;i++){const a=Math.PI*.12+i/8*Math.PI*.76,x=-420+Math.cos(a)*300,z=-360+Math.sin(a)*72;add(new THREE.CylinderGeometry(28,32,1.2,20),sand,x,.1,z);add(new THREE.CylinderGeometry(18,22,1.4,20),green,x,.75,z);}
+ // District skyline generator: varied towers, podiums, balconies and rooftop plant.
+ function tower(x,z,w,d,h,kind=0){
+  const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+  const bodyMat=kind===0?glass:M(kind===1?0xc8b99f:kind===2?0x9aabb2:0x526c7c,.52,.2);
+  add(new THREE.BoxGeometry(w,h,d),bodyMat,0,h/2,0,g);
+  add(new THREE.BoxGeometry(w+2,1,d+2),steel2,0,1,0,g);
+  for(let y=4;y<h-2;y+=4){
+   add(new THREE.BoxGeometry(w+.18,.12,d+.18),steel2,0,y,0,g);
+   for(let side of [-1,1])add(new THREE.BoxGeometry(.13,3.1,.2),M(0xb6d2df,.3,.55),side*(w/2+.04),y+1.7,0,g);
+  }
+  if(kind===0){for(let side of [-1,1])for(let y=5;y<h-3;y+=7)add(new THREE.BoxGeometry(w*.85,.12,1.2),steel2,0,y,side*(d/2+.35),g)}
+  add(new THREE.BoxGeometry(w*.55,.7,d*.55),steel2,0,h+.35,0,g);
+  if(h>75){const spire=add(new THREE.CylinderGeometry(.12,.65,Math.min(24,h*.18),8),steel2,0,h+12,0,g);add(new THREE.SphereGeometry(.8,10,8),M(0xffd58a,.25,.4),0,h+24,0,g)}
+  return g;
+ }
+ // Financial centre: tall glass towers and dense office podiums.
+ for(let i=0;i<18;i++){const x=-180+(i%6)*42,z=-520+Math.floor(i/6)*48; tower(x,z,18+(i%3)*5,18+(i%2)*5,55+(i*17)%125,i%4)}
+ // Marina skyline around the waterfront.
+ for(let i=0;i<20;i++){const x=30+(i%5)*42,z=190+Math.floor(i/5)*34;tower(x,z,17+(i%2)*5,18,48+(i*13)%92,i%3)}
+ // Residential suburbs: mid-rise apartments, villas, compounds and courtyards.
+ for(let i=0;i<72;i++){
+  const x=-570+(i%12)*92,z=40+Math.floor(i/12)*82;
+  if(Math.abs(x)<150&&Math.abs(z)<160)continue;
+  if(i%4===0){
+   const villa=add(new THREE.BoxGeometry(24,7,22),M(0xd4c3a7),x,3.5,z);
+   add(new THREE.BoxGeometry(25,1,23),M(0x806d59),x,7.5,z);
+   add(new THREE.BoxGeometry(8,5,.4),glass,x,3,z+11.3);
+   add(new THREE.BoxGeometry(5,2,4),M(0x8b5d3b),x,1,z+13);
+   for(const dx of [-15,15])add(new THREE.CylinderGeometry(.22,.3,3,7),M(0x775438),x+dx,1.5,z+13);
+  }else tower(x,z,22,18,13+(i%5)*5,1+i%3);
+ }
+ // Industrial port, logistics yards, container stacks and cranes.
+ for(let i=0;i<7;i++){
+  const x=470+(i%4)*45,z=-380+Math.floor(i/4)*65;
+  add(new THREE.BoxGeometry(38,13,48),M(0x9b9b91),x,6.5,z);
+  for(let c=0;c<5;c++)add(new THREE.BoxGeometry(7,2.6,13),M([0x9c4938,0x315b79,0xb18b43,0x486c58][(i+c)%4]),x-14+c*7,1.4,z+29);
+  const crane=new THREE.Group();crane.position.set(x+25,0,z);world.add(crane);
+  add(new THREE.BoxGeometry(1,28,1),steel2,0,14,0,crane);add(new THREE.BoxGeometry(22,1,1),steel2,10,28,0,crane);add(new THREE.BoxGeometry(1,18,1),steel2,20,19,0,crane);
+ }
+ // Airport district: terminal, control tower, apron, taxiways and parallel runways.
+ const airport=new THREE.Group();airport.name='LX INTERNATIONAL AIRPORT';airport.position.set(-720,0,390);world.add(airport);
+ add(new THREE.BoxGeometry(250,2,74),M(0xd8dfe0,.55),0,1,0,airport);
+ add(new THREE.BoxGeometry(220,13,35),glass,0,8,-8,airport);
+ for(let x=-100;x<=100;x+=20)add(new THREE.BoxGeometry(2,9,36),steel2,x,8,-8,airport);
+ add(new THREE.BoxGeometry(36,4,26),M(0xe0e3df),-70,17,-10,airport);
+ add(new THREE.CylinderGeometry(3,5,58,14),M(0xd9dfe1),-120,29,18,airport);
+ add(new THREE.CylinderGeometry(8,8,2,16),M(0x4f7287),-120,57,18,airport);
+ add(new THREE.BoxGeometry(560,.3,42),asphalt,0,.1,105,airport);
+ add(new THREE.BoxGeometry(560,.3,42),asphalt,0,.1,165,airport);
+ for(let x=-270;x<280;x+=18){add(new THREE.BoxGeometry(9,.04,.18),roadLine,x,.3,105,airport);add(new THREE.BoxGeometry(9,.04,.18),roadLine,x,.3,165,airport)}
+ // Metro/monorail corridors, station platforms and bus interchange hubs.
+ function transitLine(points,color,name){
+  const route=new THREE.Group();route.name=name;world.add(route);
+  for(let i=0;i<points.length-1;i++){
+   const [x1,z1]=points[i],[x2,z2]=points[i+1],dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);
+   const deck=add(new THREE.BoxGeometry(6,.65,len),concrete2,(x1+x2)/2,7,(z1+z2)/2,route);deck.rotation.y=angle;
+   const rail=add(new THREE.BoxGeometry(2.2,.3,len),M(color,.35,.35),(x1+x2)/2,7.55,(z1+z2)/2,route);rail.rotation.y=angle;
+   for(const t of [0,.5,1]){const x=x1+dx*t,z=z1+dz*t;add(new THREE.BoxGeometry(1.2,7,1.2),steel2,x,3.5,z,route)}
+  }
+  points.forEach(([x,z],i)=>{const st=new THREE.Group();st.position.set(x,0,z);route.add(st);add(new THREE.BoxGeometry(28,1,13),steel2,0,8,0,st);add(new THREE.BoxGeometry(23,5,10),glass,0,11,0,st);add(new THREE.BoxGeometry(24,.4,11),M(color),0,13.8,0,st);for(const sx of [-1,1])add(new THREE.BoxGeometry(.5,3,10),steel2,sx*13,9.5,0,st)});
+  return route;
+ }
+ transitLine([[-620,-90],[-400,-90],[-180,-90],[0,-90],[180,-90],[400,-90],[620,-90]],0xd84b43,'LX RED METRO LINE');
+ transitLine([[-300,-560],[-300,-300],[-300,-90],[-300,160],[-300,420],[-300,560]],0x3e9b68,'LX GREEN METRO LINE');
+ transitLine([[40,160],[160,210],[280,280],[410,350],[560,420]],0xe38b35,'LX COASTAL TRAM');
+ // Roadside infrastructure: substations, distribution transformers, pylons and utility cabinets.
+ const utility= new THREE.Group();utility.name='LX POWER AND UTILITIES';world.add(utility);
+ for(let i=0;i<12;i++){
+  const x=-520+(i%4)*340,z=-470+Math.floor(i/4)*450;
+  add(new THREE.BoxGeometry(24,7,18),M(0x858f91),x,3.5,z,utility);
+  for(let n=-1;n<=1;n++){add(new THREE.BoxGeometry(4,4,5),M(0x53636a,.55,.4),x+n*6,5.5,z+12,utility);add(new THREE.CylinderGeometry(.2,.2,5,8),steel2,x+n*6,8,z+12,utility)}
+  add(new THREE.BoxGeometry(30,.4,24),steel2,x,7.2,z,utility);
+ }
+ for(let i=0;i<10;i++){
+  const x=-580+i*125,z=-610;
+  const pylon=new THREE.Group();pylon.position.set(x,0,z);utility.add(pylon);
+  add(new THREE.CylinderGeometry(.3,.5,25,6),steel2,0,12.5,0,pylon);
+  for(const y of [17,21]){add(new THREE.BoxGeometry(17,.35,.35),steel2,0,y,0,pylon);for(const side of [-1,1])add(new THREE.CylinderGeometry(.08,.08,3,6),M(0x9aa6aa),side*7,y-1.5,0,pylon)}
+ }
+ // Street lighting, smart signals, overhead signs, CCTV and bus shelters.
+ const streetFurniture=new THREE.Group();streetFurniture.name='LX STREET FURNITURE';world.add(streetFurniture);
+ for(let x=-560;x<=560;x+=70)for(const z of [-28,28]){
+  const pole=add(new THREE.CylinderGeometry(.12,.2,8,8),steel2,x,4,z,streetFurniture);
+  const arm=add(new THREE.BoxGeometry(3,.14,.14),steel2,x+1.3,7.8,z,streetFurniture);
+  const lamp=add(new THREE.BoxGeometry(1.2,.25,.55),M(0xffe7ad,.3,.1),x+2.5,7.65,z,streetFurniture);
+  lamp.material.emissive=new THREE.Color(0xffc66b);lamp.material.emissiveIntensity=.35;
+ }
+ for(let x=-560;x<=560;x+=140)for(const z of [-18,18]){
+  add(new THREE.BoxGeometry(.3,5,.3),steel2,x,2.5,z,streetFurniture);
+  add(new THREE.BoxGeometry(1.3,1,.35),M(0x23804f),x,5,z,streetFurniture);
+  add(new THREE.BoxGeometry(1.1,.8,.15),M(0x202c35),x,5.1,z+.25,streetFurniture);
+ }
+ for(let x=-490;x<=490;x+=140){
+  const shelter=new THREE.Group();shelter.position.set(x,0,34);streetFurniture.add(shelter);
+  add(new THREE.BoxGeometry(9,.25,3.5),glass,0,3,0,shelter);for(const side of [-1,1])add(new THREE.BoxGeometry(.18,2.8,.18),steel2,side*4.2,1.4,0,shelter);
+  add(new THREE.BoxGeometry(7,.5,1),M(0x2a5067),0,1,0,shelter);
+ }
+ // Landscaped parks, fountains, sports courts, playgrounds and palm-lined promenades.
+ for(let p=0;p<10;p++){
+  const x=-500+(p%5)*245,z=360+Math.floor(p/5)*145;
+  add(new THREE.BoxGeometry(90,.35,70),green,x,.03,z);
+  add(new THREE.CylinderGeometry(10,10,.5,32),waterMat,x,.35,z);
+  add(new THREE.CylinderGeometry(.8,.8,7,12),M(0xd6e2e7),x,3.8,z);
+  for(let i=0;i<20;i++){
+   const tx=x+(Math.random()-.5)*78,tz=z+(Math.random()-.5)*58;
+   const trunk=add(new THREE.CylinderGeometry(.35,.48,5,8),M(0x765538),tx,2.5,tz);
+   const crown=add(new THREE.SphereGeometry(2.7,8,7),M(0x34734b),tx,6.2,tz);
+  }
+  add(new THREE.BoxGeometry(24,.4,13),M(0x3976a5),x+30,.25,z+20);
+  add(new THREE.BoxGeometry(14,.4,9),M(0x9b6d43),x-30,.25,z-20);
+ }
+ // Pedestrian/cycling overpasses with accessible ramps at major crossings.
+ for(let i=0;i<8;i++){
+  const x=-490+i*140,z=0;
+  add(new THREE.BoxGeometry(48,.65,4),concrete2,x,6,z);
+  for(const side of [-1,1]){add(new THREE.BoxGeometry(48,.18,.18),steel2,x,7,z+side*1.8);const ramp=add(new THREE.BoxGeometry(22,.35,3),concrete2,x+side*32,3,z);ramp.rotation.z=side*.22}
+  for(let n=-2;n<=2;n++)add(new THREE.BoxGeometry(.25,5,.25),steel2,x+n*10,2.5,z+2.4);
+ }
+ // Desert outskirts, rocky ridges and dunes make the world feel geographically larger.
+ for(let i=0;i<55;i++){
+  const x=(Math.random()-.5)*1900,z=(Math.random()-.5)*1900;
+  if(Math.abs(x)<650&&Math.abs(z)<650)continue;
+  const dune=add(new THREE.SphereGeometry(1,10,7),sand,x,-.2,z);
+  dune.scale.set(18+Math.random()*45,3+Math.random()*8,14+Math.random()*34);
+ }
+ // Interactive city signage and district labels in the 3D environment.
+ function sign(text,x,z,color=0x0d3551){
+  const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,128);ctx.fillStyle='#ffffff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText(text,256,80);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(20,5),new THREE.MeshBasicMaterial({map:tex,transparent:true}));m.position.set(x,12,z);world.add(m);
+ }
+ [['FINANCIAL DISTRICT',-180,-430],['MARINA & WATERFRONT',300,190],['INTERNATIONAL AIRPORT',-720,340],['LOGISTICS & PORT',520,-340],['PALM COAST',-420,-260],['RESIDENTIAL GARDENS',-420,430]].forEach(a=>sign(a[0],a[1],a[2]));
+ window.lxWorldExpansion={name:'LX Megacity',districts:6,metroLines:2,tramLines:1,utilities:true,airport:true,marina:true,highways:true};
 }
