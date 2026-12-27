@@ -101,7 +101,8 @@ export function initLXAirportSystem({THREE,scene,mat,isSmallDevice,toast}){
  for(let x=-64;x<=64;x+=8)for(const z of [-16,16]){
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),new THREE.MeshBasicMaterial({color:0x8edfff}));lamp.position.set(x,.35,z);airport.add(lamp);
  }
-\n // MAIN PASSENGER TERMINAL — enlarged and positioned beside the runway so it is
+
+ // MAIN PASSENGER TERMINAL — enlarged and positioned beside the runway so it is
  // immediately visible when the player arrives at the airport marker.
  add(new THREE.BoxGeometry(76,13,24),white,-9,6.5,-43);
  add(new THREE.BoxGeometry(72,5,1.2),glass,-9,8,-30.8);
