@@ -2012,3 +2012,84 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
   setTimeout(()=>clearInterval(wait),30000);
  }
 }
+
+
+/* LX GAME MILESTONE 13 — mobile city phone, live clock and dynamic weather.
+   This layer is intentionally additive: it does not replace existing controls. */
+{
+ const style=document.createElement('style');
+ style.textContent=`
+ #lxPhoneButton{position:fixed;right:16px;top:116px;z-index:45;width:54px;height:54px;border-radius:17px;border:1px solid #78cfff88;background:linear-gradient(145deg,#123b59,#071827);color:#fff;font:900 19px Arial;box-shadow:0 8px 25px #0006}
+ #lxPhonePanel{position:fixed;right:14px;top:178px;z-index:45;width:min(290px,calc(100vw - 28px));padding:17px;border:1px solid #70cfff77;border-radius:18px;background:linear-gradient(160deg,#102b40f5,#071522f5);color:#eaf7ff;font:13px Arial;box-shadow:0 18px 50px #0009;display:none}
+ #lxPhonePanel h3{font-size:18px;letter-spacing:2px;margin:0 0 4px}#lxPhonePanel small{color:#8db8d2;letter-spacing:1px}
+ #lxPhoneClock{font-size:26px;font-weight:800;margin:13px 0 3px;font-variant-numeric:tabular-nums}
+ #lxPhoneWeather{padding:10px;margin:10px 0;border-radius:10px;background:#ffffff12}
+ #lxPhonePanel .lx-phone-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+ #lxPhonePanel button{border:1px solid #6dbce866;border-radius:9px;padding:11px 7px;background:#164466;color:white;font-weight:800;font-size:11px}
+ #lxPhonePanel button:active,#lxPhoneButton:active{transform:scale(.97)}
+ #lxWeatherBadge{position:fixed;left:14px;top:116px;z-index:20;padding:7px 10px;border:1px solid #ffffff44;border-radius:20px;background:#071827bb;color:#eaf7ff;font:700 10px Arial;letter-spacing:1px;pointer-events:none}
+ @media(max-width:420px){#lxPhoneButton{top:164px}#lxPhonePanel{top:224px}#lxWeatherBadge{top:164px}}
+ `;
+ document.head.appendChild(style);
+ const phone=document.createElement('button');phone.id='lxPhoneButton';phone.type='button';phone.textContent='▣';phone.setAttribute('aria-label','Open LX phone');phone.title='LX City Phone';
+ const panel=document.createElement('section');panel.id='lxPhonePanel';panel.innerHTML='<h3>LX PHONE</h3><small>YOUR CITY • YOUR LIFE</small><div id="lxPhoneClock">--:--</div><small id="lxPhoneDate"></small><div id="lxPhoneWeather">WEATHER: CLEAR</div><div class="lx-phone-grid"><button data-action="map">CITY MAP</button><button data-action="time">CHANGE TIME</button><button data-action="weather">WEATHER</button><button data-action="save">SAVE GAME</button><button data-action="jobs">JOBS & SHOP</button><button data-action="close">CLOSE PHONE</button></div>';
+ document.body.append(phone,panel);
+ phone.addEventListener('click',()=>{panel.style.display=panel.style.display==='block'?'none':'block'});
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-action]');if(!b)return;
+  const action=b.dataset.action;
+  if(action==='close')panel.style.display='none';
+  if(action==='map'){document.querySelector('#mapToggle')?.click();panel.style.display='none'}
+  if(action==='time'){document.querySelector('#dayToggle')?.click()}
+  if(action==='weather')cycleWeather();
+  if(action==='save'){document.querySelector('#saveGame')?.click();showToast('GAME SAVE REQUESTED')}
+  if(action==='jobs'){
+   const target=[...document.querySelectorAll('button')].find(x=>/jobs\s*&\s*shop|jobs|property/i.test(x.textContent||''));
+   if(target)target.click();else showToast('Explore the city to find work and services.');
+   panel.style.display='none';
+  }
+ });
+ const badge=document.createElement('div');badge.id='lxWeatherBadge';badge.textContent='LX CITY • CLEAR';document.body.appendChild(badge);
+ const rainCount=isSmallDevice?180:520;
+ const rainPositions=new Float32Array(rainCount*3);
+ for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*75;rainPositions[i*3+1]=Math.random()*35;rainPositions[i*3+2]=(Math.random()-.5)*75}
+ const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+ const rainMaterial=new THREE.PointsMaterial({color:0xa8d9f5,size:isSmallDevice?.075:.11,transparent:true,opacity:.0,depthWrite:false});
+ const rain=new THREE.Points(rainGeometry,rainMaterial);rain.frustumCulled=false;scene.add(rain);
+ const weatherModes=['CLEAR','CLOUDY','RAIN'];let weatherIndex=0;
+ const weatherColors=[0x91b6c9,0x71899a,0x526a7d];
+ function showToast(message){
+  const el=document.querySelector('#toast');
+  if(el){el.textContent=message;el.style.display='block';clearTimeout(el._lxTimer);el._lxTimer=setTimeout(()=>el.style.display='none',2300)}
+ }
+ function cycleWeather(){weatherIndex=(weatherIndex+1)%weatherModes.length;applyWeather();showToast('WEATHER: '+weatherModes[weatherIndex])}
+ function applyWeather(){
+  const mode=weatherModes[weatherIndex],rainy=mode==='RAIN';
+  rainMaterial.opacity=rainy?.78:0;rain.visible=rainy;
+  if(scene.fog&&scene.fog.color)scene.fog.color.setHex(weatherColors[weatherIndex]);
+  if(scene.background&&scene.background.isColor)scene.background.setHex(weatherColors[weatherIndex]);
+  badge.textContent='LX CITY • '+mode;
+  const w=document.querySelector('#lxPhoneWeather');if(w)w.textContent='WEATHER: '+mode+(rainy?' • RAINFALL ACTIVE':'');
+ }
+ function updatePhoneClock(){
+  const now=new Date(),clock=document.querySelector('#lxPhoneClock'),date=document.querySelector('#lxPhoneDate');
+  if(clock)clock.textContent=now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  if(date)date.textContent=now.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
+ }
+ updatePhoneClock();setInterval(updatePhoneClock,1000);applyWeather();
+ let lastRain=0;
+ function animateLXWeather(now){
+  requestAnimationFrame(animateLXWeather);
+  if(!rain.visible||document.hidden)return;
+  const dt=Math.min((now-lastRain)/1000||.016,.05);lastRain=now;
+  rain.position.copy(camera.position);
+  const p=rainGeometry.attributes.position;
+  for(let i=0;i<rainCount;i++){
+   let y=p.getY(i)-dt*23;
+   if(y< -3){y=30+Math.random()*8;p.setX(i,(Math.random()-.5)*75);p.setZ(i,(Math.random()-.5)*75)}
+   p.setY(i,y);
+  }
+  p.needsUpdate=true;
+ }
+ requestAnimationFrame(animateLXWeather);
+}
