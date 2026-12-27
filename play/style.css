@@ -72,3 +72,28 @@
 @media(orientation:portrait) and (max-width:900px){body:has(#gameExtras[style*="block"]) #lxRotatePrompt{display:flex}body:has(#gameExtras[style*="block"]) #gameExtras,body:has(#gameExtras[style*="block"]) #controls,body:has(#gameExtras[style*="block"]) #hud{visibility:hidden}}
 @media(max-width:700px){#hud{top:7px;left:8px;right:8px}#status{padding:7px 9px;font-size:8px;gap:8px}#hud .brand{font-size:11px;padding:6px 8px}#hud .brand small{font-size:6px}#gameButtons{top:7px;right:8px;gap:4px}#gameButtons button{min-width:42px;width:42px;height:36px;font-size:8px}#minimap{bottom:9px;right:8px;width:82px}#controls{padding:0 10px 8px}#stick{width:92px;height:92px}#nub{width:40px;height:40px;left:24px;top:24px}.actions{gap:7px}#controls button{width:57px;height:50px}.lx-menu-shell{width:96vw;max-height:96%;padding:10px}.lx-menu-head{gap:8px}.lx-menu-brand{font-size:20px}.lx-menu-player b{font-size:10px}.lx-resume{padding:10px;font-size:10px}.lx-menu-grid{grid-template-columns:repeat(2,1fr)}.lx-menu-grid button{min-height:65px}.lx-menu-tabs button{min-width:74px;padding:10px 7px;font-size:9px}.lx-menu-content{min-height:180px;padding:10px}.lx-menu-foot{font-size:7px}}
 @media(orientation:landscape) and (max-height:500px){.lx-menu-shell{max-height:98%;padding:8px}.lx-menu-head{padding-bottom:8px}.lx-menu-tabs{padding:7px 0}.lx-menu-content{min-height:140px;padding:10px}.lx-menu-tile{min-height:85px}.lx-menu-grid button{min-height:58px}.lx-setting-row{min-height:38px;padding:6px 10px;margin:4px 0}}
+
+/* LX WORLD MAP — large full-screen atlas layout */
+#worldMapPanel{inset:0!important;border:0!important;border-radius:0!important;padding:clamp(12px,2vw,26px)!important;max-height:100dvh!important;overflow:hidden!important;background:linear-gradient(145deg,#081a2a 0%,#0c2b3e 60%,#071421 100%)!important}
+#worldMapPanel.open{display:flex!important;flex-direction:column!important}
+#worldMapPanel .map-head{flex:0 0 auto;align-items:center}
+#worldMapPanel .map-head h2{font-size:clamp(24px,3vw,38px)}
+#worldMapPanel .map-head p{font-size:13px}
+#worldMapPanel .map-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(230px,290px)!important;gap:14px!important;flex:1!important;min-height:0!important}
+#worldMapPanel .map-canvas-wrap{min-height:0!important;padding:10px!important;background:#071522!important}
+#worldMapCanvas{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;touch-action:none}
+#worldMapPanel .map-places{min-height:0!important;max-height:none!important}
+#worldMapPanel #mapPlaceList{max-height:none!important;flex:1;min-height:0;overflow:auto}
+#worldMapPanel .map-foot{flex:0 0 auto}
+@media(max-width:700px){
+ #worldMapPanel{padding:9px!important}
+ #worldMapPanel .map-head{gap:6px}
+ #worldMapPanel .map-head p{font-size:10px;margin-bottom:7px}
+ #worldMapPanel .map-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(105px,25dvh)!important;gap:7px!important}
+ #worldMapPanel .map-canvas-wrap{padding:5px!important}
+ #worldMapCanvas{width:100%!important;height:100%!important}
+ #worldMapPanel .map-places{max-height:none!important}
+ #worldMapPanel #mapPlaceList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #worldMapPanel .map-place{padding:7px;font-size:9px}
+ #worldMapPanel .map-foot{font-size:8px;margin-top:5px}
+}
