@@ -30,3 +30,10 @@
 #worldMapPanel .map-places{min-width:0}
 #worldMapPanel #mapPlaceList{overscroll-behavior:contain}
 @media(max-width:650px){#worldMapPanel{inset:8px;padding:12px;max-height:calc(100dvh - 16px)}#worldMapPanel .map-layout{grid-template-columns:minmax(0,1fr);overflow:auto}#worldMapPanel .map-canvas-wrap{min-height:0}#worldMapCanvas{width:min(100%,38vh);height:auto;margin:0 auto}#worldMapPanel .map-places{max-height:30vh}#worldMapPanel #mapPlaceList{max-height:20vh}}
+
+/* LX GAME full-world map controls */
+#worldMapCanvas{touch-action:none;cursor:grab}#worldMapCanvas:active{cursor:grabbing}
+.map-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:2px 2px 8px}
+.map-tools button{min-width:34px;padding:7px 11px;border:1px solid #4c91b7;border-radius:8px;background:#12354c;color:#f2fbff;font-weight:900}
+.map-tools button:active{background:#1769a1}.map-tools small{font-size:8px;letter-spacing:.7px;color:#8eafc5;margin-left:auto}
+@media(max-width:650px){.map-tools small{width:100%;margin-left:0}.map-tools{padding-bottom:5px}}
