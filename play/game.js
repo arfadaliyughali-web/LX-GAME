@@ -2106,7 +2106,7 @@ document.querySelector('#enterCity').addEventListener('click',lxHealthHud);
  const road=(x,z,w,d,rotation=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;world.add(g);add(new THREE.BoxGeometry(w,.18,d),asphalt,0,-.12,0,g);add(new THREE.BoxGeometry(w,.12,.22),roadLine,0,-.015,-d*.36,g);add(new THREE.BoxGeometry(w,.12,.22),roadLine,0,-.015,d*.36,g);for(let p=-w/2+5;p<w/2;p+=12)add(new THREE.BoxGeometry(5,.035,.16),roadLine,p,-.015,0,g);return g};
  const sidewalkStrip=(x,z,w,d)=>add(new THREE.BoxGeometry(w,.24,d),sidewalk,x,-.08,z);
  // Expand the playable terrain far beyond the starter downtown.
- add(new THREE.PlaneGeometry(2400,2400),sand,0,-.43,0).rotation.x=-Math.PI/2;
+ const outerTerrain=add(new THREE.PlaneGeometry(2400,2400),sand,0,-.43,0);outerTerrain.rotation.x=-Math.PI/2;
  // Outer arterial grid with service roads, landscaped medians and wide sidewalks.
  const arterial=[-560,-420,-280,280,420,560];
  arterial.forEach(v=>{road(0,v,1180,24);road(v,0,24,1180);sidewalkStrip(0,v+17,1180,5);sidewalkStrip(0,v-17,1180,5);sidewalkStrip(v+17,0,5,1180);sidewalkStrip(v-17,0,5,1180)});
