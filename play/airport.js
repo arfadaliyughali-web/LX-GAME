@@ -1,7 +1,7 @@
 export function initLXAirportSystem({THREE,scene,mat,isSmallDevice,toast}){
  // GHALI INTERNATIONAL AIRPORT — complete lightweight city airport.
  const airport=new THREE.Group();airport.position.set(145,0,145);scene.add(airport);
- const add=(geo,material,x,y,z,parent=airport)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m};
+ const add=(geo,material,x,y,z,parent=airport)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
  const concrete=mat(0x747d83),apron=mat(0x8c969b),dark=mat(0x263746),white=mat(0xe8edf0),blue=mat(0x087db7),yellow=mat(0xf4c84c);
  const glass=new THREE.MeshStandardMaterial({color:0x4c91ae,metalness:.35,roughness:.25});
  const line=(x,z,w,d,color=white,y=.18)=>add(new THREE.BoxGeometry(w,.045,d),mat(color),x,y,z);
@@ -101,7 +101,39 @@ export function initLXAirportSystem({THREE,scene,mat,isSmallDevice,toast}){
  for(let x=-64;x<=64;x+=8)for(const z of [-16,16]){
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),new THREE.MeshBasicMaterial({color:0x8edfff}));lamp.position.set(x,.35,z);airport.add(lamp);
  }
-\n // Aircraft model with wings, engines, tail, windows and LX livery.
+\n // MAIN PASSENGER TERMINAL — enlarged and positioned beside the runway so it is
+ // immediately visible when the player arrives at the airport marker.
+ add(new THREE.BoxGeometry(76,13,24),white,-9,6.5,-43);
+ add(new THREE.BoxGeometry(72,5,1.2),glass,-9,8,-30.8);
+ add(new THREE.BoxGeometry(80,.9,27),dark,-9,13.2,-43);
+ add(new THREE.BoxGeometry(84,.7,9),blue,-9,11.5,-28);
+ for(let x=-43;x<=25;x+=9){
+  add(new THREE.BoxGeometry(1.4,4.5,.28),dark,x,4.5,-30.1);
+  add(new THREE.BoxGeometry(.8,4,.18),glass,x,4.5,-29.9);
+ }
+ label('GHALI INTERNATIONAL AIRPORT',-9,10.2,-29.4,56,4.4,62);
+ label('PASSENGER TERMINAL • ARRIVALS & DEPARTURES',-9,3.1,-29.1,48,2,36);
+ // Forecourt, terminal access lanes and marked passenger drop-off.
+ add(new THREE.BoxGeometry(92,.18,24),concrete,-9,.06,-12);
+ add(new THREE.BoxGeometry(92,.16,8),dark,-9,.08,5);
+ for(let x=-49;x<=31;x+=8)line(x,-12,4,.25,0xf4c84c,.19);
+ for(let x=-45;x<=27;x+=12){
+  add(new THREE.BoxGeometry(5,3.4,2.4),blue,x,1.8,-4);
+  add(new THREE.BoxGeometry(5,.25,2.6),white,x,3.6,-4);
+ }
+ // Additional passenger gates and a clearly visible airside apron.
+ add(new THREE.BoxGeometry(88,.18,34),apron,-9,.08,-77);
+ for(let x=-44;x<=26;x+=14){
+  line(x,-77,10,.3,0xf4c84c,.2);
+  add(new THREE.BoxGeometry(3,.22,3),yellow,x,.24,-62);
+ }
+ // Airport entry monument and roadside wayfinding sign.
+ add(new THREE.BoxGeometry(2,8,2),dark,-62,4,-5);
+ add(new THREE.BoxGeometry(2,8,2),dark,44,4,-5);
+ add(new THREE.BoxGeometry(110,.5,3),blue,-9,8,-5);
+ label('GHALI AIRPORT • MAIN ENTRANCE',-9,8.4,-3.2,48,2.6,52);
+
+ // Aircraft model with wings, engines, tail, windows and LX livery.
  function plane(){
   const g=new THREE.Group(),body=new THREE.MeshStandardMaterial({color:0xf0f3f5,roughness:.42}),wing=mat(0xc5d1d8),engine=mat(0x596b77);
   const part=(geo,ma,x,y,z)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);g.add(m);return m};
