@@ -77,7 +77,31 @@ export function initLXAirportSystem({THREE,scene,mat,isSmallDevice,toast}){
  for(let x=25;x<=65;x+=5)line(x,-119,3,.18,0xffffff,.14);
  add(new THREE.BoxGeometry(118,.12,7),dark,0,.01,-132);
  for(let x=-55;x<58;x+=10)line(x,-132,5,.15,0xe9e4d8,.12);
- // Aircraft model with wings, engines, tail, windows and LX livery.
+
+ // LX AIRPORT EXPANSION — cargo, parking, fuel, perimeter and passenger access.
+ add(new THREE.BoxGeometry(30,6,18),white,65,3,-65);
+ add(new THREE.BoxGeometry(31,.55,19),dark,65,6.2,-65);
+ add(new THREE.BoxGeometry(26,2.8,.25),glass,65,3.5,-55.8);
+ label('LX CARGO',65,4.6,-55.5,19,1.6,54);
+ add(new THREE.BoxGeometry(38,.14,23),concrete,64,.02,-39);
+ for(let x=48;x<=80;x+=8)line(x,-39,5,.22,0xf4c84c,.13);
+ add(new THREE.BoxGeometry(52,.14,24),concrete,-7,.02,-145);
+ for(let x=-28;x<=14;x+=6)for(let z=-154;z<=-137;z+=8)line(x,z,4,.2,0xffffff,.13);
+ add(new THREE.BoxGeometry(12,7,12),white,-54,3.5,-112);
+ add(new THREE.CylinderGeometry(3.2,3.2,5,16),yellow,-54,2.5,-112);
+ label('FUEL',-54,6.5,-105,8,1.5,52);
+ // Road loop connects passenger terminal, parking and cargo zone.
+ add(new THREE.BoxGeometry(128,.12,8),dark,4,.02,-160);
+ add(new THREE.BoxGeometry(8,.12,58),dark,66,.02,-110);
+ for(let x=-55;x<65;x+=12)line(x,-160,5,.12,0xf1e8cf,.12);
+ // Security perimeter markers and runway edge lighting.
+ for(let x=-72;x<=72;x+=12)for(const z of [-18,18]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,1.4,6),dark);post.position.set(x,.7,z);airport.add(post);
+ }
+ for(let x=-64;x<=64;x+=8)for(const z of [-16,16]){
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),new THREE.MeshBasicMaterial({color:0x8edfff}));lamp.position.set(x,.35,z);airport.add(lamp);
+ }
+\n // Aircraft model with wings, engines, tail, windows and LX livery.
  function plane(){
   const g=new THREE.Group(),body=new THREE.MeshStandardMaterial({color:0xf0f3f5,roughness:.42}),wing=mat(0xc5d1d8),engine=mat(0x596b77);
   const part=(geo,ma,x,y,z)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);g.add(m);return m};
