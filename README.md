@@ -199,3 +199,27 @@ This is a basic gameplay demonstration only. It does not yet include full police
 
 ## Important production status
 The browser game is a substantial playable prototype, not a finished commercial open-world game. The repository contains procedural city systems, vehicles, public transport, airport/railway features, character systems, NPCs, interiors, missions, economy and other staged prototypes. Realistic licensed character/vehicle assets, complete story missions, robust collision and navigation, fully simulated traffic rules, production animation, cloud accounts, multiplayer, audio, performance QA and a signed Android APK still require dedicated development and testing. The current GitHub Pages build must be tested on the target Android phone; commits alone do not certify device compatibility.
+
+
+## World expansion 14 — LX Megacity
+A major procedural world expansion has been added to the browser prototype. The new fictional Gulf-inspired city includes:
+- A much larger terrain and longer view distance.
+- Outer ring expressway, arterial roads, raised multi-level highway and ramps.
+- A marina canal, quays, waterfront promenades and bridges.
+- Financial-district glass towers, marina skyline, villas and apartment suburbs.
+- Industrial logistics yards, stacked shipping containers and port cranes.
+- An international airport district with terminal, control tower, taxiways and runways.
+- Elevated metro corridors, station platforms and a coastal tram corridor.
+- Power distribution compounds, transformer-like electrical equipment, transmission pylons and utility structures.
+- Streetlights, traffic signals, bus shelters, road signs, CCTV-style street fixtures and pedestrian/cycle bridges.
+- Landscaped parks, fountains, sports courts, palms and desert outskirts.
+
+The design takes broad inspiration from real Gulf-city infrastructure patterns: integrated metro, tram and bus systems; large arterial roads and interchanges; pedestrian bridges and cycling links; waterfront public spaces; and mixed residential, commercial and logistics districts. It is an original fictional LX city, not a geographic replica of Dubai and not an official Dubai map.
+
+### World-expansion reference research
+- Dubai RTA public transport overview: https://rta.ae/wps/portal/rta/ae/public-transport
+- Dubai RTA ongoing road and mobility projects: https://www.nol.ae/wps/portal/rta/ae/home/promotion/ongoing-projects
+- Dubai RTA pedestrian and cycling infrastructure updates: https://www.rta.ae/wps/portal/rta/ae/home/news-and-media/all-news/NewsDetails/the-construction-of-31-pedestrian-bridges-by-2030-to-enhance-the-safety-of-road-users
+
+### Testing note
+This is procedural 3D prototype geometry. It is not a complete real-world-scale replica, and the new districts, transport vehicles, traffic rules, pedestrian navigation, building interiors and airport operations still need integration and device testing. The world expansion commit does not by itself confirm that the GitHub Pages deployment has finished or that the scene runs smoothly on every phone.
