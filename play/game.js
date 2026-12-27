@@ -530,7 +530,7 @@ document.querySelector('#lxCameraView')?.addEventListener('change',e=>{if(e.targ
 document.querySelector('#lxApplyPlayerName')?.addEventListener('click',()=>{const v=document.querySelector('#lxEditPlayerName').value.trim();if(v){document.querySelector('#playerName').value=v;document.querySelector('#menuPlayerName').textContent=v.toUpperCase();saveProgress();toast('PLAYER NAME UPDATED')}});
 document.querySelector('#lxSaveAccount')?.addEventListener('click',saveProgress);
 document.querySelector('#resumeGame').addEventListener('click',()=>{paused=false;pauseScreen.style.display='none';requestLandscape()});
-document.querySelector('#pauseGame').addEventListener('click',()=>{paused=true;pauseScreen.style.display='block';document.querySelector('#menuPlayerName').textContent=(document.querySelector('#playerName').value||'LX PIONEER').toUpperCase();requestLandscape()});
+document.querySelector('#pauseGame').addEventListener('click',()=>{paused=true;pauseScreen.style.display='flex';document.querySelector('#menuPlayerName').textContent=(document.querySelector('#playerName').value||'LX PIONEER').toUpperCase();requestLandscape()});
 document.querySelector('#resumeGame').addEventListener('click',()=>{paused=false;pauseScreen.style.display='none'});
 document.querySelector('#saveGame').addEventListener('click',saveProgress);
 document.querySelector('#restartGame').addEventListener('click',()=>{saveProgress();pauseScreen.style.display='none';extras.style.display='none';creator.style.display='block';document.querySelector('#controls').style.display='none';paused=false;preview()});
