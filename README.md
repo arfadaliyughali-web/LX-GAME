@@ -187,3 +187,15 @@ This is a basic gameplay demonstration only. It does not yet include full police
 - Reduced the renderer's maximum pixel ratio to improve performance on Android devices and set a defined shadow-map size.
 - Added a startup timeout and error recovery message with a reload button so a stalled load does not remain silently on "BUILDING YOUR WORLD…".
 - This is a prototype weather effect: it does not yet include physically based wet-road reflections, puddles, thunder, wind or a full weather simulation.
+
+
+## Development milestone 13 — LX City phone and dynamic weather
+- Added an in-game LX Phone panel designed for touch screens.
+- Added a live local clock and date.
+- Added a weather cycle with clear, cloudy and rain modes.
+- Rain uses a lightweight Three.js particle system that follows the camera and is reduced on lower-powered devices.
+- Added quick-access actions for the world map, time toggle, save request and jobs/shop discovery.
+- The phone is an offline prototype interface. It does not yet provide real calls, messaging, cloud sync, online multiplayer or server-backed accounts.
+
+## Important production status
+The browser game is a substantial playable prototype, not a finished commercial open-world game. The repository contains procedural city systems, vehicles, public transport, airport/railway features, character systems, NPCs, interiors, missions, economy and other staged prototypes. Realistic licensed character/vehicle assets, complete story missions, robust collision and navigation, fully simulated traffic rules, production animation, cloud accounts, multiplayer, audio, performance QA and a signed Android APK still require dedicated development and testing. The current GitHub Pages build must be tested on the target Android phone; commits alone do not certify device compatibility.
