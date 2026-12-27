@@ -515,13 +515,29 @@ document.querySelector('#closeWorldMap').addEventListener('click',()=>{mapVisibl
 document.querySelector('#mapSearch').addEventListener('input',e=>renderMapPlaces(e.target.value));
 document.querySelector('#clearMapRoute').addEventListener('click',()=>{lxWaypoint=null;lxWaypointReached=false;drawWorldMap();renderMapPlaces(document.querySelector('#mapSearch').value);document.querySelector('#mapRouteInfo').textContent='Select a place to set your destination.'});
 document.querySelector('#dayToggle').addEventListener('click',()=>{night=!night;scene.background=new THREE.Color(night?0x101c35:0x91b6c9);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2.2;sun.color.set(night?0x789bdc:0xffedcf);if(typeof streetLights!=='undefined')streetLights.forEach(light=>light.intensity=night?1.35:0);toast(night?'Night mode enabled':'Daylight restored')});
-document.querySelector('#pauseGame').addEventListener('click',()=>{paused=true;pauseScreen.style.display='block'});
+
+function requestLandscape(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+document.querySelector('#startLXGame')?.addEventListener('click',requestLandscape);
+document.querySelector('#enterCity')?.addEventListener('click',requestLandscape);
+const lxMenuTabs=[...document.querySelectorAll('[data-menu-tab]')],lxMenuPanels=[...document.querySelectorAll('[data-menu-panel]')];
+lxMenuTabs.forEach(tab=>tab.addEventListener('click',()=>{lxMenuTabs.forEach(t=>t.classList.toggle('active',t===tab));lxMenuPanels.forEach(p=>p.hidden=p.dataset.menuPanel!==tab.dataset.menuTab)}));
+document.querySelector('#menuContinue')?.addEventListener('click',()=>document.querySelector('#resumeGame').click());
+document.querySelector('#menuMap')?.addEventListener('click',()=>{pauseScreen.style.display='none';paused=false;document.querySelector('#mapToggle').click()});
+document.querySelector('#menuTime')?.addEventListener('click',()=>document.querySelector('#dayToggle').click());
+document.querySelector('#lxLandscapeBtn')?.addEventListener('click',requestLandscape);
+document.querySelector('#lxQuality')?.addEventListener('change',e=>{const q=e.target.value;const ratio=q==='high'?Math.min(devicePixelRatio,1.5):q==='low'?.7:Math.min(devicePixelRatio,.95);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=q==='high'&&!isSmallDevice;toast('GRAPHICS: '+q.toUpperCase())});
+document.querySelector('#lxCameraView')?.addEventListener('change',e=>{if(e.target.value==='wide'){camera.fov=78}else{camera.fov=65}camera.updateProjectionMatrix()});
+document.querySelector('#lxApplyPlayerName')?.addEventListener('click',()=>{const v=document.querySelector('#lxEditPlayerName').value.trim();if(v){document.querySelector('#playerName').value=v;document.querySelector('#menuPlayerName').textContent=v.toUpperCase();saveProgress();toast('PLAYER NAME UPDATED')}});
+document.querySelector('#lxSaveAccount')?.addEventListener('click',saveProgress);
+document.querySelector('#resumeGame').addEventListener('click',()=>{paused=false;pauseScreen.style.display='none';requestLandscape()});
+document.querySelector('#pauseGame').addEventListener('click',()=>{paused=true;pauseScreen.style.display='block';document.querySelector('#menuPlayerName').textContent=(document.querySelector('#playerName').value||'LX PIONEER').toUpperCase();requestLandscape()});
 document.querySelector('#resumeGame').addEventListener('click',()=>{paused=false;pauseScreen.style.display='none'});
 document.querySelector('#saveGame').addEventListener('click',saveProgress);
 document.querySelector('#restartGame').addEventListener('click',()=>{saveProgress();pauseScreen.style.display='none';extras.style.display='none';creator.style.display='block';document.querySelector('#controls').style.display='none';paused=false;preview()});
-document.querySelector('#enterCity').addEventListener('click',()=>{extras.style.display='block';loadProgress();toast('LX City systems online • Follow your first objective')});
+document.querySelector('#enterCity').addEventListener('click',()=>{extras.style.display='block';loadProgress();document.querySelector('#menuPlayerName').textContent=(document.querySelector('#playerName').value||'LX PIONEER').toUpperCase();toast('LX CITY')});
 document.querySelector('#interact').addEventListener('pointerdown',()=>{if(!paused&&missionStep<missionList.length){const m=missionList[missionStep];if(Math.hypot(player.position.x-m.x,player.position.z-m.z)<13){coins+=m.reward;missionStep++;setMission();toast('MISSION COMPLETE • +'+m.reward+' LX credits');saveProgress()}}});
 let lastWorld=performance.now();
+setInterval(()=>{const e=document.querySelector('#lxHudCoins');if(e)e.textContent=coins+' CR'},500);
 function worldSystems(now){requestAnimationFrame(worldSystems);const dt=Math.min((now-lastWorld)/1000,.05);lastWorld=now;if(paused||creator.style.display!=='none')return;worldClock+=dt;lxBusSystem.update(dt);lxAirportSystem.update(dt);lxRailwaySystem.update(dt);
 for(const t of traffic){
  const tx=t.g.position.x,tz=t.g.position.z;
