@@ -36,6 +36,12 @@ public sealed class LXCityEnvironmentBuilder : MonoBehaviour
         public GameObject guardrailPrefab;
         [Min(0f)] public float railOffset = 0.7f;
         public bool addMeshCollider = true;
+        [Tooltip("Horizontal run of each ground connection ramp. Set this to match the available approach road length.")]
+        [Min(5f)] public float rampRunLength = 55f;
+        [Tooltip("World-space height where each ramp meets the approach road.")]
+        public float approachRoadHeight = 0f;
+        [Tooltip("Build a collider on each generated entry/exit ramp.")]
+        public bool addRampColliders = true;
     }
 
     [Header("Large river")]
@@ -224,6 +230,11 @@ public sealed class LXCityEnvironmentBuilder : MonoBehaviour
             flyover.roadMaterial, root, flyover.addMeshCollider);
         if (deck == null) return;
 
+        // Extend both ends into ground-level approach roads. The ramp's upper
+        // vertex row is exactly coincident with the deck endpoint, avoiding a gap.
+        BuildFlyoverRamp(flyover, points, true, root);
+        BuildFlyoverRamp(flyover, points, false, root);
+
         float spacing = Mathf.Max(4f, flyover.supportSpacing);
         for (int i = 0; i < points.Length - 1; i++)
         {
@@ -251,6 +262,32 @@ public sealed class LXCityEnvironmentBuilder : MonoBehaviour
                 }
             }
         }
+    }
+
+    private static void BuildFlyoverRamp(Flyover flyover, Vector3[] deckPoints, bool atStart, Transform root)
+    {
+        int endpointIndex = atStart ? 0 : deckPoints.Length - 1;
+        int adjacentIndex = atStart ? 1 : deckPoints.Length - 2;
+        Vector3 endpoint = deckPoints[endpointIndex];
+        Vector3 tangent = (atStart ? deckPoints[adjacentIndex] - endpoint : endpoint - deckPoints[adjacentIndex]).normalized;
+        if (tangent.sqrMagnitude < 0.001f) return;
+
+        // Ramp extends away from the elevated deck and finishes at the configured
+        // approach-road elevation. Intermediate samples keep the slope smooth.
+        Vector3 outward = atStart ? -tangent : tangent;
+        float run = Mathf.Max(5f, flyover.rampRunLength);
+        Vector3 groundEnd = endpoint + outward * run;
+        groundEnd.y = flyover.approachRoadHeight;
+        Vector3[] rampPoints = new Vector3[9];
+        for (int i = 0; i < rampPoints.Length; i++)
+        {
+            float t = i / (float)(rampPoints.Length - 1);
+            rampPoints[i] = Vector3.Lerp(endpoint, groundEnd, t);
+        }
+
+        string label = atStart ? " Entry Ramp" : " Exit Ramp";
+        CreateStrip(flyover.name + label, rampPoints, flyover.width,
+            flyover.roadMaterial, root, flyover.addRampColliders);
     }
 
     private static Vector3[] ReadPoints(Transform[] transforms)
